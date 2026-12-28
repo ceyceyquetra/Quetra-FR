@@ -48,14 +48,16 @@ Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json
 | **Y** | İhbarı kabul et; ihbardayken iki kez basınca ihbarı bitirir |
 | **O** | Siren |
 
-Tuşlar `quetra_fr.luau` dosyasının başındaki `CFG` tablosundan değiştirilebilir.
-
 ### Bilinen sorunlar
 
 - Haritadaki işaretler kişilerin üstünde de mavi olarak görünüyor.
 - Görevdeyken normal polisler bazen oyuncuya silah doğrultuyor; ateş etmiyorlar.
 - Bazı araç parçaları ve renkler her polis kaplamasında görünmeyebilir.
 - Oyunda yalnızca erkek SWAT modelleri var; kadın karakterde düzgün durmayabilir.
+
+### Lisans
+
+Modu ücretsiz indirip kullanabilirsin. Dosyalarını değiştirmek, değiştirilmiş sürümünü paylaşmak, kodunu başka projede kullanmak ve modu başka yerde yeniden yayınlamak yasaktır. Bu, 2.2.0 ve sonraki bütün sürümler için geçerlidir. Tam metin: [LICENSE](LICENSE).
 
 ---
 
@@ -99,14 +101,16 @@ To uninstall, delete those files. Career progress is stored in `scripts/.data/qu
 | **Y** | Accept a callout; press twice during a callout to end it |
 | **O** | Siren |
 
-Keys can be changed in the `CFG` table at the top of `quetra_fr.luau`.
-
 ### Known issues
 
 - Map markers also show up in blue above people in the world.
 - While on duty, regular police sometimes aim at the player; they do not shoot.
 - Some vehicle parts and paints may not show on every police livery.
 - The game only has male SWAT models; they may not fit a female character.
+
+### Licence
+
+You may download and use the mod for free. You may not modify its files, share modified versions, use its code in other projects or re-upload it elsewhere. This covers 2.2.0 and every later version. Full text: [LICENSE](LICENSE).
 
 ---
 
