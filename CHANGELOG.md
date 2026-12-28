@@ -1,5 +1,13 @@
 # Sürümler / Changelog
 
+## 2.4.0 - 2026-12-28
+
+- Nakil aracı şüpheliyi artık araçla götürüyor. / Prisoner transport now drives the suspect away instead of walking.
+- Çivili şerit ve barikat yola gerçek nesnelerle kuruluyor, yeri haritada görünüyor. / Spike strips and roadblocks place real props on the road and show on the map.
+- Alt + B telsiz ve destek ekranını doğrudan açıyor. / Alt + B opens the radio and backup screen directly.
+- 7 SWAT baskını eklendi, 50'den fazla gerçek mekânda. / Added 7 SWAT raids at more than 50 real places.
+- Kelepçeleme, arama ve ceza yazmaya hareket eklendi; kelepçe hareketi geçicidir. / Added gestures for cuffing, searching and tickets; the cuffing one is a placeholder.
+
 ## 2.3.0 - 2026-12-28
 
 - İşaretler artık yalnızca haritada görünüyor, kişilerin üstünde değil; şüpheliler kırmızı. / Markers now show only on the map, not above people; suspects are red.

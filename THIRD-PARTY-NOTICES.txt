@@ -27,3 +27,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------
+
+scripts/lib/vd_raids.luau
+
+Bazı baskın yerlerinin koordinatları gtadb.org katkıcılarının verisinden alındı ve yuvarlandı.
+Coordinates of some raid locations come from data by the gtadb.org contributors and were rounded.
+
+Source: https://gtadb.org
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/

@@ -45,10 +45,10 @@ D.DEPARTMENTS = {
 
 -- weight: cagri turlerinin bu birimde ne kadar sik geldigi
 D.DIVISIONS = {
-    { name = "Devriye", tag = "ADAM", weight = {} },
-    { name = "Trafik", tag = "MARY", weight = { trafik = 4, siddet = 0.4 } },
-    { name = "Dedektif (sivil araç)", tag = "WILLIAM", weight = { dedektif = 4, asayis = 0.5 }, plain = true },
-    { name = "Özel Harekat", tag = "DAVID", weight = { siddet = 5, asayis = 0.3, trafik = 0.4 }, cars = { "riot", "granger" } },
+    { name = "Devriye", tag = "ADAM", weight = { baskin = 0.4 } },
+    { name = "Trafik", tag = "MARY", weight = { trafik = 4, siddet = 0.4, baskin = 0.1 } },
+    { name = "Dedektif (sivil araç)", tag = "WILLIAM", weight = { dedektif = 4, asayis = 0.5, baskin = 1 }, plain = true },
+    { name = "Özel Harekat", tag = "DAVID", weight = { baskin = 6, siddet = 4, asayis = 0.1, trafik = 0.1, dedektif = 0.3 }, cars = { "riot", "granger" } },
 }
 
 D.WEAPONS = {

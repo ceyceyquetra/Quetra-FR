@@ -2,10 +2,11 @@
 --
 -- Tuslar (CFG tablosundan degisir):
 --   B  polis menusu          (kol: LB + D-pad asagi)
+--   Alt + B  dogrudan telsiz ve destek ekrani
 --   U  durdur / teslim ol    Y  cagriyi kabul et    O  siren
 --
--- Yanindaki dosyalar: lib/vd_data.luau (isim, arac, suc listeleri) ve
--- lib/vd_calls.luau (telsiz cagrilari). VISE hepsini kendisi yukler.
+-- Yanindaki dosyalar: lib/vd_data.luau (isim, arac, suc listeleri), lib/vd_calls.luau
+-- (telsiz cagrilari), lib/vd_raids.luau (baskinlar) ve digerleri. VISE hepsini kendisi yukler.
 
 local UI = require("ui_kit")
 local NpcDirector = require("npc_director")
@@ -15,6 +16,7 @@ local D = require("vd_data")
 local CFG = {
     key_menu = "B",
     pad_menu = { "LB", "DPAD_DOWN" },
+    key_radio_with = "ALT", -- bununla birlikte key_menu: dogrudan telsiz ve destek ekrani
     key_stop = "U",
     key_accept = "Y",
     key_siren = "O",
@@ -196,6 +198,7 @@ local blips = WorldNav.BlipTracker.new()
 local Map = require("vd_map")({ nat = nat, blips = blips, pos = pos, exists = exists, colors = WorldNav.COLORS })
 -- Rota: haritadaki normal isaret. GPS yuvasini kapatan oyun cagrisi oyunu dondurdugu icin kullanilmaz.
 local GPS_CALLOUT, GPS_STATION = "cagri", "karakol"
+local Motion = require("vd_motion")({ nat = nat, exists = exists, vehicle_of = vehicle_of, pos = pos, now = function() return now end })
 local route_owner: string? = nil
 local function route_to(owner: string, x: number, y: number, z: number)
     if blips:set_waypoint(x, y, z) then
@@ -837,6 +840,7 @@ end
 local function let_go(ped: any, veh: any)
     if exists(ped) then
         if not dead(ped) then
+            Motion.stop(ped)
             Task.cuffs(ped, false)
             Task.clear(ped)
             Task.block(ped, false)
@@ -912,7 +916,7 @@ function Sub.flee(s: any)
     Sub.set(s, "fleeing")
     if vehicle_of(s.ped) ~= nil then
         S.pursuit, s.chased = s, true
-        note("Araç kaçıyor! Telsizden ekip, çivi ve barikat isteyebilirsin.", "Takip")
+        note(CFG.key_radio_with .. " + " .. CFG.key_menu .. ": ekip, çivili şerit ve barikat iste.", "Araç kaçıyor!", "warn")
     else
         note("Şüpheli yaya kaçıyor!", "Telsiz")
     end
@@ -945,10 +949,12 @@ function Sub.order_out(s: any)
 end
 
 function Sub.cuff(s: any)
-    Task.clear(s.ped)
-    Task.cuffs(s.ped, true)
-    Sub.set(s, "cuffed")
-    say("Sen", "Tutuklusun. Sessiz kalma hakkına sahipsin.")
+    if P.veh ~= nil then
+        note("Kelepçelemek için araçtan in")
+        return
+    end
+    Sub.set(s, "cuffing")
+    say("Sen", "Arkanı dön, ellerini arkada birleştir.")
 end
 
 -- Tutuklamayi dosyaya isler; dava mesai suresine gore birkac dakika sonra sonuclanir.
@@ -979,15 +985,15 @@ function Sub.book(s: any, at_station: boolean)
     end
 end
 
--- Yaya teslim: bir memur gelir ve birlikte uzaklasirlar.
-function Sub.hand_over(s: any, at_station: boolean)
+-- Karakolda teslim: bir memur gelir ve birlikte iceri yururler.
+function Sub.hand_over(s: any)
     if vehicle_of(s.ped) ~= nil then
         Task.leave_car(s.ped)
     end
     local l: { [string]: any } = { ped = s.ped, since = now, act = 0 }
     table.insert(S.leaving, l)
     Sub.finish(s, "arrested", true)
-    Sub.book(s, at_station)
+    Sub.book(s, true)
     spawn_ped(D.PEDS.officer, P.x - P.fx * 7, P.y - P.fy * 7, P.z, function(ped)
         if ped ~= nil then
             l.officer = ped
@@ -1041,7 +1047,7 @@ local STEP: { [string]: (any, number, number) -> () } = {}
 
 STEP.idle = function(s, dt, d)
     if s.veh ~= nil and now - s.since > 5 then
-        s.stuck = if speed(s.veh) < 0.5 then (s.stuck or 0) + dt else 0
+        s.stuck = if speed(s.veh) < 0.5 and not s.wait then (s.stuck or 0) + dt else 0
         if nat("ENTITY::IS_ENTITY_IN_WATER", "h->b", s.veh) == true or s.stuck > 25 then
             Sub.finish(s, "lost")
             say("Merkez", "Araç bölgeden ayrıldı, ihbar düştü.")
@@ -1178,6 +1184,8 @@ STEP.hands = function(s, dt, d)
     end
 end
 
+local Traps: any = nil -- civili serit ve barikat; ekip araclari hazir olunca kurulur
+
 local function air_support(): boolean
     return S.air_until ~= nil and now < S.air_until
 end
@@ -1195,8 +1203,14 @@ STEP.fleeing = function(s, dt, d)
     end
     if v ~= nil then
         if now >= s.act then
-            s.act = now + 9
-            Task.drive(s.ped, v, if s.flat then 11.0 else 34.0, DRIVE_WILD)
+            local tx, ty, tz = Traps.aim(s)
+            if tx ~= nil then -- onundeki serit ya da barikat bu yolun ustunde
+                s.act = now + 2.5
+                Task.drive_to(s.ped, v, tx, ty, tz, if s.flat then 11.0 else 30.0, DRIVE_WILD, 2.0)
+            else
+                s.act = now + 9
+                Task.drive(s.ped, v, if s.flat then 11.0 else 34.0, DRIVE_WILD)
+            end
         end
         if s.flat and now - s.flat > 12 and not s.halted then
             s.halted = true
@@ -1242,6 +1256,38 @@ STEP.hostile = function(s, dt, d)
     end
 end
 
+-- Arkasini doner, memur arkasina gecer, kelepceyi takar.
+STEP.cuffing = function(s, _dt, d)
+    if P.veh ~= nil or d > 9 or now - s.since > 12 then
+        Motion.stop(P.ped)
+        Sub.set(s, "hands")
+        note("Kelepçelemek için yanında kal")
+        return
+    end
+    if s.act == 0 then
+        s.act = 1
+        Task.clear(s.ped)
+        local x, y = pos(s.ped)
+        s.back = if x ~= nil then Motion.bearing(P.x, P.y, x, y) else 0
+        Motion.turn(s.ped, s.back)
+        if d > 1.4 then
+            Task.go_to(P.ped, s.ped, 0.9, 1.0)
+        end
+    elseif s.act == 1 and now - s.since > 0.9 and (d < 1.6 or now - s.since > 3) then
+        s.act, s.lock_at = 2, now
+        s.back = Motion.face(P.ped, s.ped)
+        Motion.turn(s.ped, s.back)
+    elseif s.act == 2 and now - s.lock_at > 0.8 then
+        s.act = 3
+        Motion.play(P.ped, Motion.CUFF, 2.4)
+    elseif s.act == 3 and now - s.lock_at > 3 then
+        Task.cuffs(s.ped, true)
+        Motion.play(s.ped, Motion.BOUND)
+        Sub.set(s, "cuffed")
+        say("Sen", "Tutuklusun. Sessiz kalma hakkına sahipsin.")
+    end
+end
+
 STEP.cuffed = function(s, dt, d)
     if now >= s.act then
         s.act = now + 40
@@ -1250,6 +1296,7 @@ STEP.cuffed = function(s, dt, d)
     s.timer = if d > 90 and s.pickup == nil then (s.timer or 0) + dt else 0
     if s.timer > 10 then
         s.guilty = true
+        Motion.stop(s.ped)
         Task.cuffs(s.ped, false)
         Sub.finish(s, "escaped")
     end
@@ -1269,15 +1316,15 @@ end
 
 STEP.boarding = function(s)
     local u = s.pickup
-    if not exists(s.ride) then
-        s.pickup = nil
+    if not exists(s.ride) or (s.by_unit and u == nil) then
+        s.pickup, s.by_unit = nil, nil
         Sub.set(s, "cuffed")
         return
     end
     if nat("PED::IS_PED_IN_VEHICLE", "h,h,b,b,b->b", s.ped, s.ride, false, false, false) == true then
         if u ~= nil then
             u.cargo = s.ped
-            u.role, u.since, u.act = "leave", now, 0
+            u.stage, u.since, u.act = "back", now, 0
             Sub.finish(s, "arrested", true)
             Sub.book(s, false)
         else
@@ -1287,24 +1334,27 @@ STEP.boarding = function(s)
         end
         return
     end
+    local age = now - s.since
     if s.act == 0 then
-        s.act = 1
+        s.walk = 6 + math.min(gap(s.ped, s.ride), 25) * 0.7 -- araca yurume suresi
+        s.act = now + 7
         Task.enter(s.ped, s.ride, s.seat)
-    elseif s.act == 1 and now - s.since > 9 then
-        s.act = 2
-        Task.put_in(s.ped, s.ride, s.seat)
-    elseif now - s.since > 14 then
-        if u ~= nil then
-            s.pickup = nil
-            u.role, u.since, u.act = "leave", now, 0
-            Sub.hand_over(s, false)
+    elseif age > s.walk + 12 then
+        s.pickup, s.by_unit = nil, nil
+        Sub.set(s, "cuffed")
+        note(if u ~= nil then "Nakil ekibi şüpheliyi bindiremedi, tekrar çağır" else "Şüpheli araca bindirilemedi, nakil ekibi çağırabilirsin")
+    elseif now >= s.act then
+        s.act = now + (if age > s.walk - 3 then 3 else 7)
+        if age > s.walk then
+            if nat(NATIVE_SEAT_FREE, "h,i32->b", s.ride, s.seat) ~= true then
+                s.seat = if s.seat == 2 then 1 else 2
+            end
+            Task.put_in(s.ped, s.ride, s.seat)
         else
-            Sub.set(s, "cuffed")
-            note("Şüpheli araca bindirilemedi, nakil ekibi çağırabilirsin")
+            Task.enter(s.ped, s.ride, s.seat)
         end
     end
 end
-
 local function near_station(): any
     for _, st in ipairs(D.STATIONS) do
         if WorldNav.dist2d(P.x, P.y, st[2], st[3]) < 45 then
@@ -1324,7 +1374,7 @@ STEP.in_car = function(s, dt)
     end
     s.timer = 0
     if P.veh ~= nil and speed(P.veh) < 2 and near_station() ~= nil then
-        Sub.hand_over(s, true)
+        Sub.hand_over(s)
     end
 end
 
@@ -1364,7 +1414,7 @@ function Unit.spawn(o: { [string]: any }, done: (any) -> ())
             return
         end
         paint_police(veh, o.car)
-        local u: { [string]: any } = { veh = veh, role = o.role, since = now, act = 0 }
+        local u: { [string]: any } = { veh = veh, role = o.role, since = now, act = 0, trap = o.trap }
         spawn_ped(o.crew or D.PEDS.officer, x + 4, y + 4, z, function(ped)
             if ped == nil then
                 drop_loose(veh)
@@ -1373,7 +1423,9 @@ function Unit.spawn(o: { [string]: any }, done: (any) -> ())
             end
             S.loose[veh] = nil
             u.driver, u.since = ped, now
-            if o.role ~= "block" then
+            if o.role == "block" then
+                Task.stand(ped, 60000)
+            else
                 Task.put_in(ped, veh, -1)
                 nat("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", veh, true, true, false)
                 Task.brake(ped, veh, 1500)
@@ -1428,13 +1480,21 @@ function Unit.leave(u: any)
     siren(u.veh, false)
 end
 
--- Lastikleri patlatir; supheli yavaslar ve sonunda durur.
+-- Lastikleri patlatir; supheli yavaslar ve sonunda durur. Traps bunu kullanir.
 local function burst(s: any, v: any)
     for wheel = 0, 3 do
         nat("VEHICLE::SET_VEHICLE_TYRE_BURST", "h,i32,b,f32->", v, wheel, true, 1000.0)
     end
     s.flat, s.act = now, 0
 end
+
+Traps = require("vd_traps")({
+    nat = nat, exists = exists, pos = pos, speed = speed, vehicle_of = vehicle_of, road_node = road_node, ground_at = ground_at,
+    Map = Map, note = note, chance = chance, burst = burst, now = function() return now end,
+    unit = function(t, x, y, z, h)
+        Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "block", armed = true, siren = true, x = x, y = y, z = z, heading = h, trap = t }, function() end)
+    end,
+})
 
 local ROLE: { [string]: (any) -> () } = {}
 
@@ -1492,62 +1552,123 @@ ROLE.leave = function(u)
             Task.drive(u.driver, u.veh, 14.0, DRIVE_NORMAL)
         end
     end
-    if now - u.since > 45 or (now - u.since > 5 and dist_to(u.veh) > 120) then
+    -- icinde tutuklu varsa gozden kaybolana kadar birakilmaz
+    if now - u.since > (if u.cargo ~= nil then 150 else 45) or (now - u.since > 5 and dist_to(u.veh) > (if u.cargo ~= nil then 180 else 120)) then
         Unit.drop(u)
     end
 end
 
--- Barikat: yola yan park etmis arac ve silahli memur.
+-- Serit ya da barikatin basindaki ekip: tuzak kalkinca gider.
 ROLE.block = function(u)
-    local s = S.pursuit
-    if s ~= nil and exists(s.ped) then
-        local d, v = gap(u.veh, s.ped), vehicle_of(s.ped)
-        if d < 14 and v ~= nil and not u.hit then
-            u.hit = true
-            if chance(0.7) then
-                burst(s, v)
-                note("Şüpheli barikata çarptı!", "Telsiz")
-            else
-                note("Şüpheli barikatı aştı", "Telsiz")
-            end
-        end
-    end
-    if now - u.since > 75 or (u.hit and now - u.since > 20) then
-        if alive(u.driver) then
+    if u.trap.over or now - u.since > 95 then
+        if alive(u.driver) and vehicle_of(u.driver) == nil and u.boarded == nil then
+            u.boarded = now
             Task.enter(u.driver, u.veh, -1)
+        elseif u.boarded == nil or now - u.boarded > 7 or vehicle_of(u.driver) == u.veh then
+            if vehicle_of(u.driver) == nil then
+                Task.put_in(u.driver, u.veh, -1)
+            end
+            Unit.leave(u)
         end
-        Unit.leave(u)
     end
 end
 
--- Nakil: gelir, supheliyi alir, gider.
+-- Yolda takilan nakil aracini suphelinin yakinindaki bir yola tasir.
+local function bring_closer(u: any, x: number, y: number): boolean
+    local best, best_dot = nil, 2.0
+    for _ = 1, 4 do
+        local nx, ny, nz, h = road_point(16, 38, x, y)
+        if nx ~= nil then
+            local d = math.max(1, WorldNav.dist2d(P.x, P.y, nx, ny))
+            local dot = ((nx - P.x) * P.fx + (ny - P.y) * P.fy) / d
+            if dot < best_dot then -- tercihen oyuncunun arkasinda
+                best, best_dot = { nx, ny, nz, h }, dot
+            end
+        end
+    end
+    if best == nil then
+        return false
+    end
+    nat("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", u.veh, best[1], best[2], best[3] + 0.7, false, false, false, 0.0)
+    nat("ENTITY::SET_ENTITY_HEADING", "h,f32->", u.veh, best[4])
+    nat("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "h,b,i32,b->b", u.veh, true, 0, true)
+    return true
+end
+
+-- Nakil: arac gelir, memur iner, supheliyi arka koltuga bindirir, birlikte giderler.
 ROLE.transport = function(u)
     local s = u.sub
-    if s.result ~= nil or s.pickup ~= u then
-        Unit.leave(u)
+    if s == nil then
         return
     end
-    if s.state == "boarding" then
+    local worker, seat = u.driver, -1
+    if alive(u.mate) then
+        worker, seat = u.mate, 0
+    end
+    local age = now - u.since
+    if u.stage ~= "back" and (s.result ~= nil or s.pickup ~= u) then
+        u.stage, u.since, u.act = "back", now, 0
+        return
+    end
+    if u.stage == "back" then
+        if vehicle_of(worker) == u.veh then
+            Unit.leave(u)
+        elseif now >= u.act then
+            u.act = now + 5
+            if age > 9 then
+                Task.put_in(worker, u.veh, seat)
+            else
+                Task.enter(worker, u.veh, seat)
+            end
+        end
         return
     end
     local x, y, z = pos(s.ped)
     if x == nil then
         return
     end
-    if gap(u.veh, s.ped) < 15 then
-        Task.brake(u.driver, u.veh, 15000)
-        s.ride, s.seat = u.veh, 2
-        Sub.set(s, "boarding")
-    elseif now - u.since > 60 then
-        s.pickup = nil
-        Unit.leave(u)
-        Sub.hand_over(s, false)
-    elseif now >= u.act then
-        u.act = now + 1.5
-        Task.drive_to(u.driver, u.veh, x, y, z, 17.0, DRIVE_WILD, 8.0)
+    if s.state == "boarding" then -- memur yaninda yurur
+        if now >= u.act then
+            u.act = now + 2.5
+            Task.go_to(worker, s.ped, 1.1, 1.0)
+        end
+    elseif u.stage == "walk" then
+        if vehicle_of(worker) ~= nil then
+            if now >= u.act then
+                u.act = now + 3
+                Task.leave_car(worker)
+            end
+        elseif gap(worker, s.ped) < 2.6 or age > 16 then
+            Motion.play(worker, Motion.WORK, 1.5)
+            s.ride, s.seat, s.by_unit = u.veh, 2, true
+            u.act = now + 1.6
+            Sub.set(s, "boarding")
+            say("Nakil memuru", "Bizde. Hadi, araca.")
+        elseif now >= u.act then
+            u.act = now + 2.5
+            Task.go_to(worker, s.ped, 1.2, 2.0)
+        end
+    else
+        local d = gap(u.veh, s.ped)
+        u.slow = if d < (if u.moved then 60 else 32) and age > 5 and speed(u.veh) < 1 then (u.slow or 0) + 0.2 else 0
+        if d < 15 or u.slow > 2.5 then
+            Task.brake(u.driver, u.veh, 90000)
+            siren(u.veh, true)
+            u.stage, u.since, u.act = "walk", now, now + 1
+        elseif age > (if u.moved then 25 else 40) then
+            if u.moved or not bring_closer(u, x, y) then
+                s.pickup = nil
+                Unit.leave(u)
+                note("Nakil aracı buraya ulaşamadı. Yola yakın bir yerden tekrar çağır.", "Telsiz")
+                return
+            end
+            u.moved, u.since, u.act = true, now, 0
+        elseif now >= u.act then
+            u.act = now + 1.5
+            Task.drive_to(u.driver, u.veh, x, y, z, 17.0, DRIVE_WILD, 7.0)
+        end
     end
 end
-
 -- Ambulans ve cekici: gelir, bir kisi iner, isini yapar, gider.
 ROLE.service = function(u)
     local worker = if alive(u.mate) then u.mate else u.driver
@@ -1611,7 +1732,7 @@ local function tick_units()
         local u = S.units[i]
         if u ~= nil then
             if not exists(u.veh) or (u.role ~= "empty" and not alive(u.driver)) then
-                if u.sub ~= nil then
+                if u.sub ~= nil and u.sub.pickup == u then
                     u.sub.pickup = nil
                 end
                 Unit.drop(u)
@@ -1691,45 +1812,30 @@ function Radio.air()
     end
 end
 
+-- kind: spike (civili serit) ya da block (barikat)
+local function lay_trap(kind: string)
+    local s = S.pursuit
+    if s == nil or vehicle_of(s.ped) == nil then
+        note("Takip edilen araç yok")
+    elseif Traps.active(kind) ~= nil then
+        note("Zaten kurulu, turuncu işarete doğru sür")
+    elseif ready(kind, 40) then
+        if not Traps.lay(kind, s) then
+            S.ready[kind] = now + 4
+            note("Önünde uygun yol yok, birkaç saniye sonra tekrar dene")
+            return
+        end
+        local t = Traps.active(kind)
+        say("Merkez", if kind == "spike" then "Çivili şerit yola seriliyor. Takipte kal." else "Barikat kuruluyor, şüpheliyi o yöne sür.")
+        note(string.format("%d m ileride, haritada turuncu işaretli", WorldNav.dist2d(P.x, P.y, t.x, t.y)), if kind == "spike" then "Çivili şerit" else "Barikat", "warn")
+    end
+end
 function Radio.spikes()
-    local s = S.pursuit
-    if s == nil then
-        note("Takip edilen araç yok")
-    elseif ready("spikes", 70) then
-        S.spikes = { sub = s, at = now + math.random(12, 24) }
-        say("Merkez", "Çivili şerit ekibi önüne geçiyor. Takipte kal.")
-    end
+    lay_trap("spike")
 end
-
 function Radio.roadblock()
-    local s = S.pursuit
-    local v = if s ~= nil then vehicle_of(s.ped) else nil
-    if v == nil then
-        note("Takip edilen araç yok")
-        return
-    end
-    if not ready("block", 80) then
-        return
-    end
-    local x, y = pos(v)
-    local fx, fy = nat("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", v)
-    if x == nil or type(fx) ~= "number" then
-        return
-    end
-    local bx, by, bz, bh = road_point(0, 45, x + fx * 190, y + fy * 190)
-    if bx == nil then
-        S.ready.block = now + 8
-        note("Önünde barikat kurulacak yol bulunamadı")
-        return
-    end
-    say("Merkez", "Barikat kuruluyor, şüpheliyi o yöne sür.")
-    local across = bh + math.pi / 2
-    for i = 0, 1 do
-        Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "block", armed = true, siren = true,
-            x = bx + math.cos(bh) * (i * 6 - 3), y = by + math.sin(bh) * (i * 6 - 3), z = bz, heading = across }, function() end)
-    end
+    lay_trap("block")
 end
-
 function Radio.end_pursuit()
     local s = S.pursuit
     if s ~= nil then
@@ -1832,38 +1938,24 @@ function Radio.transport(s: any)
     say("Merkez", "Nakil aracı yolda, şüpheliyle bekle.")
     s.pickup = {} -- arac gelene kadar kaciyor sayilmasin
     local token = s.pickup
-    Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "transport", near = 60, far = 140 }, function(u)
-        if s.result ~= nil or s.pickup ~= token then
-            if u ~= nil then
-                u.sub = s
+    local function call(near: number, far: number, last: boolean)
+        Unit.spawn({ car = D.CARS.granger, role = "transport", mate = true, near = near, far = far }, function(u)
+            if s.result ~= nil or s.pickup ~= token then
+                if u ~= nil then
+                    u.sub = s
+                end
+            elseif u ~= nil then
+                u.sub, s.pickup = s, u
+            elseif not last then
+                call(25, 260, true)
+            else
+                s.pickup = nil
+                note("Boşta nakil aracı yok, biraz sonra tekrar çağır", "Telsiz")
             end
-        elseif u == nil then
-            s.pickup = nil
-            Sub.hand_over(s, false)
-        else
-            u.sub, s.pickup = s, u
-        end
-    end)
+        end)
+    end
+    call(60, 140, false)
 end
-
-local function tick_spikes()
-    local k = S.spikes
-    if k == nil or now < k.at then
-        return
-    end
-    S.spikes = nil
-    local v = if k.sub.result == nil then vehicle_of(k.sub.ped) else nil
-    if v == nil then
-        return
-    end
-    if chance(0.75) then
-        burst(k.sub, v)
-        note("Çivili şerit isabet etti, lastikler patladı!", "Telsiz")
-    else
-        note("Şüpheli çivili şeridi atlattı", "Telsiz")
-    end
-end
-
 -- Yaya memurlar ve ortak ----------------------------------------------------------------------------------
 
 local function row(label: string, fn: (() -> ())?, value: any, keep: boolean?): { [string]: any }
@@ -1938,7 +2030,7 @@ local function tick_officers()
                         Sub.surrender(job)
                     end
                 end
-            elseif not o.partner and now - o.since > 60 then
+            elseif not o.partner and now - o.since > 60 and (o.team == nil or o.team ~= S.callout) then
                 table.remove(S.officers, i)
                 let_go(o.ped, nil)
             else
@@ -2141,6 +2233,8 @@ function K.driver(c: any, model: string, opts: { [string]: any }, dx: number?, d
             if opts.parked then
                 opts.calm, opts.approached, opts.decided = true, true, true
                 Task.brake(ped, veh, 4000)
+            elseif opts.wait then
+                Task.brake(ped, veh, 30000)
             else
                 Task.drive(ped, veh, opts.pace or 18.0, opts.flags or DRIVE_WILD)
             end
@@ -2159,7 +2253,74 @@ function K.officer(c: any, dx: number, dy: number)
     end)
 end
 
+-- Baskin yerinin cevresinde, yerde ve kuru bir nokta. Uygun yer yoksa yol kenari.
+function K.at(c: any, models: { string }, opts: { [string]: any })
+    c.placed = (c.placed or 0) + 1
+    for _ = 1, 14 do
+        local a, r, k = math.random() * 6.2832, 2 + math.random() * 11, math.random() * 0.6
+        local x = c.site[2] + (c.x - c.site[2]) * k + math.cos(a) * r
+        local y = c.site[3] + (c.y - c.site[3]) * k + math.sin(a) * r
+        local g = ground_at(x, y, c.z)
+        local w = water_at(x, y, c.z + 1)
+        if g ~= nil and math.abs(g - c.z) < 2.5 and (w == nil or w < g) then
+            c.pending += 1
+            spawn_ped(models, x, y, g, function(ped)
+                c.pending -= 1
+                if ped ~= nil and S.callout == c then
+                    table.insert(c.subs, Sub.new(ped, "idle", opts))
+                elseif ped ~= nil then
+                    cast:release(ped)
+                end
+            end)
+            return
+        end
+    end
+    K.ped(c, models, opts, (c.placed % 5 - 2) * 2.5, c.placed % 3 - 1)
+end
+
+-- Ozel harekat: oyuncuyla birlikte girer, baskin bitene kadar kalir.
+function K.swat(c: any, count: number, back: number?)
+    for i = 1, count do
+        local r = back or 42
+        local x, y = P.x + P.fx * 4 + P.fy * (i - (count + 1) / 2) * 2.5, P.y + P.fy * 4 - P.fx * (i - (count + 1) / 2) * 2.5
+        local far = WorldNav.dist2d(P.x, P.y, c.x, c.y)
+        if far > r + 10 then -- oyuncuyla olay yeri arasinda bekler
+            x, y = c.x + (P.x - c.x) / far * r + i * 1.6, c.y + (P.y - c.y) / far * r
+        end
+        local z = ground_at(x, y, c.z)
+        if z == nil then
+            x, y, z = c.x + i * 1.8, c.y, c.z
+        end
+        spawn_ped(D.PEDS.swat, x, y, z, function(ped)
+            if ped == nil then
+                return
+            elseif S.callout ~= c then
+                cast:release(ped)
+                return
+            end
+            NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
+            table.insert(S.officers, { ped = ped, since = now, act = now + 3, team = c })
+        end)
+    end
+end
+function K.level(): number
+    return OPT.level + 1
+end
+-- Oyunda olan modeller; hicbiri yoksa yedek liste.
+function K.usable(models: { string }, other: { string }): { string }
+    for _, m in ipairs(models) do
+        if nat("STREAMING::IS_MODEL_VALID", "u64->b", vise.mm3_64(m)) == true then
+            return models
+        end
+    end
+    return other
+end
+
 local CALLS = require("vd_calls")(K)
+local raids, raid_site = require("vd_raids")(K)
+for _, def in ipairs(raids) do
+    table.insert(CALLS, def)
+end
 
 local Outfit = require("vd_outfit")({
     nat = nat,
@@ -2207,37 +2368,58 @@ local function end_callout()
     schedule_callout()
 end
 
-local function choose_call(): any
-    local w, total = {}, 0
+-- raid: yalnizca baskinlar arasindan
+local function choose_call(raid: boolean?): (any, any)
+    local w, total, sites = {}, 0, {}
     for i, def in ipairs(CALLS) do
-        w[i] = if def == S.last_call then 0 else (division().weight[def.kind] or 1)
+        w[i] = if def == S.last_call or (raid and def.site == nil) then 0 elseif raid then 1 else (division().weight[def.kind] or 1)
+        if def.site ~= nil and w[i] > 0 then
+            sites[i] = raid_site(def.site, P.x, P.y, S.last_site)
+            w[i] = if sites[i] == nil then 0 else w[i]
+        end
         total += w[i]
     end
     local r = math.random() * total
     for i, def in ipairs(CALLS) do
         r -= w[i]
         if r <= 0 and w[i] > 0 then
-            return def
+            return def, sites[i]
         end
     end
-    return CALLS[1]
+    return if raid then nil else CALLS[1], nil
 end
 
-local function offer_callout(): boolean
-    local x, y, z, h = road_point(CFG.callout_near, CFG.callout_far)
-    if x == nil then
-        x, y, z, h = road_point(90, CFG.callout_near)
-    end
-    if x == nil then
-        S.next_callout = now + 20
+local function offer_callout(raid: boolean?): boolean
+    local def, site = choose_call(raid)
+    if def == nil then
         return false
     end
-    local def = choose_call()
-    S.last_call = def
-    S.callout = { def = def, x = x, y = y, z = z, h = h, area = area_name(x, y), state = "offered", since = now, subs = {}, pending = 0 }
+    local c: { [string]: any } = { def = def, site = site, text = def.text, state = "offered", since = now, subs = {}, pending = 0 }
+    if site ~= nil then
+        local guess = nat("PATH::GET_APPROX_HEIGHT_FOR_POINT", "f32,f32->f32", site[2], site[3])
+        local z = if type(guess) == "number" then guess else P.z
+        local nx, ny, nz, h = road_node(site[2], site[3], z)
+        if nx ~= nil and WorldNav.dist2d(nx, ny, site[2], site[3]) < 90 then
+            c.x, c.y, c.z, c.h = nx, ny, nz, h
+        else
+            c.x, c.y, c.z, c.h = site[2], site[3], z, 0
+        end
+        c.area, c.text = site[1], K.describe(def, site)
+        S.last_site = site
+    else
+        local x, y, z, h = road_point(CFG.callout_near, CFG.callout_far)
+        if x == nil then
+            x, y, z, h = road_point(90, CFG.callout_near)
+        end
+        if x == nil then
+            S.next_callout = now + 20
+            return false
+        end
+        c.x, c.y, c.z, c.h, c.area = x, y, z, h, area_name(x, y)
+    end
+    S.last_call, S.callout = def, c
     return true
 end
-
 local function accept_callout()
     local c = S.callout
     if c == nil or c.state ~= "offered" then
@@ -2247,9 +2429,12 @@ local function accept_callout()
     c.blip = Map.place(c.x, c.y, c.z)
     route_to(GPS_CALLOUT, c.x, c.y, c.z)
     say("Sen", callsign() .. ", anlaşıldı. 10-76, yoldayım.")
+    if c.site ~= nil then
+        note("Özel harekat timi seni orada bekliyor", c.def.name, "radio")
+    end
 end
 
-local HELD = { cuffed = true, follow = true, boarding = true, in_car = true }
+local HELD = { cuffing = true, cuffed = true, follow = true, boarding = true, in_car = true }
 
 local function drop_callout(text: string)
     local c = S.callout
@@ -2354,6 +2539,24 @@ local function tick_callout()
         end
         close_callout(c, true)
         return
+    end
+    if c.site ~= nil then -- binada kalip gorunmeyen son kisiler baskini sonsuza dek acik tutmasin
+        local left, held, any = {}, false, false
+        for _, s in ipairs(c.subs) do
+            any = any or (not s.extra and GOOD[s.result] == true)
+            if not s.extra and s.result == nil then
+                held = held or HELD[s.state] or s.state == "hands" or s == S.pursuit or dist_to(s.ped) < 12
+                table.insert(left, s)
+            end
+        end
+        if #left ~= c.left_n or held then
+            c.left_n, c.left_at = #left, now
+        elseif any and #left > 0 and now - c.left_at > 100 then
+            for _, s in ipairs(left) do
+                Sub.finish(s, "lost")
+            end
+            say("Ekip lideri", "Bina temiz, kalanlar kaçmış.")
+        end
     end
     local mains, open, good, one_done = 0, false, false, false
     for _, s in ipairs(c.subs) do
@@ -2579,16 +2782,37 @@ function Act.consent(s: any)
     say(s.id.name, pick(if s.consent then D.SAY.consent_yes else D.SAY.consent_no))
 end
 
+-- Once hareket oynar, sonuc bitince gorunur.
+function Act.busy(secs: number, face: any, fn: (() -> ())?)
+    if P.veh == nil then
+        if face ~= nil and exists(face) then
+            Motion.face(P.ped, face)
+        end
+        Motion.after(0.5, function()
+            if P.ped ~= nil then
+                Motion.play(P.ped, Motion.WORK, secs - 0.4)
+            end
+        end)
+    end
+    if fn ~= nil then
+        Motion.after(secs, fn)
+    end
+end
+
 function Act.search(s: any)
     s.seen.search = true
     local found = table.concat(s.id.items, ", ")
     if s.id.illegal ~= nil then
         s.seen.found, s.cause = true, true
         Sub.offence(s, s.id.illegal, true)
-        note(found .. " ve " .. TT(s.id.illegal), "Üst araması")
-    else
-        note("Bulunan: " .. found .. ". Suç unsuru yok.", "Üst araması")
     end
+    Act.busy(2.6, s.ped, function()
+        if s.id.illegal ~= nil then
+            note(found .. " ve " .. TT(s.id.illegal), "Üst araması")
+        else
+            note("Bulunan: " .. found .. ". Suç unsuru yok.", "Üst araması")
+        end
+    end)
 end
 
 -- Riza, gerekce ya da tutuklama olmadan yapilan arama davayi zayiflatir.
@@ -2599,13 +2823,17 @@ function Act.search_car(s: any)
         s.tainted = not legal
         s.seen.found = true
         Sub.offence(s, "araçta " .. s.car.illegal, true)
-        note(s.car.item .. " ve " .. TT(s.car.illegal), "Araç araması")
-    else
-        note("Bulunan: " .. s.car.item .. ". Suç unsuru yok.", "Araç araması")
     end
-    if not legal then
-        note("İzinsiz ve gerekçesiz arama: mahkemede sorun olabilir")
-    end
+    Act.busy(3, s.veh, function()
+        if s.car.illegal ~= nil then
+            note(s.car.item .. " ve " .. TT(s.car.illegal), "Araç araması")
+        else
+            note("Bulunan: " .. s.car.item .. ". Suç unsuru yok.", "Araç araması")
+        end
+        if not legal then
+            note("İzinsiz ve gerekçesiz arama: mahkemede sorun olabilir")
+        end
+    end)
 end
 
 function Act.talk(s: any)
@@ -2678,6 +2906,7 @@ function Act.ticket(s: any)
         note("Önce en az bir ceza kalemi işaretle")
         return
     end
+    Act.busy(2.2, nil, nil)
     say("Sen", "Ceza makbuzun burada. İyi günler.")
     Sub.finish(s, "ticketed")
     if right > 0 then
@@ -2701,7 +2930,7 @@ function Act.board(s: any)
     end
     for _, seat in ipairs(if Partner.current() ~= nil then { 2, 1 } else { 2, 1, 0 }) do
         if nat(NATIVE_SEAT_FREE, "h,i32->b", ride, seat) == true then
-            s.ride, s.seat, s.pickup = ride, seat, nil
+            s.ride, s.seat, s.pickup, s.by_unit = ride, seat, nil, nil
             Sub.set(s, "boarding")
             return
         end
@@ -2805,7 +3034,9 @@ local function clear_scene()
         release_vehicle(veh)
     end
     S.officers, S.leaving, S.cars, S.bodies, S.impound, S.loose = {}, {}, {}, {}, {}, {}
-    S.spikes, S.pursuit, S.air_until, S.partner_wait = nil, nil, nil, nil
+    S.pursuit, S.air_until, S.partner_wait = nil, nil, nil
+    Traps.clear()
+    Motion.clear()
     Radar.reset()
     cast:cleanup("release")
 end
@@ -3044,6 +3275,7 @@ local function subject_page(): (string, { any })
             add("Nakil aracı yolda")
         end
         add("Kelepçeyi çöz ve bırak", function()
+            Act.busy(1.8, nil, nil)
             Sub.finish(s, "released")
             note(s.id.name .. " serbest bırakıldı")
         end)
@@ -3092,8 +3324,8 @@ local function radio_page(): (string, { any })
     local rows = {}
     if S.pursuit ~= nil then
         table.insert(rows, row("Takip", nil, "KAÇAN ARAÇ"))
-        table.insert(rows, row("Çivili şerit", Radio.spikes))
-        table.insert(rows, row("Barikat kur", Radio.roadblock))
+        table.insert(rows, row("Çivili şerit", Radio.spikes, if Traps.active("spike") ~= nil then "kurulu" else nil))
+        table.insert(rows, row("Barikat kur", Radio.roadblock, if Traps.active("block") ~= nil then "kurulu" else nil))
         table.insert(rows, row("Hava desteği", Radio.air, if air_support() then "aktif" else nil))
         table.insert(rows, row("Takibi sonlandır", Radio.end_pursuit))
     end
@@ -3111,6 +3343,11 @@ local function radio_page(): (string, { any })
         table.insert(rows, row("Yeni çağrı iste", function()
             if not offer_callout() then
                 note("Yakında uygun çağrı yok")
+            end
+        end))
+        table.insert(rows, row("Baskın görevi iste", function()
+            if not offer_callout(true) then
+                note("Bu bölgede baskın yapılacak yer yok")
             end
         end))
     end
@@ -3250,7 +3487,7 @@ local function main_page(): (string, { any })
             Menu.sel, Menu.top = 1, 1
         end, ">", true))
     end
-    table.insert(rows, page_row("Telsiz", radio_page))
+    table.insert(rows, page_row("Telsiz", radio_page, CFG.key_radio_with .. "+" .. CFG.key_menu))
     table.insert(rows, page_row("Ekipman ve araç", gear_page))
     table.insert(rows, row("Bilgisayar", open_computer))
     table.insert(rows, row("En yakın karakol", route_station))
@@ -3285,13 +3522,16 @@ function Menu.move(self: any, step: number)
     end
 end
 
-function Menu.show(self: any)
+-- page: ana menu yerine dogrudan acilacak sayfa
+function Menu.show(self: any, page: any)
     self.pages, self.sel, self.top, self.is_open = { main_page }, 1, 1, true
     Hud.menu_open = true
     S.last_said = nil
     -- yaninda biri varsa dogrudan onun sayfasi acilir
     self.subject = if S.duty then target() else nil
-    if self.subject ~= nil and not (S.callout ~= nil and S.callout.state == "offered") then
+    if page ~= nil then
+        table.insert(self.pages, page)
+    elseif self.subject ~= nil and not (S.callout ~= nil and S.callout.state == "offered") then
         table.insert(self.pages, subject_page)
     end
     UI.focus(self)
@@ -3414,7 +3654,7 @@ end
 -- Ekran paneli ----------------------------------------------------------------------------------------------------------------
 
 local STATE_TEXT = {
-    pulling = "Araç durduruluyor", stopped = "Araç durdu, yanına git", exiting = "Araçtan iniyor", hands = "Eller havada",
+    pulling = "Araç durduruluyor", stopped = "Araç durdu, yanına git", exiting = "Araçtan iniyor", hands = "Eller havada", cuffing = "Kelepçeleniyor",
     fleeing = "KAÇIYOR", hostile = "SALDIRGAN", cuffed = "Kelepçeli", follow = "Seni takip ediyor",
     boarding = "Araca biniyor", in_car = "Araçta, karakola götür", idle = "Şüpheli yakında", convoy = "Aracıyla takip ediyor",
 }
@@ -3425,7 +3665,7 @@ local function refresh_panel()
     local c = S.callout
     if S.duty and c ~= nil and c.state == "offered" then
         Hud.offer = {
-            name = T(c.def.name), text = T(c.def.text), key = CFG.key_accept, menu_key = CFG.key_menu,
+            name = T(c.def.name), text = T(c.text), key = CFG.key_accept, menu_key = CFG.key_menu,
             place = T(string.format("%s · %d m", c.area, WorldNav.dist2d(P.x, P.y, c.x, c.y))),
             left = math.clamp(1 - (now - c.since) / 25, 0, 1),
         }
@@ -3502,7 +3742,7 @@ local function slow_tick(dt: number)
     tick_leaving()
     tick_officers()
     tick_units()
-    tick_spikes()
+    Traps.tick()
     tick_callout()
     tick_ambient()
     scan_traffic(dt)
@@ -3548,6 +3788,8 @@ local function on_tick(dt: number)
         end
         Outfit.tick(d)
         tick_cars()
+        Motion.tick()
+        Traps.tick_objects()
         if S.duty then
             local is_dead = nat("PLAYER::IS_PLAYER_DEAD", "i32->b", P.index) == true
             if is_dead and not was_dead then
@@ -3588,6 +3830,14 @@ local function on_tick(dt: number)
 end
 
 local function toggle_menu()
+    if S.duty and P.ped ~= nil and vise.input.is_down(CFG.key_radio_with) == true then
+        if Menu.is_open then
+            Menu.pages, Menu.sel, Menu.top = { main_page, radio_page }, 1, 1
+        elseif not UI.busy() then
+            Menu:show(radio_page)
+        end
+        return
+    end
     if Menu.is_open then
         UI.unfocus(Menu)
     elseif P.ped ~= nil and not UI.busy() then
@@ -3615,6 +3865,7 @@ vise.on_unload(function(reason)
     -- dosya kaydedilip yeniden yuklenirken oyunun polis ayarlari geri gelsin
     local ok, err = pcall(function()
         clear_scene()
+        Traps.clear(true)
         police_mode(false)
         release_vehicle(S.patrol)
         store("kariyer", stats)
@@ -3637,4 +3888,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 2.3.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 2.4.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
