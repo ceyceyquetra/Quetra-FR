@@ -63,6 +63,8 @@ return function(UI: any): any
         return (Draw.state.count or 0) + n + (if H.menu_open then H.menu_cost() else 0) <= 350
     end
 
+    H.room = room
+
     local function card(x: number, y: number, w: number, h: number)
         Draw.shadow(x + 4, y + 8, w - 8, h - 8, 18, { 0, 0, 0, 0.3 })
         Draw.round_rect(x, y, w, h, 18, CARD)
@@ -279,6 +281,9 @@ return function(UI: any): any
             draw_offer(dt)
             draw_speech(dt)
             draw_toasts(dt, draw_status())
+            if H.extra ~= nil and H.status_on then -- radar: yer kalirsa
+                H.extra()
+            end
         end)
         Draw.set_alpha(1)
         if not ok and not H.failed then

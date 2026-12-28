@@ -2,7 +2,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **2.2.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+Sürüm / Version: **2.3.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -17,8 +17,9 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **20 ihbar türü:** silahlı soygun, çalıntı araç, sokak yarışı, trafik kazası, kavga, kapkaç, kayıp yaşlı ve diğerleri
 - **Trafik durdurma:** kimlik ve plaka sorgusu, alkolmetre, uyuşturucu ve denge testi, arama, ceza, gözaltı
 - **Takip:** çivili şerit, barikat, hava desteği
-- **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı, ortak
-- **Radar ve plaka okuyucu:** hız ihlali, çalıntı ve aranan araçlar
+- **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı
+- **Ortak seçimi:** devriye, şerif, motorize, plaj, havalimanı polisi, dedektif, SWAT ya da yanındaki normal polis
+- **Araç radarı ve plaka okuyucu:** ayrı bir cihaz, üç radar görünümü, hız kilidi, çalıntı ve aranan araçlar
 - **Haritada işaretler:** kırmızı şüpheli, beyaz yakalanan, sarı tanık ve yolcu
 - **Araç düzenleme:** polis kaplamaları, renk, tepe lambası, siren, jant ve diğer parçalar; görünümü kaydetme
 - **Kıyafetler:** polis üniformaları ve 21 SWAT takımı
@@ -31,7 +32,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 ### Kurulum
 
-1. [Releases](../../releases) sayfasından `Quetra-FR-v2.2.0.zip` dosyasını indir.
+1. [Releases](../../releases) sayfasından `Quetra-FR-v2.3.0.zip` dosyasını indir.
 2. İçindeki `scripts` klasörünü oyunun klasörüne kopyala. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -50,8 +51,6 @@ Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json
 
 ### Bilinen sorunlar
 
-- Haritadaki işaretler kişilerin üstünde de mavi olarak görünüyor.
-- Görevdeyken normal polisler bazen oyuncuya silah doğrultuyor; ateş etmiyorlar.
 - Bazı araç parçaları ve renkler her polis kaplamasında görünmeyebilir.
 - Oyunda yalnızca erkek SWAT modelleri var; kadın karakterde düzgün durmayabilir.
 
@@ -70,8 +69,9 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **20 callout types:** armed robbery, stolen car, street race, traffic accident, fight, mugging, missing elderly person and more
 - **Traffic stops:** ID and plate checks, breathalyser, drug and balance tests, searches, tickets, arrests
 - **Pursuits:** spike strips, roadblocks, air support
-- **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport, a partner
-- **Radar and plate reader:** speeding, stolen and wanted vehicles
+- **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport
+- **Choose your partner:** patrol, sheriff, motor, beach or airport officers, a detective, SWAT, or a regular officer standing nearby
+- **In-car radar and plate reader:** its own unit with three radar looks, speed lock, stolen and wanted vehicles
 - **Map markers:** red for suspects, white for people in custody, yellow for witnesses and passengers
 - **Vehicle editor:** police liveries, paint, light bars, sirens, rims and other parts, with saved looks
 - **Outfits:** police uniforms and 21 SWAT outfits
@@ -84,7 +84,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 
 ### Installation
 
-1. Download `Quetra-FR-v2.2.0.zip` from [Releases](../../releases).
+1. Download `Quetra-FR-v2.3.0.zip` from [Releases](../../releases).
 2. Copy the `scripts` folder inside it into the game folder. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -103,8 +103,6 @@ To uninstall, delete those files. Career progress is stored in `scripts/.data/qu
 
 ### Known issues
 
-- Map markers also show up in blue above people in the world.
-- While on duty, regular police sometimes aim at the player; they do not shoot.
 - Some vehicle parts and paints may not show on every police livery.
 - The game only has male SWAT models; they may not fit a female character.
 
