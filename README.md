@@ -1,6 +1,6 @@
 # Quetra FR
 
-**GTA VI (Victory Bogdy / VISE) için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for GTA VI (Victory Bogdy / VISE)*
+**Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
 Sürüm / Version: **2.2.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
 
