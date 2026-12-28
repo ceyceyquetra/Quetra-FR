@@ -4,6 +4,8 @@
 --   B  polis menusu          (kol: LB + D-pad asagi)
 --   Alt + B  dogrudan telsiz ve destek ekrani
 --   U  durdur / teslim ol    Y  cagriyi kabul et    O  siren
+--   E iki kez  onundeki kisiyle etkilesim    E basili + nisan  sesli ikaz, teslim ol
+--   T basili  telsize kendi sesinle konus (QUETRA_TELSIZ programi acikken)
 --
 -- Yanindaki dosyalar: lib/vd_data.luau (isim, arac, suc listeleri), lib/vd_calls.luau
 -- (telsiz cagrilari), lib/vd_raids.luau (baskinlar) ve digerleri. VISE hepsini kendisi yukler.
@@ -20,6 +22,8 @@ local CFG = {
     key_stop = "U",
     key_accept = "Y",
     key_siren = "O",
+    key_talk = "E", -- iki kez: etkilesim menusu; nisan alirken basili: sesli ikaz
+    key_ptt = "T", -- basili tut ve konus; QUETRA_TELSIZ programi da ayni tusu dinler
     speed_limit = 90, -- km/s; radarda bunun ustu hiz ihlali
     pay = true, -- mesai bitince maas bankaya yatar
     callout_near = 180, -- cagri yeri oyuncudan en az / en cok kac metre
@@ -217,18 +221,44 @@ local Hud = require("vd_hud")(UI)
 local Radar = require("vd_radar")(UI, Hud, CFG.speed_limit)
 local Menu: { [string]: any } = { pages = {}, sel = 1, top = 1, is_open = false }
 
--- Menu acikken altyazi gorunmez; son sozler menunun altinda yazilir.
-local function heard(who: string?, text: string)
-    S.last_said = { who = if who ~= nil then T(who) else nil, text = T(text), at = now }
-end
-local function say(who: string?, text: string, secs: number?)
-    heard(who, text)
-    if Menu.is_open then -- menunun altindaki kutuda gorunur; ikisi birden sigmaz
-        table.clear(Hud.toasts)
-    else
-        Hud.say(if who ~= nil then T(who) else nil, T(text), secs)
-    end
-end
+local ON_AIR = { Merkez = true, Telsiz = true, ["Hava-1"] = true, ["Ekip lideri"] = true, ["Plaka okuyucu"] = true }
+local Voice = require("vd_voice")({
+    nat = nat, P = P, pos = pos, now = function() return now end,
+    -- Konusanin sesi ve kendisi. Kisiler adindan ya da rolunden bulunur.
+    voice_of = function(who, ped)
+        if who == "Sen" then
+            return if nat("PED::IS_PED_MALE", "h->b", P.ped or ZERO) ~= false then "m" else "n", nil
+        elseif who == nil or ON_AIR[who] then
+            return "t", nil
+        end
+        for _, s in ipairs(S.subs) do
+            if ped == nil and (s.id.name == who or s.role == who) then
+                ped = s.ped
+            end
+        end
+        if not exists(ped) then
+            return "e", nil
+        elseif nat("PED::IS_PED_MALE", "h->b", ped) == false then
+            return "k", ped
+        end
+        local n = 0
+        for i = 1, #ped do -- ayni kisi hep ayni sesle konussun
+            n += string.byte(ped, i)
+        end
+        return if n % 2 == 0 then "e" else "d", ped
+    end,
+    -- Menu acikken altyazi gorunmez; sozler menunun altindaki kutuda yazilir. Kutuyla bildirim birlikte sigmaz.
+    show = function(c, secs)
+        local who, text = if c.who ~= nil then T(c.who) else nil, T(c.text)
+        if not Menu.is_open then
+            return Hud.say(who, text, secs)
+        elseif #Hud.toasts == 0 then
+            S.last_said = { who = who, text = text, at = now }
+        end
+        return nil
+    end,
+})
+local say = Voice.say
 -- kind: info, ok, bad, warn, radio
 local function note(text: string, title: string?, kind: string?)
     local k = kind or (if title == "Telsiz" or title == "Takip" then "warn" else "info")
@@ -237,6 +267,8 @@ local function note(text: string, title: string?, kind: string?)
     end
     Hud.toast(T(text), if title ~= nil then T(title) else nil, k)
 end
+local Props = require("vd_props")({ nat = nat, valid = valid, exists = exists, now = function() return now end })
+local Hand = require("vd_hand")({ nat = nat, exists = exists, P = P, Motion = Motion, Props = Props, say = say, now = function() return now end })
 local function chance(p: number): boolean
     return math.random() < p
 end
@@ -279,7 +311,7 @@ local function store(key: string, value: any)
 end
 
 local stats: { [string]: number } = {}
-local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, dept = 1, division = 1 }
+local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, voice = true, dept = 1, division = 1 }
 local reports: { string } = {}
 local cases: { any } = {}
 local medals: { [string]: boolean } = {}
@@ -1091,7 +1123,7 @@ STEP.pulling = function(s, dt, d)
     if s.timer > 0.8 then
         Sub.set(s, "stopped")
         bump("stops")
-        say("Telsiz", "Araç durdu. Yanına yaklaş ve " .. CFG.key_menu .. " ile işlem yap.")
+        say("Telsiz", "Araç durdu. Yanına yaklaş ve " .. CFG.key_menu .. " ile işlem yap.", nil, { v = "Araç durdu. Yanına yaklaş." })
         for seat = 0, 2 do -- yolcular
             local r = seat_ped(v, seat)
             if r ~= nil and Sub.find(r) == nil and not is_ours(r) then
@@ -1121,7 +1153,7 @@ STEP.stopped = function(s, dt, d)
             return
         end
         if s.talk == nil then
-            say(s.id.name, pick(if s.id.nervous then D.SAY.greet_nervous else D.SAY.greet_calm))
+            say(s.id.name, pick(if s.id.nervous then D.SAY.greet_nervous else D.SAY.greet_calm), nil, { ped = s.ped })
         end
     end
     s.timer = if d > 200 then (s.timer or 0) + dt else 0
@@ -1175,11 +1207,30 @@ STEP.hands = function(s, dt, d)
         s.act = now + 25
         Task.hands_up(s.ped, P.ped)
     end
-    -- arananlar bos birakilirsa sansini dener
-    s.timer = if d > 12 then (s.timer or 0) + dt else 0
-    if s.timer > 4 and (s.id.wanted ~= nil or s.ran) then
+    -- arananlar bos birakilirsa sansini dener; uzaktan ikazla durana yaklasacak zaman var
+    s.timer = if d > 12 and not aiming_at(s.ped) then (s.timer or 0) + dt else 0
+    if s.timer > (if s.warned then 14 else 4) and (s.id.wanted ~= nil or s.ran) then
+        s.warned = nil
         Sub.flee(s)
     elseif s.timer > 25 then
+        Sub.finish(s, "released")
+    end
+end
+
+-- Ayakustu konusma: yuzu memura donuk bekler.
+STEP.talk = function(s, dt, d)
+    if s.act == 0 then
+        Task.clear(s.ped)
+    end
+    if s.stand_at ~= nil and now >= s.stand_at then
+        s.stand_at = nil
+        Task.stand(s.ped, 12000)
+    elseif now >= s.act then
+        s.act, s.stand_at = now + 6, now + 1
+        Motion.face(s.ped, P.ped)
+    end
+    s.timer = if d > 10 then (s.timer or 0) + dt else 0
+    if s.timer > 6 then
         Sub.finish(s, "released")
     end
 end
@@ -1260,6 +1311,7 @@ end
 STEP.cuffing = function(s, _dt, d)
     if P.veh ~= nil or d > 9 or now - s.since > 12 then
         Motion.stop(P.ped)
+        Motion.stop(s.ped)
         Sub.set(s, "hands")
         note("Kelepçelemek için yanında kal")
         return
@@ -1270,19 +1322,19 @@ STEP.cuffing = function(s, _dt, d)
         local x, y = pos(s.ped)
         s.back = if x ~= nil then Motion.bearing(P.x, P.y, x, y) else 0
         Motion.turn(s.ped, s.back)
-        if d > 1.4 then
-            Task.go_to(P.ped, s.ped, 0.9, 1.0)
+        if d > 1.0 then
+            Task.go_to(P.ped, s.ped, 0.7, 1.0)
         end
-    elseif s.act == 1 and now - s.since > 0.9 and (d < 1.6 or now - s.since > 3) then
+    elseif s.act == 1 and now - s.since > 0.9 and (d < 1.1 or now - s.since > 3) then
         s.act, s.lock_at = 2, now
         s.back = Motion.face(P.ped, s.ped)
         Motion.turn(s.ped, s.back)
+        Motion.play(s.ped, Motion.BOUND) -- once ellerini arkada birlestirir
     elseif s.act == 2 and now - s.lock_at > 0.8 then
         s.act = 3
-        Motion.play(P.ped, Motion.CUFF, 2.4)
-    elseif s.act == 3 and now - s.lock_at > 3 then
+        Motion.play(P.ped, Motion.CUFF, 2.6)
+    elseif s.act == 3 and now - s.lock_at > 3.4 then
         Task.cuffs(s.ped, true)
-        Motion.play(s.ped, Motion.BOUND)
         Sub.set(s, "cuffed")
         say("Sen", "Tutuklusun. Sessiz kalma hakkına sahipsin.")
     end
@@ -1490,7 +1542,7 @@ end
 
 Traps = require("vd_traps")({
     nat = nat, exists = exists, pos = pos, speed = speed, vehicle_of = vehicle_of, road_node = road_node, ground_at = ground_at,
-    Map = Map, note = note, chance = chance, burst = burst, now = function() return now end,
+    Map = Map, Props = Props, note = note, chance = chance, burst = burst, now = function() return now end,
     unit = function(t, x, y, z, h)
         Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "block", armed = true, siren = true, x = x, y = y, z = z, heading = h, trap = t }, function() end)
     end,
@@ -1639,9 +1691,10 @@ ROLE.transport = function(u)
                 Task.leave_car(worker)
             end
         elseif gap(worker, s.ped) < 2.6 or age > 16 then
-            Motion.play(worker, Motion.WORK, 1.5)
+            Motion.face(worker, s.ped)
+            Motion.play(worker, Motion.ORDER, 2.6)
             s.ride, s.seat, s.by_unit = u.veh, 2, true
-            u.act = now + 1.6
+            u.act = now + 2.4
             Sub.set(s, "boarding")
             say("Nakil memuru", "Bizde. Hadi, araca.")
         elseif now >= u.act then
@@ -1752,7 +1805,7 @@ local Radio = {}
 local function ready(key: string, wait: number): boolean
     local at = S.ready[key] or 0
     if now < at then
-        note(string.format("Ekipler meşgul, %d sn sonra tekrar dene", math.ceil(at - now)))
+        say("Merkez", string.format("Ekipler meşgul, %d sn sonra tekrar dene.", math.ceil(at - now)), nil, { v = "Ekipler meşgul, biraz sonra tekrar dene." })
         return false
     end
     S.ready[key] = now + wait
@@ -1777,13 +1830,13 @@ function Radio.patrol()
         units += if u.role == "chase" then 1 else 0
     end
     if units >= 3 then
-        note("Bölgedeki bütün ekipler zaten sende")
+        say("Merkez", "Bölgedeki bütün ekipler zaten sende.")
         return
     end
     if not ready("patrol", 20) then
         return
     end
-    say("Merkez", callsign() .. ", anlaşıldı. Devriye aracı yolda, kod 3.")
+    say("Merkez", callsign() .. ", anlaşıldı. Devriye aracı yolda, kod 3.", nil, { v = "Anlaşıldı. Devriye aracı yolda, kod 3." })
     Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "chase", mate = true, armed = true, siren = true, near = 80, far = 170 }, function(u)
         if u == nil then
             on_foot_backup(D.PEDS.officer, 2)
@@ -1816,17 +1869,21 @@ end
 local function lay_trap(kind: string)
     local s = S.pursuit
     if s == nil or vehicle_of(s.ped) == nil then
-        note("Takip edilen araç yok")
+        say("Merkez", "Takip edilen bir araç yok.")
     elseif Traps.active(kind) ~= nil then
         note("Zaten kurulu, turuncu işarete doğru sür")
     elseif ready(kind, 40) then
         if not Traps.lay(kind, s) then
             S.ready[kind] = now + 4
-            note("Önünde uygun yol yok, birkaç saniye sonra tekrar dene")
+            say("Merkez", "Önünde uygun yol yok, birkaç saniye sonra tekrar iste.")
             return
         end
         local t = Traps.active(kind)
-        say("Merkez", if kind == "spike" then "Çivili şerit yola seriliyor. Takipte kal." else "Barikat kuruluyor, şüpheliyi o yöne sür.")
+        if kind == "spike" then
+            say("Merkez", "Çivili şerit yola seriliyor. Takipte kal.")
+        else
+            say("Merkez", "Barikat kuruluyor, şüpheliyi o yöne sür.")
+        end
         note(string.format("%d m ileride, haritada turuncu işaretli", WorldNav.dist2d(P.x, P.y, t.x, t.y)), if kind == "spike" then "Çivili şerit" else "Barikat", "warn")
     end
 end
@@ -1841,7 +1898,9 @@ function Radio.end_pursuit()
     if s ~= nil then
         log_report("Takip sonlandırıldı: " .. s.id.name)
         Sub.finish(s, "released")
-        say("Merkez", callsign() .. ", takip sonlandırıldı. Güvenliğin için iyi karar.")
+        say("Merkez", callsign() .. ", takip sonlandırıldı. Güvenliğin için iyi karar.", nil, { v = "Takip sonlandırıldı. Güvenliğin için iyi karar." })
+    else
+        say("Merkez", "Takip edilen bir araç yok.")
     end
 end
 
@@ -1907,7 +1966,7 @@ function Radio.tow()
         goal = c.subs[1].veh
     end
     if goal == nil then
-        note("Yakında çekilecek araç yok. Önce sürücüyü tutukla.")
+        say("Merkez", "Yakında çekilecek araç yok. Önce sürücüyü tutukla.")
         return
     end
     if not ready("tow", 30) then
@@ -1950,12 +2009,13 @@ function Radio.transport(s: any)
                 call(25, 260, true)
             else
                 s.pickup = nil
-                note("Boşta nakil aracı yok, biraz sonra tekrar çağır", "Telsiz")
+                say("Merkez", "Boşta nakil aracı yok, biraz sonra tekrar çağır.")
             end
         end)
     end
     call(60, 140, false)
 end
+
 -- Yaya memurlar ve ortak ----------------------------------------------------------------------------------
 
 local function row(label: string, fn: (() -> ())?, value: any, keep: boolean?): { [string]: any }
@@ -1967,29 +2027,18 @@ local Partner = require("vd_partner")({
     peds_around = peds_around, dist_to = dist_to, claim = claim, spawn = spawn_ped, is_subject = function(ped) return Sub.find(ped) ~= nil end,
     now = function() return now end, carbine = D.SWAT_KIT[1],
     arm = function(ped) NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER) end,
-    greet = function(ped) say(identity(ped).name, "Hazırım ortak, gidelim.") end,
+    greet = function(ped) say(identity(ped).name, "Hazırım ortak, gidelim.", nil, { ped = ped }) end,
+    say = say, radio = Hand.radio,
+    T = T, seat_ped = seat_ped, ground_at = ground_at,
+    suspect_aboard = function()
+        for _, s in ipairs(S.subs) do
+            if s.pickup == nil and (s.state == "boarding" or s.state == "in_car" or s.state == "cuffed" or s.state == "follow") then
+                return true
+            end
+        end
+        return false
+    end,
 })
-local function tick_partner(o: any)
-    local ride = vehicle_of(o.ped)
-    if P.veh ~= nil and ride ~= P.veh then
-        local d = dist_to(o.ped)
-        if nat(NATIVE_SEAT_FREE, "h,i32->b", P.veh, 0) ~= true then
-            return
-        end
-        if o.boarding ~= P.veh then
-            o.boarding, o.board_at = P.veh, now
-            Task.enter(o.ped, P.veh, 0)
-        elseif now - o.board_at > 7 and d < 60 then
-            Task.put_in(o.ped, P.veh, 0)
-            o.boarding = nil
-        end
-    elseif P.veh == nil and ride ~= nil then
-        o.boarding = nil
-        Task.leave_car(o.ped)
-    elseif ride == nil and dist_to(o.ped) > 5 then
-        Task.go_to(o.ped, P.ped, 3.0, if dist_to(o.ped) > 12 then 3.0 else 1.5)
-    end
-end
 
 local function tick_officers()
     for i = #S.officers, 1, -1 do
@@ -2039,7 +2088,7 @@ local function tick_officers()
                     Task.clear(o.ped)
                 end
                 if o.partner then
-                    tick_partner(o)
+                    Partner.follow(o)
                 elseif dist_to(o.ped) > 6 then
                     Task.go_to(o.ped, P.ped, 4.0, 2.0)
                 end
@@ -2418,17 +2467,25 @@ local function offer_callout(raid: boolean?): boolean
         c.x, c.y, c.z, c.h, c.area = x, y, z, h, area_name(x, y)
     end
     S.last_call, S.callout = def, c
+    c.voice = { "Bütün birimler.", def.name .. ".", def.voice or c.text }
+    say("Merkez", c.text, nil, { v = c.voice, low = true, quiet = true }) -- yazisi cagri kartinda
     return true
 end
-local function accept_callout()
+-- spoken: istegi oyuncu telsize kendi sesiyle soyledi
+local function accept_callout(spoken: boolean?)
     local c = S.callout
     if c == nil or c.state ~= "offered" then
         return
     end
+    Hand.radio()
     c.state, c.since = "enroute", now
     c.blip = Map.place(c.x, c.y, c.z)
     route_to(GPS_CALLOUT, c.x, c.y, c.z)
-    say("Sen", callsign() .. ", anlaşıldı. 10-76, yoldayım.")
+    if spoken then
+        say("Merkez", "Anlaşıldı, konum haritanda.")
+    else
+        say("Sen", callsign() .. ", anlaşıldı. 10-76, yoldayım.", nil, { v = "Anlaşıldı merkez, yoldayım." })
+    end
     if c.site ~= nil then
         note("Özel harekat timi seni orada bekliyor", c.def.name, "radio")
     end
@@ -2436,7 +2493,7 @@ end
 
 local HELD = { cuffing = true, cuffed = true, follow = true, boarding = true, in_car = true }
 
-local function drop_callout(text: string)
+local function drop_callout(text: string, voice: string?)
     local c = S.callout
     if c == nil then
         return
@@ -2447,7 +2504,7 @@ local function drop_callout(text: string)
             Sub.finish(s, "released")
         end
     end
-    say("Merkez", text)
+    say("Merkez", text, nil, { v = voice })
 end
 
 local GOOD = { arrested = true, dead = true, released = true, ticketed = true }
@@ -2458,16 +2515,21 @@ local function close_callout(c: any, good: boolean)
         bump("callouts")
         log_report("Çağrı kapandı: " .. c.def.name .. ", " .. c.area)
         award(c.def.xp, "Çağrı tamamlandı: " .. c.def.name)
+        say("Merkez", "Anlaşıldı, çağrı kapandı. İyi iş çıkardın.")
     else
         note("Çağrı sonuçsuz kapandı: " .. c.def.name)
     end
 end
 
 -- Oyuncu cagriyi istedigi an bitirebilir. Yakalanan biri varsa cagri tamamlanmis sayilir.
-local function code_four()
+local function code_four(spoken: boolean?)
     local c = S.callout
     if c == nil then
         return
+    end
+    Hand.radio()
+    if not spoken then
+        say("Sen", "Merkez, durum kontrol altında. Kod 4.")
     end
     S.code4_at = nil
     local good = false
@@ -2475,7 +2537,7 @@ local function code_four()
         good = good or (not s.extra and GOOD[s.result] == true)
     end
     if not good then
-        drop_callout(callsign() .. " kod 4. Çağrı kapatıldı.")
+        drop_callout(callsign() .. " kod 4. Çağrı kapatıldı.", "Anlaşıldı, kod 4. Çağrı kapatıldı.")
         return
     end
     for _, s in ipairs(c.subs) do
@@ -2652,8 +2714,13 @@ local function press_stop()
         end
     end
     if near ~= nil then
-        say("Sen", "Polis! Ellerini kaldır!")
         local aimed = aiming_at(near.ped)
+        if now >= (near.shout or 0) then
+            Hand.shout()
+            if not aimed then
+                Motion.play(P.ped, Motion.HALT, 2.4)
+            end
+        end
         local p = if near.state == "idle" then 0.9
             elseif near.state == "fleeing" then (if near_d < 4 then 0.7 elseif aimed then 0.35 else 0.08)
             else (if aimed then 0.2 else 0.05)
@@ -2675,6 +2742,9 @@ local function press_stop()
             if s.id.wanted ~= nil and chance(0.4 * LEVEL[OPT.level][2]) then
                 Sub.flee(s)
             end
+        elseif Sub.find(ped).state == "talk" then
+            say("Sen", "Ellerini kaldır, görebileceğim yerde dursun.")
+            Sub.surrender(Sub.find(ped))
         end
         return
     end
@@ -2693,52 +2763,93 @@ local Act = {}
 function Act.papers(s: any)
     s.seen.papers = true
     local id = s.id
-    say(id.name, pick(D.SAY.papers), 2.5)
+    say("Sen", "Kimliğini görebilir miyim?")
+    say(id.name, pick(D.SAY.papers), nil, { ped = s.ped })
     note(string.format("Doğum: %s, %s. Ehliyet: %s", id.born, id.job, id.licence), id.name)
     if s.veh ~= nil and (id.licence == "askıda" or id.licence == "yok") then
         Sub.offence(s, "ehliyetsiz araç kullanma", id.licence == "askıda")
     end
 end
 
-function Act.check_person(s: any)
+-- spoken: soruyu oyuncu telsize kendi sesiyle sordu
+function Act.check_person(s: any, spoken: boolean?)
     s.seen.person = true
+    Hand.radio()
+    if not spoken then
+        say("Sen", "Merkez, bir kişi sorgusu istiyorum.")
+    end
     local id = s.id
+    local first, last = string.match(id.name, "^(%S+) (.+)$")
     if id.wanted ~= nil then
         Sub.offence(s, "aranıyor: " .. id.wanted, true)
-        say("Merkez", "Dikkat! " .. id.name .. " aranıyor. Suç: " .. id.wanted .. ".", 6)
+        say("Merkez", "Dikkat! " .. id.name .. " aranıyor. Suç: " .. id.wanted .. ".", 6, { v = { "Dikkat!", first, last, "Bu kişi aranıyor. Suçu:", id.wanted } })
     elseif id.priors > 0 then
-        say("Merkez", string.format("%s: aktif arama yok, %d eski sabıka kaydı var.", id.name, id.priors), 5)
+        say("Merkez", string.format("%s: aktif arama yok, %d eski sabıka kaydı var.", id.name, id.priors), 5,
+            { v = { first, last, "Aktif arama yok, eski sabıka kaydı var." } })
     else
-        say("Merkez", id.name .. " temiz, kayıt yok.", 4)
+        say("Merkez", id.name .. " temiz, kayıt yok.", 4, { v = { first, last, "Temiz, kayıt yok." } })
     end
 end
 
-function Act.check_plate(s: any)
+-- Plakayi harf harf okuyan parcalar.
+function Act.spell(before: string?, plate: string, after: { string }): { string }
+    local v = if before ~= nil then { before } else {}
+    for ch in string.gmatch(plate, "%w") do
+        table.insert(v, ch)
+    end
+    for _, a in ipairs(after) do
+        table.insert(v, a)
+    end
+    return v
+end
+function Act.tell_plate(r: any)
+    if r.stolen then
+        say("Merkez", "Dikkat! " .. r.plate .. " plakalı araç ÇALINTI. Sahibi " .. r.owner .. ".", 6, { v = Act.spell("Dikkat!", r.plate, { "Bu araç çalıntı." }) })
+    elseif r.bolo ~= nil then
+        say("Merkez", "Dikkat! " .. r.plate .. " arananlar listesinde. Suç: " .. r.bolo .. ".", 6,
+            { v = Act.spell("Dikkat!", r.plate, { "Bu araç arananlar listesinde. Suçu:", r.bolo }) })
+    else
+        say("Merkez", string.format("%s: sahibi %s, ruhsat %s, sigorta %s.", r.plate, r.owner, r.registration, r.insurance), 6, { v = Act.spell(nil, r.plate, {
+            if r.registration == "geçerli" then "Ruhsatı geçerli." else "Ruhsat süresi dolmuş.", if r.insurance == "var" then "Sigortası var." else "Sigortası yok.",
+        }) })
+    end
+end
+
+function Act.check_plate(s: any, spoken: boolean?)
     s.seen.plate = true
+    Hand.radio()
+    if not spoken then
+        say("Sen", "Merkez, bir plaka sorgusu istiyorum.")
+    end
     local r = s.car
     if r.stolen then
         Sub.offence(s, "çalıntı araç", true)
-        say("Merkez", "Dikkat! " .. r.plate .. " plakalı araç ÇALINTI. Sahibi " .. r.owner .. ".", 6)
     elseif r.bolo ~= nil then
         Sub.offence(s, "arama kararı: " .. r.bolo, true)
-        say("Merkez", "Dikkat! " .. r.plate .. " arananlar listesinde. Suç: " .. r.bolo .. ".", 6)
-    else
-        say("Merkez", string.format("%s: sahibi %s, ruhsat %s, sigorta %s.", r.plate, r.owner, r.registration, r.insurance), 6)
     end
+    Act.tell_plate(r)
 end
 
 function Act.breath(s: any)
-    s.seen.breath = true
-    local a = s.id.alcohol
-    note(string.format("Sonuç: %.2f promil", a), "Alkol testi")
-    if a > 0.5 and (s.veh ~= nil or a > 1.5) then
-        s.seen.breath_bad = true
-        Sub.offence(s, if s.veh ~= nil then "alkollü araç kullanma" else "aşırı alkol", true)
+    if s.blowing then
+        return
     end
+    s.blowing = true
+    say("Sen", "Cihaza üfle, dur diyene kadar devam et.")
+    Act.busy(3.6, s.ped, function()
+        s.blowing, s.seen.breath = nil, true
+        local a = s.id.alcohol
+        note(string.format("Sonuç: %.2f promil", a), "Alkol testi")
+        if a > 0.5 and (s.veh ~= nil or a > 1.5) then
+            s.seen.breath_bad = true
+            Sub.offence(s, if s.veh ~= nil then "alkollü araç kullanma" else "aşırı alkol", true)
+        end
+    end, Motion.BREATH)
 end
 
 function Act.drug_test(s: any)
     s.seen.drug = true
+    say("Sen", "Ağzını aç, hızlı bir test yapacağım.")
     if s.id.drugs then
         s.seen.breath_bad = true
         Sub.offence(s, if s.veh ~= nil then "uyuşturucu etkisinde sürüş" else "uyuşturucu kullanımı", true)
@@ -2750,6 +2861,7 @@ end
 
 function Act.balance_test(s: any)
     s.seen.balance = true
+    say("Sen", "Çizginin üstünde dokuz adım yürü.")
     local bad = s.id.alcohol > 0.5 or s.id.drugs
     if bad then
         s.cause = true
@@ -2769,7 +2881,8 @@ local ASK = {
 
 function Act.ask(s: any, q: any)
     s.seen[q[1]] = true
-    say(s.id.name, pick(q[3](s)))
+    say("Sen", q[2])
+    say(s.id.name, pick(q[3](s)), nil, { ped = s.ped })
     if q[1] == "drink" and s.id.alcohol > 0.5 then
         s.cause = true
     end
@@ -2779,18 +2892,19 @@ function Act.consent(s: any)
     s.seen.consent = true
     local hiding = s.car.illegal ~= nil or s.id.illegal ~= nil
     s.consent = chance(if hiding then 0.3 else 0.85)
-    say(s.id.name, pick(if s.consent then D.SAY.consent_yes else D.SAY.consent_no))
+    say("Sen", "Aracını arayabilir miyim?")
+    say(s.id.name, pick(if s.consent then D.SAY.consent_yes else D.SAY.consent_no), nil, { ped = s.ped })
 end
 
--- Once hareket oynar, sonuc bitince gorunur.
-function Act.busy(secs: number, face: any, fn: (() -> ())?)
+-- Once hareket oynar, sonuc bitince gorunur. gesture: Motion listesi.
+function Act.busy(secs: number, face: any, fn: (() -> ())?, gesture: any)
     if P.veh == nil then
         if face ~= nil and exists(face) then
             Motion.face(P.ped, face)
         end
         Motion.after(0.5, function()
             if P.ped ~= nil then
-                Motion.play(P.ped, Motion.WORK, secs - 0.4)
+                Motion.play(P.ped, gesture, secs - 0.4)
             end
         end)
     end
@@ -2801,30 +2915,32 @@ end
 
 function Act.search(s: any)
     s.seen.search = true
+    say("Sen", "Üstünü arayacağım, kıpırdama.")
     local found = table.concat(s.id.items, ", ")
     if s.id.illegal ~= nil then
         s.seen.found, s.cause = true, true
         Sub.offence(s, s.id.illegal, true)
     end
-    Act.busy(2.6, s.ped, function()
+    Act.busy(4.2, s.ped, function()
         if s.id.illegal ~= nil then
             note(found .. " ve " .. TT(s.id.illegal), "Üst araması")
         else
             note("Bulunan: " .. found .. ". Suç unsuru yok.", "Üst araması")
         end
-    end)
+    end, Motion.SEARCH)
 end
 
 -- Riza, gerekce ya da tutuklama olmadan yapilan arama davayi zayiflatir.
 function Act.search_car(s: any)
     s.seen.search_car = true
+    say("Sen", "Aracını arıyorum, burada bekle.")
     local legal = s.consent or s.cause or s.ran or HELD[s.state] or #Sub.charges(s) > 0
     if s.car.illegal ~= nil then
         s.tainted = not legal
         s.seen.found = true
         Sub.offence(s, "araçta " .. s.car.illegal, true)
     end
-    Act.busy(3, s.veh, function()
+    Act.busy(4, s.veh, function()
         if s.car.illegal ~= nil then
             note(s.car.item .. " ve " .. TT(s.car.illegal), "Araç araması")
         else
@@ -2833,12 +2949,19 @@ function Act.search_car(s: any)
         if not legal then
             note("İzinsiz ve gerekçesiz arama: mahkemede sorun olabilir")
         end
-    end)
+    end, Motion.CAR)
 end
 
 function Act.talk(s: any)
     s.said += 1
-    say(if s.seen.papers or s.role == nil then s.id.name else s.role, s.talk[s.said])
+    if s.said > 1 then
+        say("Sen", "Başka ne söyleyebilirsin?")
+    elseif s.extra then
+        say("Sen", "Sakin ol ve anlat, ne oldu?")
+    else
+        say("Sen", "Neler oluyor burada?")
+    end
+    say(if s.seen.papers or s.role == nil then s.id.name else s.role, s.talk[s.said], nil, { ped = s.ped })
     if s.said >= #s.talk then
         s.talked, s.seen.talked_all = true, true
         if s.on_talk ~= nil then
@@ -2905,18 +3028,26 @@ function Act.ticket(s: any)
     if #names == 0 then
         note("Önce en az bir ceza kalemi işaretle")
         return
+    elseif s.writing then
+        return
     end
-    Act.busy(2.2, nil, nil)
-    say("Sen", "Ceza makbuzun burada. İyi günler.")
-    Sub.finish(s, "ticketed")
-    if right > 0 then
-        bump("tickets")
-        log_report(string.format("Ceza: %s, $%d (%s)", s.id.name, total, table.concat(names, ", ")))
-        award(8 + 6 * right, string.format("Ceza kesildi, $%d", total))
-    end
-    if wrong > 0 then
-        award(-7 * wrong, wrong .. " kalem dayanaksız, itiraz kabul edildi")
-    end
+    s.writing = true
+    Act.busy(4, s.ped, function()
+        s.writing = nil
+        if s.result ~= nil or s.state == "fleeing" or s.state == "hostile" then
+            return
+        end
+        say("Sen", "Ceza makbuzun burada. İyi günler.")
+        Sub.finish(s, "ticketed")
+        if right > 0 then
+            bump("tickets")
+            log_report(string.format("Ceza: %s, $%d (%s)", s.id.name, total, table.concat(names, ", ")))
+            award(8 + 6 * right, string.format("Ceza kesildi, $%d", total))
+        end
+        if wrong > 0 then
+            award(-7 * wrong, wrong .. " kalem dayanaksız, itiraz kabul edildi")
+        end
+    end, Motion.TICKET)
 end
 
 function Act.board(s: any)
@@ -2928,14 +3059,26 @@ function Act.board(s: any)
         note("Devriye aracın yakında değil. Aracı yaklaştır ya da nakil çağır.")
         return
     end
-    for _, seat in ipairs(if Partner.current() ~= nil then { 2, 1 } else { 2, 1, 0 }) do
+    for _, seat in ipairs(if #Partner.list() > 0 then { 2, 1 } else { 2, 1, 0 }) do
         if nat(NATIVE_SEAT_FREE, "h,i32->b", ride, seat) == true then
+            say("Sen", "Araca bin.")
             s.ride, s.seat, s.pickup, s.by_unit = ride, seat, nil, nil
             Sub.set(s, "boarding")
             return
         end
     end
-    note("Araçta boş koltuk yok")
+    local freed = Partner.make_room(ride) -- arkadaki ortak inip yer acar
+    if freed == nil then
+        note("Araçta boş koltuk yok")
+        return
+    end
+    note("Ortağın yer açmak için iniyor")
+    Motion.after(2.2, function()
+        if s.result == nil and s.pickup == nil and (s.state == "cuffed" or s.state == "follow") and exists(ride) then
+            s.ride, s.seat, s.by_unit = ride, freed, nil
+            Sub.set(s, "boarding")
+        end
+    end)
 end
 
 -- Plaka okuyucu -----------------------------------------------------------------------------------------------------------
@@ -2961,7 +3104,9 @@ local function scan_traffic(dt: number)
         bump("alpr")
         check_medals()
         Map.hint(drv, 90)
-        say("Plaka okuyucu", "İsabet! " .. rec.plate .. ": " .. hit .. ". Durdurmak için " .. CFG.key_stop .. ".", 5)
+        say("Plaka okuyucu", "İsabet! " .. rec.plate .. ": " .. hit .. ". Durdurmak için " .. CFG.key_stop .. ".", 5, { v = Act.spell("Plaka isabeti.", rec.plate, {
+            if rec.stolen then "Bu araç çalıntı." elseif rec.bolo ~= nil then "Bu araç aranıyor." else "Aracın sahibi aranıyor.",
+        }) })
     end
 end
 
@@ -3003,6 +3148,7 @@ end
 
 local function clear_scene()
     S.epoch += 1
+    Voice.cut(true)
     Map.unhint(nil)
     end_callout()
     clear_station()
@@ -3037,6 +3183,7 @@ local function clear_scene()
     S.pursuit, S.air_until, S.partner_wait = nil, nil, nil
     Traps.clear()
     Motion.clear()
+    Hand.clear()
     Radar.reset()
     cast:cleanup("release")
 end
@@ -3051,7 +3198,9 @@ local function go_on_duty()
     fill_bolos()
     S.next_callout, S.next_ambient = now + 35, now + 60
     log_report("Mesai başladı: " .. dept().short .. " " .. callsign())
-    note(string.format("%s, %s. %s durdurur, %s menüyü açar.", rank(), callsign(), CFG.key_stop, CFG.key_menu), dept().name)
+    note(string.format("%s, %s. %s menü, %s durdur, %s iki kez: konuş.", rank(), callsign(), CFG.key_menu, CFG.key_stop, CFG.key_talk), dept().name)
+    say("Sen", "Merkez, göreve başlıyorum.")
+    say("Merkez", callsign() .. ", anlaşıldı. İyi görevler.", nil, { v = "Anlaşıldı. İyi görevler." })
 end
 
 local function go_off_duty()
@@ -3080,6 +3229,8 @@ local function go_off_duty()
     end
     log_report("Mesai bitti: " .. text)
     note(text, "Mesai bitti")
+    say("Sen", "Merkez, mesaim bitti.")
+    say("Merkez", "Anlaşıldı. İyi dinlenmeler.")
 end
 
 -- Ekip bilgisayari ---------------------------------------------------------------------------------------------------------
@@ -3185,7 +3336,7 @@ local function subject_page(): (string, { any })
             add(o[1], o[2])
         end
     end
-    local on_foot, by_car = st == "hands", st == "stopped" or st == "passenger"
+    local on_foot, by_car = st == "hands" or st == "talk", st == "stopped" or st == "passenger"
     local calm = by_car or on_foot or (st == "idle" and vehicle_of(s.ped) == nil)
     if calm then
         test("Kimlik iste", "papers", Act.papers)
@@ -3204,7 +3355,7 @@ local function subject_page(): (string, { any })
                 if s.car ~= nil then
                     table.insert(q, row("Aracını arayabilir miyim?", function()
                         if s.seen.consent then
-                            say(s.id.name, "Cevabımı verdim.")
+                            say(s.id.name, "Cevabımı verdim.", nil, { ped = s.ped })
                         else
                             Act.consent(s)
                         end
@@ -3223,6 +3374,11 @@ local function subject_page(): (string, { any })
     end
     if calm and not on_foot and not by_car and not s.extra then
         add("Ellerini kaldırt", press_stop, CFG.key_stop)
+    elseif st == "talk" then
+        add("Ellerini kaldırt", function()
+            say("Sen", "Ellerini kaldır, görebileceğim yerde dursun.")
+            Sub.surrender(s)
+        end, CFG.key_stop)
     end
     if by_car then
         add("Araçtan indir", function()
@@ -3248,6 +3404,7 @@ local function subject_page(): (string, { any })
     if on_foot or by_car then
         add(if s.extra then "Gönder" else "Uyar ve gönder", function()
             if s.extra then
+                say("Sen", "Teşekkürler, gidebilirsin.")
                 Sub.finish(s, "released")
             else
                 Act.warn(s)
@@ -3261,34 +3418,52 @@ local function subject_page(): (string, { any })
         end)
     elseif st == "cuffed" or st == "follow" then
         if st == "cuffed" then
-            add("Beni takip et", function() Sub.set(s, "follow") end)
+            add("Beni takip et", function()
+                say("Sen", "Beni takip et.")
+                Sub.set(s, "follow")
+            end)
         else
             add("Burada bekle", function()
+                say("Sen", "Burada bekle.")
                 Task.clear(s.ped)
                 Sub.set(s, "cuffed")
             end)
         end
         add("Devriye aracına bindir", function() Act.board(s) end)
         if s.pickup == nil then
-            add("Nakil aracı çağır", function() Radio.transport(s) end)
+            add("Nakil aracı çağır", function()
+                say("Sen", "Merkez, nakil aracı istiyorum.")
+                Radio.transport(s)
+                Hand.radio()
+            end)
         else
             add("Nakil aracı yolda")
         end
         add("Kelepçeyi çöz ve bırak", function()
-            Act.busy(1.8, nil, nil)
-            Sub.finish(s, "released")
-            note(s.id.name .. " serbest bırakıldı")
+            say("Sen", "Kelepçeni çözüyorum, gidebilirsin.")
+            Act.busy(2.6, s.ped, function()
+                if s.result == nil and (s.state == "cuffed" or s.state == "follow") then
+                    Sub.finish(s, "released")
+                    note(s.id.name .. " serbest bırakıldı")
+                end
+            end, Motion.CUFF)
         end)
     elseif st == "in_car" then
         add("Karakola rota çiz", route_station)
-        add("Araçtan indir", function() Task.leave_car(s.ped) end)
+        add("Araçtan indir", function()
+            say("Sen", "Araçtan in.")
+            Task.leave_car(s.ped)
+        end)
     elseif st == "convoy" then
-        add("Burada dursun", function() Sub.set(s, "stopped") end)
+        add("Burada dursun", function()
+            say("Sen", "Burada dur.")
+            Sub.set(s, "stopped")
+        end)
     elseif st == "fleeing" or st == "hostile" then
-        add("Teslim olmasını söyle", press_stop, CFG.key_stop)
+        add("Teslim olmasını söyle", press_stop, "nişan + " .. CFG.key_talk)
     end
     if S.callout ~= nil and S.callout.state == "active" then
-        add("Çağrıyı sonlandır (kod 4)", code_four, CFG.key_accept .. " x2")
+        add("Çağrıyı sonlandır (kod 4)", function() code_four() end, CFG.key_accept .. " x2")
     end
     if #rows == 0 then
         add("Bekleniyor...")
@@ -3320,45 +3495,166 @@ local function target(): any
     return best
 end
 
+function Radio.callout()
+    if S.callout ~= nil then
+        say("Merkez", "Önce elindeki çağrıyı bitir.")
+    elseif not offer_callout() then
+        say("Merkez", "Yakında uygun çağrı yok.")
+    end
+end
+function Radio.raid()
+    if S.callout ~= nil then
+        say("Merkez", "Önce elindeki çağrıyı bitir.")
+    elseif not offer_callout(true) then
+        say("Merkez", "Bu bölgede baskın yapılacak yer yok.")
+    end
+end
+function Radio.status(code: string)
+    S.status = code
+    if code == "10-8" then
+        say("Merkez", callsign() .. ", 10-8 olarak işaretlendi.", nil, { v = "Anlaşıldı, müsait olarak işaretlendin." })
+        schedule_callout()
+    elseif code == "10-6" then
+        say("Merkez", callsign() .. ", 10-6 olarak işaretlendi.", nil, { v = "Anlaşıldı, meşgul olarak işaretlendin." })
+    else
+        say("Merkez", callsign() .. ", 10-7 olarak işaretlendi.", nil, { v = "Anlaşıldı, mola olarak işaretlendin." })
+    end
+end
+
 local function radio_page(): (string, { any })
     local rows = {}
+    -- her telsiz istegi elde telsizle ve sesli yapilir
+    local function call(label: string, line: string, fn: () -> (), value: any, keep: boolean?)
+        table.insert(rows, row(label, function()
+            say("Sen", line)
+            fn()
+            Hand.radio()
+        end, value, keep))
+    end
     if S.pursuit ~= nil then
         table.insert(rows, row("Takip", nil, "KAÇAN ARAÇ"))
-        table.insert(rows, row("Çivili şerit", Radio.spikes, if Traps.active("spike") ~= nil then "kurulu" else nil))
-        table.insert(rows, row("Barikat kur", Radio.roadblock, if Traps.active("block") ~= nil then "kurulu" else nil))
-        table.insert(rows, row("Hava desteği", Radio.air, if air_support() then "aktif" else nil))
-        table.insert(rows, row("Takibi sonlandır", Radio.end_pursuit))
+        call("Çivili şerit", "Merkez, yola çivili şerit istiyorum.", Radio.spikes, if Traps.active("spike") ~= nil then "kurulu" else nil)
+        call("Barikat kur", "Merkez, önünü kesin. Barikat istiyorum.", Radio.roadblock, if Traps.active("block") ~= nil then "kurulu" else nil)
+        call("Hava desteği", "Merkez, hava desteği istiyorum.", Radio.air, if air_support() then "aktif" else nil)
+        call("Takibi sonlandır", "Merkez, takibi sonlandırıyorum.", Radio.end_pursuit)
     end
     table.insert(rows, row("Destek", nil, "EKİPLER"))
-    table.insert(rows, row("Devriye aracı (kod 3)", Radio.patrol))
-    table.insert(rows, row("Yaya destek", Radio.foot))
-    table.insert(rows, row("Özel harekat", Radio.swat))
+    call("Devriye aracı (kod 3)", "Merkez, devriye desteği istiyorum.", Radio.patrol)
+    call("Yaya destek", "Merkez, bana yaya destek gönderin.", Radio.foot)
+    call("Özel harekat", "Merkez, özel harekat istiyorum.", Radio.swat)
     if S.pursuit == nil then
-        table.insert(rows, row("Hava desteği", Radio.air, if air_support() then "aktif" else nil))
+        call("Hava desteği", "Merkez, hava desteği istiyorum.", Radio.air, if air_support() then "aktif" else nil)
     end
-    table.insert(rows, row("Ambulans / adli tıp", Radio.ambulance))
-    table.insert(rows, row("Çekici", Radio.tow))
+    call("Ambulans / adli tıp", "Merkez, bulunduğum yere ambulans gönderin.", Radio.ambulance)
+    call("Çekici", "Merkez, bir çekiciye ihtiyacım var.", Radio.tow)
     table.insert(rows, row("Çağrı", nil, "MERKEZ"))
     if S.callout == nil then
-        table.insert(rows, row("Yeni çağrı iste", function()
-            if not offer_callout() then
-                note("Yakında uygun çağrı yok")
-            end
-        end))
-        table.insert(rows, row("Baskın görevi iste", function()
-            if not offer_callout(true) then
-                note("Bu bölgede baskın yapılacak yer yok")
-            end
-        end))
+        call("Yeni çağrı iste", "Merkez, müsaitim. Yeni çağrı var mı?", Radio.callout)
+        call("Baskın görevi iste", "Merkez, baskın görevi için hazırım.", Radio.raid)
     end
-    table.insert(rows, row("Durumum", function()
-        S.status = if S.status == "10-8" then "10-6" elseif S.status == "10-6" then "10-7" else "10-8"
-        say("Merkez", callsign() .. ", " .. S.status .. " olarak işaretlendi.")
-        if S.status == "10-8" then
-            schedule_callout()
-        end
-    end, if S.status == "10-8" then "10-8 müsait" elseif S.status == "10-6" then "10-6 meşgul" else "10-7 molada", true))
+    if S.status == "10-8" then
+        call("Durumum", "Merkez, şu an meşgulüm.", function() Radio.status("10-6") end, "10-8 müsait", true)
+    elseif S.status == "10-6" then
+        call("Durumum", "Merkez, mola veriyorum.", function() Radio.status("10-7") end, "10-6 meşgul", true)
+    else
+        call("Durumum", "Merkez, tekrar müsaitim.", function() Radio.status("10-8") end, "10-7 molada", true)
+    end
     return "Telsiz", rows
+end
+
+-- Oyuncunun telsize kendi sesiyle soyledigi istekler; numaralar QUETRA_TELSIZ ile ortaktir.
+local Mic
+do
+    local function nearest(range: number, fits: (any) -> boolean): any
+        local best, best_d = nil, range
+        for _, s in ipairs(S.subs) do
+            local d = dist_to(s.ped)
+            if d < best_d and s.result == nil and fits(s) then
+                best, best_d = s, d
+            end
+        end
+        return best
+    end
+    local ORDERS: { () -> () } = {
+        Radio.patrol, Radio.foot, Radio.swat, Radio.air, Radio.ambulance, Radio.tow, -- 1-6
+        function() -- 7: nakil
+            local s = nearest(40, function(s) return (s.state == "cuffed" or s.state == "follow") and s.pickup == nil end)
+            if s ~= nil then
+                Radio.transport(s)
+            else
+                say("Merkez", "Yanında nakledilecek biri yok.")
+            end
+        end,
+        Radio.spikes, Radio.roadblock, Radio.end_pursuit, Radio.callout, Radio.raid, -- 8-12
+        function() -- 13: cagriyi kabul et
+            if S.callout ~= nil and S.callout.state == "offered" then
+                accept_callout(true)
+            else
+                say("Merkez", "Bekleyen çağrı yok.")
+            end
+        end,
+        function() -- 14: reddet
+            if S.callout ~= nil and S.callout.state == "offered" then
+                drop_callout("Anlaşıldı, başka ekip gidiyor.")
+            else
+                say("Merkez", "Bekleyen çağrı yok.")
+            end
+        end,
+        function() -- 15: kod 4
+            if S.callout ~= nil then
+                code_four(true)
+            else
+                say("Merkez", "Açık bir çağrın yok.")
+            end
+        end,
+        function() Radio.status("10-8") end, function() Radio.status("10-6") end, function() Radio.status("10-7") end, -- 16-18
+        function() -- 19: kisi sorgula
+            local s = nearest(15, function(s) return s.seen.papers == true end)
+            if s ~= nil then
+                Act.check_person(s, true)
+            else
+                say("Merkez", "Önce kişinin kimliğini al.")
+            end
+        end,
+        function() -- 20: plaka sorgula
+            local s = nearest(15, function(s) return s.car ~= nil end)
+            if s ~= nil then
+                Act.check_plate(s, true)
+                return
+            end
+            local v, drv = vehicle_ahead(40, 0.86)
+            if v ~= nil then
+                Act.tell_plate(car_record(v, identity(drv).name))
+            else
+                say("Merkez", "Önünde plakası okunacak araç yok.")
+            end
+        end,
+        function() -- 21: karakol
+            route_station()
+            say("Merkez", "En yakın karakol haritanda işaretli.")
+        end,
+        function() Partner.call(Partner.TYPES[math.random(2, 9)]) end, -- 22: ortak
+        function() -- 23: tekrar et
+            local c = S.callout
+            if c ~= nil then
+                say("Merkez", c.text, nil, { v = c.voice })
+            else
+                say("Merkez", "Açık bir çağrın yok.")
+            end
+        end,
+        go_off_duty, -- 24
+    }
+    Mic = require("vd_mic")({
+        key = CFG.key_ptt, Hand = Hand, Voice = Voice, now = function() return now end,
+        command = function(code)
+            local fn = ORDERS[code]
+            if fn ~= nil then
+                fn()
+            end
+        end,
+        unknown = function() say("Merkez", "Anlaşılmadı, tekrar et.") end,
+        silent = function() note("Kendi sesinle istek için QUETRA_TELSIZ programını aç", "Telsiz") end,
+    })
 end
 
 -- Ozel harekat: her ilcenin hafif ve agir takimi, istenirse silahlariyla.
@@ -3430,7 +3726,7 @@ local function gear_page(): (string, { any })
         return "Silah dolabı", list
     end))
     table.insert(rows, page_row("Kıyafet", outfit_page))
-    table.insert(rows, page_row("Ortak", Partner.page, if Partner.current() ~= nil then Partner.current().kind else nil))
+    table.insert(rows, page_row("Ortaklar", Partner.page, Partner.summary()))
     return "Ekipman", rows
 end
 
@@ -3457,6 +3753,7 @@ local function settings_page(): (string, { any })
         cycle("Teşkilat", "dept", D.DEPARTMENTS, named), cycle("Birim", "division", D.DIVISIONS, named),
         flip("Otomatik çağrılar", "auto"), cycle("Çağrı sıklığı", "rate", RATE, first), cycle("Zorluk", "level", LEVEL, first),
         cycle("Radar modeli", "radar", Radar.MODELS, function(v) return v end), flip("Plaka okuyucu", "alpr"), flip("Trafik olayları", "ambient"), flip("Ekran paneli", "hud"),
+        flip("Konuşma sesleri", "voice"), row("Kendi sesinle telsiz", nil, CFG.key_ptt .. " basılı" .. (if Mic.works then ", açık" else "")),
     }
 end
 
@@ -3473,10 +3770,14 @@ local function main_page(): (string, { any })
     if c ~= nil then
         table.insert(rows, row(c.def.name, nil, "ÇAĞRI"))
         if c.state == "offered" then
-            table.insert(rows, row("Çağrıyı kabul et", accept_callout, CFG.key_accept))
-            table.insert(rows, row("Çağrıyı reddet", function() drop_callout("Anlaşıldı, başka ekip gidiyor.") end))
+            table.insert(rows, row("Çağrıyı kabul et", function() accept_callout() end, CFG.key_accept))
+            table.insert(rows, row("Çağrıyı reddet", function()
+                say("Sen", "Merkez, müsait değilim.")
+                Hand.radio()
+                drop_callout("Anlaşıldı, başka ekip gidiyor.")
+            end))
         else
-            table.insert(rows, row("Çağrıyı sonlandır (kod 4)", code_four, CFG.key_accept .. " x2"))
+            table.insert(rows, row("Çağrıyı sonlandır (kod 4)", function() code_four() end, CFG.key_accept .. " x2"))
         end
     end
     local s = target()
@@ -3654,7 +3955,7 @@ end
 -- Ekran paneli ----------------------------------------------------------------------------------------------------------------
 
 local STATE_TEXT = {
-    pulling = "Araç durduruluyor", stopped = "Araç durdu, yanına git", exiting = "Araçtan iniyor", hands = "Eller havada", cuffing = "Kelepçeleniyor",
+    talk = "Seninle konuşuyor", pulling = "Araç durduruluyor", stopped = "Araç durdu, yanına git", exiting = "Araçtan iniyor", hands = "Eller havada", cuffing = "Kelepçeleniyor",
     fleeing = "KAÇIYOR", hostile = "SALDIRGAN", cuffed = "Kelepçeli", follow = "Seni takip ediyor",
     boarding = "Araca biniyor", in_car = "Araçta, karakola götür", idle = "Şüpheli yakında", convoy = "Aracıyla takip ediyor",
 }
@@ -3705,6 +4006,16 @@ end
 
 -- Ana dongu ------------------------------------------------------------------------------------------------------------------------
 
+local Contact = require("vd_contact")({
+    nat = nat, S = S, P = P, Sub = Sub, Motion = Motion, Hand = Hand, key = CFG.key_talk, say = say, pos = pos, alive = alive, vehicle_of = vehicle_of,
+    ped_ahead = ped_ahead, dist_to = dist_to, aiming_at = aiming_at, peds_around = peds_around, is_ours = is_ours, is_cop = Partner.is_cop,
+    chance = chance, pick = pick, now = function() return now end, nerve = function() return LEVEL[OPT.level][2] end,
+    show = function(s)
+        Menu:show(subject_page)
+        Menu.subject = s
+    end,
+    show_partners = function() Menu:show(Partner.page) end,
+})
 local slow, police_at, second, was_dead = 0.0, 0.0, 0.0, false
 
 local function refresh_player(): boolean
@@ -3789,7 +4100,11 @@ local function on_tick(dt: number)
         Outfit.tick(d)
         tick_cars()
         Motion.tick()
-        Traps.tick_objects()
+        Props.tick()
+        Hand.tick()
+        Voice.on = OPT.voice
+        Voice.tick(d)
+        Mic.tick(d, S.duty and not was_dead and not UI.busy())
         if S.duty then
             local is_dead = nat("PLAYER::IS_PLAYER_DEAD", "i32->b", P.index) == true
             if is_dead and not was_dead then
@@ -3803,6 +4118,7 @@ local function on_tick(dt: number)
                 police_mode(true)
             end
             if not is_dead then
+                Contact.tick(d, UI.busy())
                 if not UI.busy() then
                     if vise.input.just_pressed(CFG.key_stop) then
                         press_stop()
@@ -3853,19 +4169,22 @@ vise.events.on("vise.mods.restore_all", function()
 end)
 
 vise.on_unload(function(reason)
+    pcall(Voice.cut, true)
     if reason ~= "shutdown" then
+        pcall(Mic.stop)
         pcall(Outfit.unload)
     end
     if reason == "shutdown" then
         return
     elseif not S.duty then
+        pcall(Props.close)
         pcall(Map.close)
         return
     end
     -- dosya kaydedilip yeniden yuklenirken oyunun polis ayarlari geri gelsin
     local ok, err = pcall(function()
         clear_scene()
-        Traps.clear(true)
+        Props.close()
         police_mode(false)
         release_vehicle(S.patrol)
         store("kariyer", stats)
@@ -3888,4 +4207,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 2.4.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 2.6.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

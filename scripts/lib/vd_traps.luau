@@ -4,8 +4,8 @@
 -- isaretlenir ve kacan surucu o yola yonelir. Serit ancak uzerinden gecilince patlatir.
 
 return function(K: any): any
-    local nat, exists, pos = K.nat, K.exists, K.pos
-    local M: { [string]: any } = { list = {}, making = {}, trash = {} }
+    local nat, exists, pos, Props = K.nat, K.exists, K.pos, K.Props
+    local M: { [string]: any } = { list = {} }
     local BAR = { "prop_am_rebar_01a", "prop_am_wood_plank_01a" }
     local CONE = { "prop_am_roadcone_light_01a", "prop_am_roadcone_01a", "prop_am_roadcone_02a" }
     local GATE = { "prop_am_trafficbarricade_01a", "prop_am_trafficbarricade_02a", "prop_am_barrier_metal_01a" }
@@ -13,84 +13,22 @@ return function(K: any): any
 
     -- Nesneler ---------------------------------------------------------------------
 
-    local function first_model(names: { string }): string?
-        for _, n in ipairs(names) do
-            local key = vise.mm3_64(n)
-            if nat("STREAMING::IS_MODEL_VALID", "u64->b", key) == true then
-                return key
-            end
-        end
-        return nil
-    end
-
     -- solid: araba carpabilir; degilse ustunden gecilir.
     local function put(t: any, names: { string }, x: number, y: number, h: number, solid: boolean)
-        local model = first_model(names)
-        if model ~= nil then
-            nat("STREAMING::REQUEST_MODEL", "u64->", model)
-            table.insert(M.making, { t = t, model = model, x = x, y = y, z = t.z, h = h, solid = solid, since = K.now() })
-        end
-    end
-
-    local function settle(o: any, h: any)
-        if o.t.over then
-            table.insert(M.trash, h)
+        local model = Props.model(names)
+        if model == nil then
             return
         end
-        table.insert(o.t.props, h)
-        nat("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", h, o.x, o.y, o.z + 0.03, false, false, false, 0.0)
-        nat("ENTITY::SET_ENTITY_HEADING", "h,f32->", h, o.h)
-        nat("ENTITY::FREEZE_ENTITY_POSITION", "h,b->", h, true)
-        nat("ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, true)
-        if not o.solid then
-            nat("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", h, false, false, false)
-        end
-    end
-
-    -- Her karede; mesai bittikten sonra da calisir ki yolda bir sey kalmasin.
-    function M.tick_objects()
-        local now = K.now()
-        for i = #M.making, 1, -1 do
-            local o = M.making[i]
-            local gone = now - o.since > 10
-            if o.req == nil then
-                if o.t.over then
-                    gone = true
-                elseif nat("STREAMING::HAS_MODEL_LOADED", "u64->b", o.model) == true then
-                    o.z = K.ground_at(o.x, o.y, o.z) or o.z
-                    o.req = nat("VISE::_CREATE_OBJECT_TRACKED", "u64,v3,b->u32", o.model, o.x, o.y, o.z, false) or 0
-                    gone = o.req == 0
-                end
-            else
-                local state, h = nat("VISE::_CREATE_RESULT", "u32->i32,h", o.req)
-                if state == 2 then
-                    settle(o, h)
-                end
-                if state ~= 1 then
-                    gone = true
-                end
-                if gone then
-                    nat("VISE::_CREATE_RELEASE", "u32->", o.req)
-                end
+        table.insert(t.jobs, Props.make(model, x, y, t.z, function(o)
+            table.insert(t.props, o)
+            nat("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", o, x, y, (K.ground_at(x, y, t.z) or t.z) + 0.03, false, false, false, 0.0)
+            nat("ENTITY::SET_ENTITY_HEADING", "h,f32->", o, h)
+            nat("ENTITY::FREEZE_ENTITY_POSITION", "h,b->", o, true)
+            nat("ENTITY::SET_ENTITY_VISIBLE", "h,b->", o, true)
+            if not solid then
+                nat("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", o, false, false, false)
             end
-            if gone then
-                table.remove(M.making, i)
-                nat("STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED", "u64->", o.model)
-                if not o.t.over and #o.t.props == 0 and not M.told then
-                    M.told = true
-                    vise.log("quetra_fr: yol nesnesi olusmadi: " .. o.model)
-                end
-            end
-        end
-        for _ = 1, 4 do -- azar azar sil: takilma olmasin
-            local h = table.remove(M.trash)
-            if h == nil then
-                break
-            end
-            if exists(h) then
-                nat("OBJECT::DELETE_OBJECT", "buf->", buffer.fromstring(h))
-            end
-        end
+        end))
     end
 
     -- Tuzaklar -----------------------------------------------------------------------
@@ -144,7 +82,7 @@ return function(K: any): any
             fx, fy, h = -fx, -fy, h + math.pi
         end
         local rx, ry = math.cos(h), math.sin(h) -- yolun eni
-        local t: { [string]: any } = { kind = kind, x = x, y = y, z = z, h = h, fx = fx, fy = fy, sub = s, since = K.now(), props = {} }
+        local t: { [string]: any } = { kind = kind, x = x, y = y, z = z, h = h, fx = fx, fy = fy, sub = s, since = K.now(), props = {}, jobs = {} }
         local function at(ahead: number, side: number): (number, number)
             return x + fx * ahead + rx * side, y + fy * ahead + ry * side
         end
@@ -194,8 +132,11 @@ return function(K: any): any
         t.over = true
         table.remove(M.list, i)
         K.Map.drop(t.mark)
+        for _, j in ipairs(t.jobs) do
+            j.cancelled = true
+        end
         for _, h in ipairs(t.props) do
-            table.insert(M.trash, h)
+            Props.drop(h)
         end
     end
 
@@ -245,28 +186,9 @@ return function(K: any): any
         end
     end
 
-    -- now: beklemeden sil (mod kapanirken)
-    function M.clear(at_once: boolean?)
+    function M.clear()
         for i = #M.list, 1, -1 do
             finish(M.list[i], i)
-        end
-        if at_once then
-            for _, o in ipairs(M.making) do
-                if o.req ~= nil then
-                    local state, h = nat("VISE::_CREATE_RESULT", "u32->i32,h", o.req)
-                    if state == 2 then
-                        table.insert(M.trash, h)
-                    end
-                    nat("VISE::_CREATE_RELEASE", "u32->", o.req)
-                end
-            end
-            table.clear(M.making)
-            for _, h in ipairs(M.trash) do
-                if exists(h) then
-                    nat("OBJECT::DELETE_OBJECT", "buf->", buffer.fromstring(h))
-                end
-            end
-            table.clear(M.trash)
         end
     end
     return M

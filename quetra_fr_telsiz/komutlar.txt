@@ -1,0 +1,54 @@
+# Quetra FR telsiz istekleri.
+# numara | ad | kelimeler          virgül: biri yeter     +: hepsi gerekli     ilk uyan satır geçerli
+# Kelimenin başı yeter: "takib" hem "takibi" hem "takibini" ile uyar.
+
+10 | takibi sonlandır     | takip,takib + bitir,sonlandır,bırak,iptal,kes
+24 | mesaiyi bitir        | mesai,görevi,görevim + bitir,bitti,sonlandır,bitiyor
+8  | çivili şerit         | çivi,şerit
+9  | barikat              | barikat,önünü kes,yolu kes
+4  | hava desteği         | hava,helikopter
+3  | özel harekat         | harekat,özel
+2  | yaya destek          | yaya
+1  | devriye aracı        | devriye
+7  | nakil aracı          | nakliye,cezaevi,mahkum,şüpheliyi al,götürün,aracı gönder,aracı isti,aracı lazım,araç gönder
+5  | ambulans             | ambulans,sağlık,yaralı,doktor
+6  | çekici               | çekici
+20 | plaka sorgula        | plaka
+12 | baskın görevi        | baskın
+21 | en yakın karakol     | karakol
+22 | ortak çağır          | ortak,ortağ,partner
+14 | çağrıyı reddet       | reddet,red,başka ekip,müsait değil,gidemem
+13 | çağrıyı kabul et     | kabul,yoldayım,yola çıktım,yola çıkıyorum,gidiyorum,çağrıyı al,ben alıyorum
+23 | çağrıyı tekrar et    | tekrar
+15 | kod dört             | dört,kontrol altında,kapat,olay bitti,durum temiz,bölge temiz
+11 | yeni çağrı iste      | çağrı,görev,ihbar
+19 | kişi sorgula         | kişi,kimlik,sorgu,şahıs,sabıka,aranıyor mu
+17 | 10-6 meşgul          | meşgul,on altı
+18 | 10-7 mola            | mola,on yedi
+16 | 10-8 müsait          | müsait,on sekiz
+1  | devriye desteği      | destek,desteğ,takviye,ekip,yardım
+
+# Tanınacak cümleler (kelimeler serbestçe birleşebilir)
+> merkez / merkez burası / anlaşıldı / tamam / lütfen / hemen / acil / acele / bana / bir / buraya / bulunduğum yere / istiyorum / gönder / gönderin / gerekiyor / lazım / ihtiyacım var / iste / çağır / talep ediyorum
+> devriye desteği istiyorum / destek istiyorum / destek gönderin / destek gönder / acil destek lazım / devriye gönderin / devriye aracı gönder / ekip gönderin / ekip istiyorum / takviye istiyorum / takviye ekip gönderin / yardım gönderin / yardım istiyorum / desteğe ihtiyacım var / bir ekip daha gönderin
+> yaya destek / yaya destek istiyorum / yaya destek gönderin / yaya ekip gönderin
+> özel harekat / özel harekat istiyorum / özel harekat gönderin / özel harekat ekibi gönderin
+> hava desteği / hava desteği istiyorum / hava desteği gönderin / helikopter / helikopter istiyorum / helikopter gönderin
+> ambulans / ambulans istiyorum / ambulans gönderin / ambulans çağır / sağlık ekibi gönderin / yaralı var / yaralı var ambulans gönderin
+> çekici / çekici istiyorum / çekici gönderin / çekici çağır / çekici lazım / çekici ihtiyacım var
+> aracı gönderin / aracı istiyorum / araç gönderin / nakliye aracı gönderin / nakliye istiyorum / nakliye aracı istiyorum / cezaevi aracı gönderin / şüpheliyi alın / şüpheliyi götürün / şüpheliyi almaya gelin
+> çivili şerit / çivili şerit istiyorum / çivili şerit serin / çivili şerit atın / yola çivi atın
+> barikat / barikat kurun / barikat istiyorum / yola barikat kurun / önünü kesin / yolu kesin
+> takibi sonlandır / takibi sonlandırıyorum / takibi bitir / takibi bitiriyorum / takibi bırakıyorum / takip iptal
+> yeni çağrı / yeni çağrı istiyorum / yeni çağrı var mı / yeni görev istiyorum / çağrı var mı / yeni ihbar var mı
+> baskın / baskın görevi istiyorum / baskın istiyorum / baskın görevi için hazırım
+> çağrıyı kabul ediyorum / kabul ediyorum / kabul / anlaşıldı yoldayım / yoldayım / yola çıktım / yola çıkıyorum / çağrıyı alıyorum / ben alıyorum / oraya gidiyorum
+> çağrıyı reddediyorum / reddediyorum / müsait değilim / başka ekip gönderin / başka ekip gitsin / gidemem
+> kod dört / olay kontrol altında / durum kontrol altında / çağrıyı kapat / çağrıyı kapatıyorum / çağrıyı kapatın / olay bitti / durum temiz / bölge temiz
+> müsaitim / tekrar müsaitim / on sekiz / meşgulüm / şu an meşgulüm / on altı / mola veriyorum / on yedi
+> kişi sorgula / kişi sorgusu istiyorum / kimlik sorgula / kimlik sorgusu / kimliği sorgulayın / bu kişiyi sorgula / bu kişiyi sorgulayın / şahsı sorgulayın / sabıka kaydı var mı / bu kişi aranıyor mu
+> plaka sorgula / plaka sorgusu istiyorum / plaka sorgulayın / aracın plakasını sorgula / plakasını sorgulayın
+> en yakın karakol / en yakın karakol nerede / karakolu göster / karakola rota çiz
+> ortak istiyorum / bana ortak gönderin / bir ortak gönderin / ortak çağır
+> tekrar et / tekrarla / çağrıyı tekrar et / son çağrıyı tekrar edin
+> mesai bitti / mesai bitiyor / mesai bitiriyorum / görevi bitiriyorum / görevim bitti / görevi sonlandırıyorum

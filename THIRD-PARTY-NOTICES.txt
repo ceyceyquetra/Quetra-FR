@@ -38,3 +38,16 @@ Coordinates of some raid locations come from data by the gtadb.org contributors 
 Source: https://gtadb.org
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
+
+------------------------------------------------------------
+
+quetra_fr_telsiz/telsiz.ps1
+
+Konuşma tanıma için Vosk 0.3.45 ve vosk-model-small-tr-0.3 kullanılır. Bu dosyalar pakette yoktur;
+ilk çalıştırmada resmi adreslerinden indirilir.
+Speech recognition uses Vosk 0.3.45 and vosk-model-small-tr-0.3. They are not part of this package;
+they are downloaded from their official locations on first use.
+
+Source: https://github.com/alphacep/vosk-api, https://alphacephei.com/vosk/models
+Licence: Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0

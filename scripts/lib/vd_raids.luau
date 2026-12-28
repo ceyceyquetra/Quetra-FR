@@ -124,12 +124,12 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
     end
 
     local CALLS = {
-        { name = "Çete sığınağı baskını", site = "siginak", xp = 130, text = "%s üyeleri burada toplanmış. Lideri aranıyor, hepsi silahlı.", spawn = function(c)
+        { name = "Çete sığınağı baskını", site = "siginak", xp = 130, text = "%s üyeleri burada toplanmış. Lideri aranıyor, hepsi silahlı.", voice = "Çete üyeleri burada toplanmış. Lideri aranıyor, hepsi silahlı.", spawn = function(c)
             K.swat(c, 3)
             leader(c, 34, "suç örgütü yöneticiliği")
             crew(c, K.level() + 1, 34, "suç örgütü üyeliği", 0.15)
         end },
-        { name = "Uyuşturucu imalathanesi", site = "imalat", xp = 120, text = "%s burada üretim yapıyor. Nöbetçiler silahlı, içeride işçiler var.", spawn = function(c)
+        { name = "Uyuşturucu imalathanesi", site = "imalat", xp = 120, text = "%s burada üretim yapıyor. Nöbetçiler silahlı, içeride işçiler var.", voice = "Burada üretim yapıyorlar. Nöbetçiler silahlı, içeride işçiler var.", spawn = function(c)
             K.swat(c, 3)
             crew(c, K.level(), 32, "uyuşturucu imalatı")
             for _ = 1, 2 do
@@ -138,17 +138,17 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
                 K.at(c, models(c), o)
             end
         end },
-        { name = "Kaçak sevkiyat baskını", site = "depo", xp = 130, text = "%s bir sevkiyat yapıyor. Bir araç kaçmaya hazır bekliyor.", spawn = function(c)
+        { name = "Kaçak sevkiyat baskını", site = "depo", xp = 130, text = "%s bir sevkiyat yapıyor. Bir araç kaçmaya hazır bekliyor.", voice = "Silahlı bir sevkiyat var. Bir araç kaçmaya hazır bekliyor.", spawn = function(c)
             K.swat(c, 3)
             crew(c, K.level() + 1, 36, "silahlı kaçakçılık", 0.1)
             getaway(c, "silahlı kaçakçılık")
         end },
-        { name = "Çalıntı araç atölyesi", site = "parca", xp = 100, text = "%s çalıntı araçları burada parçalıyor. Çevreyi sar.", spawn = function(c)
+        { name = "Çalıntı araç atölyesi", site = "parca", xp = 100, text = "%s çalıntı araçları burada parçalıyor. Çevreyi sar.", voice = "Çalıntı araçları burada parçalıyorlar. Çevreyi sar.", spawn = function(c)
             K.swat(c, 2)
             crew(c, K.level() + 1, 28, "araç hırsızlığı şebekesi", 0.55)
             getaway(c, "araç hırsızlığı")
         end },
-        { name = "Yüksek riskli yakalama", site = "ev", xp = 110, text = "%s bağlantılı aranan biri burada saklanıyor. Korumaları var.", spawn = function(c)
+        { name = "Yüksek riskli yakalama", site = "ev", xp = 110, text = "%s bağlantılı aranan biri burada saklanıyor. Korumaları var.", voice = "Aranan biri burada saklanıyor. Korumaları var.", spawn = function(c)
             K.swat(c, 3)
             leader(c, 24, "tehlikeli firari")
             crew(c, math.max(1, K.level() - 1), 24, "suçluyu gizleme", 0.35)

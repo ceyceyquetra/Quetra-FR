@@ -1,5 +1,16 @@
 # Sürümler / Changelog
 
+## 2.6.0 - 2026-12-28
+
+2.5.0 yayınlanmadı, değişiklikleri bu sürümdedir. / 2.5.0 was not published; its changes are included here.
+
+- Telsize kendi sesinle konuşabilirsin: T basılı, `QUETRA_TELSIZ.cmd` açıkken. / Talk on the radio with your own voice: hold T while `QUETRA_TELSIZ.cmd` is running.
+- Bütün konuşmalar seslendirilebiliyor; sesleri `QUETRA_SES_KUR.cmd` bilgisayarında üretir. / All dialogue can be spoken; `QUETRA_SES_KUR.cmd` generates the voices on your PC.
+- Aynı anda 6 ortağa kadar alınabiliyor. / Up to 6 partners at once.
+- E iki kez: önündeki kişiyle konuş. E basılı + nişan: sesli ikaz. / E twice: talk to the person in front of you. Hold E while aiming: shout a warning.
+- Kelepçeleme, arama ve telsiz hareketleri yenilendi. / New cuffing, searching and radio gestures.
+- Düzeltildi: 2.4.0'da çivili şerit ve barikat nesneleri yolda oluşmuyordu. / Fixed: spike strip and roadblock props did not appear on the road in 2.4.0.
+
 ## 2.4.0 - 2026-12-28
 
 - Nakil aracı şüpheliyi artık araçla götürüyor. / Prisoner transport now drives the suspect away instead of walking.

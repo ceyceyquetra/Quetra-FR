@@ -120,6 +120,7 @@ return function(K: any): { any }
                     return {}
                 end
                 return { { "Tarafları uzlaştır", function()
+                    say("Sen", "Sakin olun, bunu konuşarak çözelim.")
                     if violent and chance(0.6) then
                         say(s.id.name, "Bana ne yapacağımı söyleyemezsin!")
                         Sub.hostile(s.aggressor or s)
@@ -147,6 +148,7 @@ return function(K: any): { any }
                 talk = { "Burası halka açık değil mi? Oturuyorum işte.", "Gidecek yerim yok." },
                 options = function(s)
                     return { { "Ayrılmasını iste", function()
+                        say("Sen", "Burayı hemen terk etmeni istiyorum.")
                         if s.asked then
                             say(s.id.name, "Dedim ya, gitmiyorum!")
                             return
@@ -317,6 +319,7 @@ return function(K: any): { any }
                             return
                         end
                         s.tried = true
+                        say("Sen", "Kontağı bir daha çevir bakalım.")
                         if chance(0.4) then
                             say(s.id.name, "Çalıştı! Çok teşekkür ederim memur bey!")
                             c.done = true
@@ -334,6 +337,7 @@ return function(K: any): { any }
                         return {}
                     end
                     return { { "Ailesine haber ver", function()
+                        say("Sen", "Merkez, kayıp yaşlıyı buldum. Ailesine haber verin.")
                         say("Merkez", "Ailesi yolda, birkaç dakikaya orada olur.")
                         c.done = true
                     end } }

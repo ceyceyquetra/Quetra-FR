@@ -108,12 +108,13 @@ return function(UI: any): any
         end
     end
 
-    function H.say(who: string?, body: string, secs: number?)
+    function H.say(who: string?, body: string, secs: number?): any
         local s = { who = who, lines = wrap(body, 13, 560, 3), age = 0, secs = secs or math.clamp(1.8 + #body * 0.05, 2.5, 7) }
         table.insert(H.speech, s)
         while #H.speech > 4 do
             table.remove(H.speech, 1)
         end
+        return s
     end
 
     -- Cizim -----------------------------------------------------------------------------

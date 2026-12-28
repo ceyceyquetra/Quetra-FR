@@ -2,7 +2,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **2.4.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+Sürüm / Version: **2.6.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -19,7 +19,9 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **SWAT baskınları:** çete sığınağı, imalathane, kaçak sevkiyat, araç atölyesi, rehine krizi, banka soygunu; 50'den fazla gerçek mekân
 - **Takip:** yola kurulan çivili şerit ve barikat, hava desteği
 - **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı
-- **Ortak seçimi:** devriye, şerif, motorize, plaj, havalimanı polisi, dedektif, SWAT ya da yanındaki normal polis
+- **Kendi sesinle telsiz:** **T** tuşunu basılı tut, "destek istiyorum" de; merkez isteğini yerine getirsin
+- **Sesli konuşmalar:** sen, şüpheliler, tanıklar ve merkez konuşur (sesler kendi bilgisayarında üretilir)
+- **Ortaklar:** aynı anda 6 kişiye kadar; devriye, şerif, motorize, plaj, havalimanı polisi, dedektif, SWAT ya da yanındaki normal polis
 - **Araç radarı ve plaka okuyucu:** ayrı bir cihaz, üç radar görünümü, hız kilidi, çalıntı ve aranan araçlar
 - **Haritada işaretler:** kırmızı şüpheli, beyaz yakalanan, sarı tanık ve yolcu
 - **Araç düzenleme:** polis kaplamaları, renk, tepe lambası, siren, jant ve diğer parçalar; görünümü kaydetme
@@ -33,11 +35,16 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 ### Kurulum
 
-1. [Releases](../../releases) sayfasından `Quetra-FR-v2.4.0.zip` dosyasını indir.
-2. İçindeki `scripts` klasörünü oyunun klasörüne kopyala. Sonuç şöyle olmalı:
+1. [Releases](../../releases) sayfasından `Quetra-FR-v2.6.0.zip` dosyasını indir.
+2. İçindekilerin hepsini oyunun klasörüne kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
-3. Oyunu başlat ve bir kayıt yükle.
+   - `scripts/quetra_fr_ses/sozler.txt`
+   - `quetra_fr_telsiz` klasörü, `QUETRA_SES_KUR.cmd` ve `QUETRA_TELSIZ.cmd`
+3. Sesli konuşmalar için `QUETRA_SES_KUR.cmd` dosyasını bir kez çalıştır.
+4. Oyunu başlat ve bir kayıt yükle.
+
+**Sesler:** Pakette ses dosyası yoktur. `QUETRA_SES_KUR.cmd`, Windows'un kendi Türkçe sesiyle yaklaşık 660 kısa ses üretir (35 MB). Türkçe ses yüklü değilse Ayarlar > Zaman ve dil > Konuşma bölümünden ekleyebilirsin. Bunu yapmazsan mod yalnızca yazıyla çalışır.
 
 Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json` dosyasındadır.
 
@@ -50,10 +57,23 @@ Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json
 | **U** | Aracı durdur / şüpheliye teslim olmasını söyle |
 | **Y** | İhbarı kabul et; ihbardayken iki kez basınca ihbarı bitirir |
 | **O** | Siren |
+| **E** iki kez | Önündeki kişiyle konuş |
+| **E** basılı + nişan | Sesli ikaz: teslim olmasını iste |
+| **T** basılı | Telsize kendi sesinle konuş |
+
+### Kendi sesinle telsiz
+
+1. `QUETRA_TELSIZ.cmd` dosyasını aç ve pencereyi açık bırak (küçültebilirsin). İlk açılışta Türkçe konuşma tanıma dosyalarını indirir (yaklaşık 50 MB).
+2. Oyunda göreve başla, **T** tuşunu basılı tut, isteğini söyle ve tuşu bırak.
+
+Örnekler: "destek istiyorum", "yaya destek gönderin", "özel harekat istiyorum", "helikopter gönderin", "ambulans gönderin", "çekici istiyorum", "şüpheliyi alın" (nakil), "çivili şerit istiyorum", "barikat kurun", "takibi sonlandır", "yeni çağrı var mı", "çağrıyı kabul ediyorum", "kod dört", "kimlik sorgula", "plaka sorgula", "en yakın karakol". Tam liste: `quetra_fr_telsiz/komutlar.txt`.
+
+Tanıma bilgisayarında, internetsiz yapılır; sesin kaydedilmez ve hiçbir yere gönderilmez. Mikrofon yalnızca oyun açıkken dinlenir ve ses yalnızca **T** basılıyken yazıya çevrilir. Program oyuna isteği klavyelerde bulunmayan F13-F18 tuşlarıyla bildirir; bu tuşları başka bir programda kullanıyorsan çakışabilir.
 
 ### Bilinen sorunlar
 
-- Kelepçeleme hareketi şimdilik geçici bir harekettir, gerçekçi görünmez.
+- Sesle telsiz yenidir. Gürültülü ortamda bazı istekler anlaşılmayabilir; tekrar söyle ya da **Alt + B** menüsünü kullan.
+- "Nakil" sözcüğü konuşma modelinde yok; nakil aracı için "şüpheliyi alın" de.
 - Baskın yerleri yaklaşıktır; bir şüpheli ulaşılmaz bir yerde kalırsa ihbarı **Y** tuşuna iki kez basarak bitir.
 - Bazı araç parçaları ve renkler her polis kaplamasında görünmeyebilir.
 - Oyunda yalnızca erkek SWAT modelleri var; kadın karakterde düzgün durmayabilir.
@@ -75,7 +95,9 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **SWAT raids:** gang hideouts, drug labs, smuggling, chop shops, hostage situations, bank robberies, at more than 50 real places
 - **Pursuits:** spike strips and roadblocks set up on the road, air support
 - **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport
-- **Choose your partner:** patrol, sheriff, motor, beach or airport officers, a detective, SWAT, or a regular officer standing nearby
+- **Talk on the radio yourself:** hold **T** and ask for backup in Turkish; dispatch carries it out
+- **Spoken dialogue:** you, suspects, witnesses and dispatch all speak (voices are generated on your own PC)
+- **Partners:** up to 6 at once; patrol, sheriff, motor, beach or airport officers, a detective, SWAT, or a regular officer standing nearby
 - **In-car radar and plate reader:** its own unit with three radar looks, speed lock, stolen and wanted vehicles
 - **Map markers:** red for suspects, white for people in custody, yellow for witnesses and passengers
 - **Vehicle editor:** police liveries, paint, light bars, sirens, rims and other parts, with saved looks
@@ -89,11 +111,16 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 
 ### Installation
 
-1. Download `Quetra-FR-v2.4.0.zip` from [Releases](../../releases).
-2. Copy the `scripts` folder inside it into the game folder. You should end up with:
+1. Download `Quetra-FR-v2.6.0.zip` from [Releases](../../releases).
+2. Copy everything inside it into the game folder and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
-3. Start the game and load a save.
+   - `scripts/quetra_fr_ses/sozler.txt`
+   - the `quetra_fr_telsiz` folder, `QUETRA_SES_KUR.cmd` and `QUETRA_TELSIZ.cmd`
+3. For spoken dialogue, run `QUETRA_SES_KUR.cmd` once.
+4. Start the game and load a save.
+
+**Voices:** The package contains no sound files. `QUETRA_SES_KUR.cmd` generates about 660 short clips (35 MB) with the Turkish voice that comes with Windows. If you do not have it, add it in Settings > Time & language > Speech. Without this step the mod works with text only.
 
 To uninstall, delete those files. Career progress is stored in `scripts/.data/quetra_fr.json`.
 
@@ -106,10 +133,23 @@ To uninstall, delete those files. Career progress is stored in `scripts/.data/qu
 | **U** | Pull a car over / order a suspect to surrender |
 | **Y** | Accept a callout; press twice during a callout to end it |
 | **O** | Siren |
+| **E** twice | Talk to the person in front of you |
+| Hold **E** while aiming | Shout a warning: order them to surrender |
+| Hold **T** | Talk on the radio with your own voice |
+
+### Talking on the radio
+
+1. Open `QUETRA_TELSIZ.cmd` and leave its window open (you can minimise it). The first time, it downloads the Turkish speech recognition files (about 50 MB).
+2. Go on duty, hold **T**, say your request in Turkish and release the key.
+
+Examples: "destek istiyorum" (backup), "ambulans gönderin" (ambulance), "barikat kurun" (roadblock), "plaka sorgula" (plate check), "kod dört" (end the callout). The full list is in `quetra_fr_telsiz/komutlar.txt`.
+
+Recognition runs offline on your PC; your voice is not recorded or sent anywhere. The microphone is only open while the game is running, and speech is only turned into text while **T** is held. The program passes requests to the game with the F13-F18 keys, which keyboards do not have; it may clash with another program that uses them.
 
 ### Known issues
 
-- The cuffing gesture is a placeholder for now and does not look realistic.
+- Voice radio is new. Some requests may be missed in a noisy room; repeat them or use the **Alt + B** menu.
+- The speech model does not know the word "nakil"; say "şüpheliyi alın" for prisoner transport.
 - Raid locations are approximate; if a suspect ends up somewhere unreachable, press **Y** twice to end the callout.
 - Some vehicle parts and paints may not show on every police livery.
 - The game only has male SWAT models; they may not fit a female character.
@@ -125,5 +165,7 @@ You may download and use the mod for free. You may not modify its files, share m
 - [VISE](https://github.com/letilav0/VISE): betik altyapısı ve kütüphaneler / scripting platform and libraries
 - Bogdy Menu: araç parçası adları ve kaplama listeleri (`vd_parts.luau`) onun veri dosyalarından üretildi / vehicle part names and livery lists (`vd_parts.luau`) were generated from its data files
 - [gtadb.org](https://gtadb.org) katkıcıları (CC BY 4.0): baskın yerlerinin bir kısmı / contributors, some raid locations
+- [Vosk](https://alphacephei.com/vosk/) (Apache 2.0): konuşma tanıma; pakette yok, ilk açılışta indirilir / speech recognition; not included, downloaded on first use
+- [leonidapedia.wiki](https://leonidapedia.wiki): hareketlerin seçilmesinde kullanılan animasyon listesi / animation list used to choose the gestures
 
 Rockstar Games veya Take-Two ile bağlantısı yoktur. / Not affiliated with Rockstar Games or Take-Two.

@@ -7,10 +7,21 @@ return function(K: any): any
     local nat, exists, vehicle_of, pos = K.nat, K.exists, K.vehicle_of, K.pos
     local M: { [string]: any } = { jobs = {}, timers = {}, told = {} }
 
-    local HANDS = { "scripted@businesses@bar@bartender@keep_busy@generic_actions_m@tap", { 0x5BA71876, 0x8FE7C6C4, 0x77337D2E } }
-    M.CUFF = { { "mp_arrest_paired", "cop_p2_back_right" }, { "mp_arresting", "a_uncuff" }, HANDS }
-    M.WORK = { HANDS }
-    M.BOUND = { { "mp_arresting", "idle" }, { "anim@move_m@prisoner_cuffed", "idle" } } -- eller arkada, dongu
+    -- phase: klibin neresinden baslasin (0..1); once: dongusuz.
+    local STAND, COPS = "ambient@scenarios@stand@", "gameplay@gestures@common@gender@cops@standing"
+    local PULLED = "scripted@non_interactive_events@vehicle@police_pulled_over@"
+    -- iki el bel hizasinda, basi egik: onundekinin bileklerine takiyor
+    M.CUFF = { { STAND .. "table@baggingpills@male_a@average@zip_bag@base", "base" }, { STAND .. "workbench@clean@carpart@male_a@average@base", "base" } }
+    -- iki el arkada, kalca hizasinda; oyun bacaklari da bu kliple oynattigi icin iki ayagi yerde olmali
+    M.BOUND = { { "scripted@businesses@bar@bartender@keep_busy@generic_actions_f@fridge", "fridge_base_ped_00" }, { STAND .. "wait@female_c@average@base", "base" } }
+    -- ust arama: elleriyle karsisindakinin sirtini, kollarini yoklar
+    M.SEARCH = { { "scripted@non_interactive_events@interaction@sunscreen@lotion@rub@2_male", "action_ped_00", phase = 0.36, once = true } }
+    M.CAR = { { PULLED .. "window_flashlight@2_g", "loop_ped_01" } } -- camdan iceri egilip bakar
+    M.TICKET = { { PULLED .. "ticket_sedan@1f_1m", "loop_ped_01" }, { STAND .. "write@notebook@male_a@average@base", "base" } }
+    M.BREATH = { { PULLED .. "sobriety_test@breathalyzer_sober_g", "action_ped_00", phase = 0.33, once = true } }
+    M.RADIO = { { COPS, { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true } }
+    M.ORDER = { { COPS, "po_ann_point_fronthigh_r_001", once = true } } -- "araca" diye gosterir
+    M.HALT = { { COPS, "special_surp_stop_fronthigh_r_001", once = true } } -- elini kaldirip durdurur
 
     local function anim(): any
         return (vise :: any).anim
@@ -40,7 +51,7 @@ return function(K: any): any
     local function start(j: any): boolean
         local ok, res = pcall(function()
             return anim().play(j.ped, j.dict, j.clip, {
-                blend_in = 0.25, blend_out = 0.25, upper_body = true, secondary = true, loop = true,
+                blend_in = 0.25, blend_out = 0.25, upper_body = true, secondary = true, loop = not j.once, start_phase = j.phase,
             })
         end)
         if ok and type(res) == "table" and res.status ~= "unavailable" then
@@ -70,8 +81,9 @@ return function(K: any): any
         end
         M.stop(ped)
         pcall(function() anim().request_dict(c[1]) end)
+        local clip = if type(c[2]) == "table" then c[2][math.random(#c[2])] else c[2]
         table.insert(M.jobs, {
-            ped = ped, dict = c[1], clip = if type(c[2]) == "table" then c[2][math.random(#c[2])] else c[2], secs = secs, since = K.now(), on = false,
+            ped = ped, dict = c[1], clip = clip, once = c.once, phase = c.phase, secs = secs, since = K.now(), on = false,
         })
     end
 

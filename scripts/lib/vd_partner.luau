@@ -2,7 +2,7 @@
 
 return function(K: any): any
     local nat, S, P, row, note, Task = K.nat, K.S, K.P, K.row, K.note, K.Task
-    local M: { [string]: any } = {}
+    local M: { [string]: any } = { MOST = 6 }
 
     -- { ad, modeller, uzun namlulu mu }
     M.TYPES = {
@@ -48,40 +48,166 @@ return function(K: any): any
         local model = nat("ENTITY::GET_ENTITY_MODEL", "h->u64", ped)
         return model ~= nil and COPS[string.upper(tostring(model))] == true
     end
+    M.is_cop = is_cop
 
-    function M.current(): any
+    function M.list(): { any }
+        local out = {}
         for _, o in ipairs(S.officers) do
             if o.partner then
-                return o
+                table.insert(out, o)
             end
         end
-        return nil
+        return out
+    end
+    -- Ekipman menusunde gorunen kisa ozet
+    function M.summary(): string?
+        local l = M.list()
+        return if #l == 0 then nil elseif #l == 1 then l[1].kind else #l .. " kişi"
     end
 
-    function M.dismiss()
-        local o = M.current()
-        if o ~= nil then
-            o.partner = nil
-            o.since = K.now() - 61 -- siradaki turda serbest kalir
-            note("Ortağın devriyeden ayrıldı")
+    local function part(o: any)
+        o.partner = nil
+        o.since = K.now() - 61 -- siradaki turda serbest kalir
+    end
+    function M.dismiss(o: any)
+        K.say("Sen", "Teşekkürler ortak, gidebilirsin.")
+        part(o)
+        note(o.kind .. " devriyeden ayrıldı", "Ortak")
+    end
+    local function dismiss_all()
+        K.say("Sen", "Teşekkürler arkadaşlar, gidebilirsiniz.")
+        for _, o in ipairs(M.list()) do
+            part(o)
         end
+        note("Bütün ortakların devriyeden ayrıldı", "Ortak")
+    end
+
+    -- Yolda olanlar: S.partner_wait, her biri icin vazgecme ani
+    local function coming(): number
+        local w = S.partner_wait or {}
+        for i = #w, 1, -1 do
+            if K.now() > w[i] then
+                table.remove(w, i)
+            end
+        end
+        S.partner_wait = w
+        return #w
+    end
+
+    local function full(): boolean
+        if #M.list() + coming() < M.MOST then
+            return false
+        end
+        note("En fazla " .. M.MOST .. " ortağın olabilir, önce birini gönder")
+        return true
     end
 
     local function join(ped: any, kind: string)
         table.insert(S.officers, { ped = ped, since = K.now(), act = 0, partner = true, kind = kind })
         K.greet(ped)
+        if #M.list() == 4 then
+            note("Araca seninle birlikte 3 ortak sığar, diğerleri sen inince yanına gelir", "Ortak")
+        end
+    end
+
+    -- Pesinden gelme ve araca binme -------------------------------------------------
+
+    local SEAT_FREE = "0x355B131B1FAD3E4E"
+    local function free_seat(o: any): number?
+        for seat = 0, 2 do
+            if (seat == 0 or not K.suspect_aboard()) and nat(SEAT_FREE, "h,i32->b", P.veh, seat) == true then
+                local taken = false
+                for _, p in ipairs(M.list()) do
+                    taken = taken or (p ~= o and p.boarding == P.veh and p.seat == seat)
+                end
+                if not taken then
+                    return seat
+                end
+            end
+        end
+        return nil
+    end
+
+    -- Supheliye yer acmak icin arka koltuktaki ortagi indirir; bosalan koltuk.
+    function M.make_room(veh: any): number?
+        for _, seat in ipairs({ 2, 1 }) do
+            for _, o in ipairs(M.list()) do
+                if K.seat_ped(veh, seat) == o.ped then
+                    o.boarding, o.seat = nil, nil
+                    Task.leave_car(o.ped)
+                    return seat
+                end
+            end
+        end
+        return nil
+    end
+
+    function M.follow(o: any)
+        local now, ride, d = K.now(), K.vehicle_of(o.ped), K.dist_to(o.ped)
+        if o.stay then
+            if ride ~= nil and ride == P.veh then
+                Task.leave_car(o.ped)
+            end
+            return
+        end
+        if P.veh ~= nil then
+            if ride == P.veh then
+                o.boarding = nil
+            elseif ride ~= nil then
+                Task.leave_car(o.ped)
+            elseif o.boarding ~= P.veh or o.seat == nil then
+                o.seat = free_seat(o)
+                if o.seat ~= nil and d < 60 then
+                    o.boarding, o.board_at = P.veh, now
+                    Task.enter(o.ped, P.veh, o.seat)
+                else
+                    o.boarding = nil
+                end
+            elseif now - o.board_at > 7 then
+                if d < 60 and nat(SEAT_FREE, "h,i32->b", P.veh, o.seat) == true then
+                    Task.put_in(o.ped, P.veh, o.seat)
+                end
+                o.boarding = nil
+            end
+            return
+        end
+        o.boarding, o.seat = nil, nil
+        if ride ~= nil then
+            Task.leave_car(o.ped)
+            return
+        end
+        local i = table.find(M.list(), o) or 1
+        if d > 70 then -- araca sigmayip geride kalan: arkandan yetisir
+            local side = (i % 2 * 2 - 1) * (1 + i * 0.6)
+            local x, y = P.x - P.fx * (9 + i) + P.fy * side, P.y - P.fy * (9 + i) - P.fx * side
+            local z = K.ground_at(x, y, P.z)
+            if z ~= nil then
+                nat("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", o.ped, x, y, z + 1.0, false, false, false, 0.0)
+                Task.go_to(o.ped, P.ped, 2.4 + i * 0.7, 2.0)
+            end
+        elseif d > 4.5 + i * 0.7 then
+            Task.go_to(o.ped, P.ped, 2.4 + i * 0.7, if d > 12 then 3.0 else 1.5)
+        end
     end
 
     function M.call(t: any)
-        if S.partner_wait ~= nil and K.now() < S.partner_wait then
+        if full() then
             return
         end
-        S.partner_wait = K.now() + 12
-        M.dismiss()
+        local n = #M.list() + coming()
+        local mine = K.now() + 25
+        table.insert(S.partner_wait, mine)
         note(t[1] .. " geliyor", "Ortak")
-        K.spawn(t[2], P.x - P.fx * 5, P.y - P.fy * 5, P.z, function(ped)
-            S.partner_wait = nil
-            if ped == nil then
+        K.say("Merkez", "Anlaşıldı, ortağın yola çıktı.")
+        local side = (n % 3 - 1) * 1.6 -- yan yana dizilsinler
+        K.spawn(t[2], P.x - P.fx * (5 + n) + P.fy * side, P.y - P.fy * (5 + n) - P.fx * side, P.z, function(ped)
+            local i = table.find(S.partner_wait or {}, mine)
+            if i ~= nil then
+                table.remove(S.partner_wait, i)
+            end
+            if ped ~= nil and K.is_ours(ped) then
+                return
+            elseif ped == nil then
                 note("Ortak gelemedi, biraz sonra tekrar dene")
                 return
             end
@@ -113,19 +239,43 @@ return function(K: any): any
         if not cop_on_foot(ped) then
             note("Bu polis artık müsait değil")
             return
+        elseif full() then
+            return
         end
-        M.dismiss()
         K.claim(ped)
         Task.block(ped, true)
         Task.clear(ped)
+        K.say("Sen", "Benimle gel, yardımın lazım.")
         join(ped, "Bölge polisi")
     end
 
     function M.page(): (string, { any })
-        local list = {}
-        local o = M.current()
-        if o ~= nil then
-            table.insert(list, row("Ortağı gönder", M.dismiss, o.kind))
+        local list, mates, kinds = {}, M.list(), {}
+        if #mates > 0 then
+            table.insert(list, row("Ekip", nil, "EKİBİN " .. #mates .. "/" .. M.MOST))
+        end
+        for i, o in ipairs(mates) do
+            kinds[o.kind] = (kinds[o.kind] or 0) + 1
+            table.insert(list, { label = K.T(i .. ". " .. o.kind), value = K.T(if o.stay then "bekliyor" else "yanında"), page = function()
+                if not o.partner then
+                    return "Ortak", { row("Bu ortak ayrıldı", function() end) }
+                end
+                return "Ortak " .. i, {
+                    row(if o.stay then "Beni takip et" else "Burada bekle", function()
+                        o.stay = not o.stay
+                        if o.stay then
+                            K.say("Sen", "Burada bekle.")
+                        else
+                            K.say("Sen", "Beni takip et.")
+                        end
+                        Task.clear(o.ped)
+                    end, nil, true),
+                    row("Devriyeden ayrılsın", function() M.dismiss(o) end),
+                }
+            end })
+        end
+        if #mates > 1 then
+            table.insert(list, row("Hepsini gönder", dismiss_all))
         end
         local cop = nearest_cop()
         if cop ~= nil then
@@ -133,7 +283,7 @@ return function(K: any): any
         end
         for _, t in ipairs(M.TYPES) do
             if t[2] == nil then
-                table.insert(list, row(t[1], nil, "ORTAK SEÇ"))
+                table.insert(list, row(t[1], nil, "ORTAK EKLE"))
             else
                 if t.ok == nil then
                     t.ok = false
@@ -142,11 +292,15 @@ return function(K: any): any
                     end
                 end
                 if t.ok then
-                    table.insert(list, row(t[1], function() M.call(t) end, if o ~= nil and o.kind == t[1] then "yanında" else nil))
+                    table.insert(list, row(t[1], function()
+                        K.say("Sen", "Merkez, bir ortak istiyorum.")
+                        K.radio()
+                        M.call(t)
+                    end, if kinds[t[1]] ~= nil then kinds[t[1]] .. " kişi" else nil))
                 end
             end
         end
-        return "Ortak", list
+        return "Ortaklar", list
     end
 
     -- Oyunun polisi oyuncuya cephe almasin ---------------------------------------------------
