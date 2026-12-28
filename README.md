@@ -1,0 +1,118 @@
+# Quetra FR
+
+**GTA VI (Victory Bogdy / VISE) için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for GTA VI (Victory Bogdy / VISE)*
+
+Sürüm / Version: **2.2.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+
+[Türkçe](#türkçe) · [English](#english)
+
+---
+
+## Türkçe
+
+Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala, kelepçele ve karakola götür. Tek oyunculu mod içindir. Menüler ve konuşmalar Türkçedir.
+
+### Özellikler
+
+- **20 ihbar türü:** silahlı soygun, çalıntı araç, sokak yarışı, trafik kazası, kavga, kapkaç, kayıp yaşlı ve diğerleri
+- **Trafik durdurma:** kimlik ve plaka sorgusu, alkolmetre, uyuşturucu ve denge testi, arama, ceza, gözaltı
+- **Takip:** çivili şerit, barikat, hava desteği
+- **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı, ortak
+- **Radar ve plaka okuyucu:** hız ihlali, çalıntı ve aranan araçlar
+- **Haritada işaretler:** kırmızı şüpheli, beyaz yakalanan, sarı tanık ve yolcu
+- **Araç düzenleme:** polis kaplamaları, renk, tepe lambası, siren, jant ve diğer parçalar; görünümü kaydetme
+- **Kıyafetler:** polis üniformaları ve 21 SWAT takımı
+- **Kariyer:** rütbe, puan, madalya, mahkeme sonuçları, 4 teşkilat, 4 birim
+
+### Gereksinimler
+
+- Victory Bogdy, oyun sürümü 1.0.2.1
+- VISE 0.9.10 (Luau eklentisi ve kendi `scripts/lib` dosyalarıyla)
+
+### Kurulum
+
+1. [Releases](../../releases) sayfasından `Quetra-FR-v2.2.0.zip` dosyasını indir.
+2. İçindeki `scripts` klasörünü oyunun klasörüne kopyala. Sonuç şöyle olmalı:
+   - `scripts/quetra_fr.luau`
+   - `scripts/lib/vd_*.luau`
+3. Oyunu başlat ve bir kayıt yükle.
+
+Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json` dosyasındadır.
+
+### Tuşlar
+
+| Tuş | İşlev |
+| --- | --- |
+| **B** (kolda LB + D-pad aşağı) | Polis menüsü |
+| **U** | Aracı durdur / şüpheliye teslim olmasını söyle |
+| **Y** | İhbarı kabul et; ihbardayken iki kez basınca ihbarı bitirir |
+| **O** | Siren |
+
+Tuşlar `quetra_fr.luau` dosyasının başındaki `CFG` tablosundan değiştirilebilir.
+
+### Bilinen sorunlar
+
+- Haritadaki işaretler kişilerin üstünde de mavi olarak görünüyor.
+- Görevdeyken normal polisler bazen oyuncuya silah doğrultuyor; ateş etmiyorlar.
+- Bazı araç parçaları ve renkler her polis kaplamasında görünmeyebilir.
+- Oyunda yalnızca erkek SWAT modelleri var; kadın karakterde düzgün durmayabilir.
+
+---
+
+## English
+
+Go on duty, take radio calls, pull cars over, question, chase, cuff and transport suspects. For single player. Menus and dialogue are in Turkish.
+
+### Features
+
+- **20 callout types:** armed robbery, stolen car, street race, traffic accident, fight, mugging, missing elderly person and more
+- **Traffic stops:** ID and plate checks, breathalyser, drug and balance tests, searches, tickets, arrests
+- **Pursuits:** spike strips, roadblocks, air support
+- **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport, a partner
+- **Radar and plate reader:** speeding, stolen and wanted vehicles
+- **Map markers:** red for suspects, white for people in custody, yellow for witnesses and passengers
+- **Vehicle editor:** police liveries, paint, light bars, sirens, rims and other parts, with saved looks
+- **Outfits:** police uniforms and 21 SWAT outfits
+- **Career:** ranks, points, medals, court results, 4 departments, 4 divisions
+
+### Requirements
+
+- Victory Bogdy, game build 1.0.2.1
+- VISE 0.9.10 (with its Luau plugin and its own `scripts/lib` files)
+
+### Installation
+
+1. Download `Quetra-FR-v2.2.0.zip` from [Releases](../../releases).
+2. Copy the `scripts` folder inside it into the game folder. You should end up with:
+   - `scripts/quetra_fr.luau`
+   - `scripts/lib/vd_*.luau`
+3. Start the game and load a save.
+
+To uninstall, delete those files. Career progress is stored in `scripts/.data/quetra_fr.json`.
+
+### Controls
+
+| Key | Action |
+| --- | --- |
+| **B** (LB + D-pad down on a controller) | Police menu |
+| **U** | Pull a car over / order a suspect to surrender |
+| **Y** | Accept a callout; press twice during a callout to end it |
+| **O** | Siren |
+
+Keys can be changed in the `CFG` table at the top of `quetra_fr.luau`.
+
+### Known issues
+
+- Map markers also show up in blue above people in the world.
+- While on duty, regular police sometimes aim at the player; they do not shoot.
+- Some vehicle parts and paints may not show on every police livery.
+- The game only has male SWAT models; they may not fit a female character.
+
+---
+
+## Teşekkürler / Credits
+
+- [VISE](https://github.com/letilav0/VISE): betik altyapısı ve kütüphaneler / scripting platform and libraries
+- Bogdy Menu: araç parçası adları ve kaplama listeleri (`vd_parts.luau`) onun veri dosyalarından üretildi / vehicle part names and livery lists (`vd_parts.luau`) were generated from its data files
+
+Rockstar Games veya Take-Two ile bağlantısı yoktur. / Not affiliated with Rockstar Games or Take-Two.
