@@ -82,6 +82,8 @@ Tanıma bilgisayarında, internetsiz yapılır; sesin kaydedilmez ve hiçbir yer
 
 ### Bilinen sorunlar
 
+- Oyunu yönetici olarak açıyorsan `QUETRA_TELSIZ.cmd` dosyasını da yönetici olarak aç. Yoksa Windows sesli komutların oyuna ulaşmasını engelleyebilir.
+- Windows, internetten indirilen `.cmd` dosyaları için güvenlik uyarısı gösterebilir.
 - Gürültülü ortamda bazı sözler anlaşılmayabilir; tekrar söyle ya da menüleri kullan (telsiz için **Alt + B**, kişi için iki kez **E**).
 - "Nakil" sözcüğü konuşma modelinde yok; nakil aracı için "şüpheliyi alın" de.
 - Baskın yerleri yaklaşıktır; bir şüpheli ulaşılmaz bir yerde kalırsa ihbarı **Y** tuşuna iki kez basarak bitir.
@@ -162,6 +164,8 @@ Recognition runs offline on your PC; your voice is not recorded or sent anywhere
 
 ### Known issues
 
+- If you run the game as administrator, run `QUETRA_TELSIZ.cmd` as administrator too. Otherwise Windows may stop your voice commands from reaching the game.
+- Windows may show a security warning for `.cmd` files downloaded from the internet.
 - Some words may be missed in a noisy room; repeat them or use the menus (**Alt + B** for the radio, **E** twice for a person).
 - The speech model does not know the word "nakil"; say "şüpheliyi alın" for prisoner transport.
 - Raid locations are approximate; if a suspect ends up somewhere unreachable, press **Y** twice to end the callout.
