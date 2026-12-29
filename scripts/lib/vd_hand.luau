@@ -180,7 +180,7 @@ return function(K: any): any
     M.WARN = { "Polis! Dur! Ellerini kaldır!", "Dur! Polis! Eller yukarı!", "Kaçma! Teslim ol! Ellerini kaldır!" }
 
     function M.shout()
-        K.say("Sen", M.WARN[math.random(#M.WARN)], nil, { now = true, loud = true })
+        K.say("Sen", M.WARN[math.random(#M.WARN)], nil, { now = true })
     end
     return M
 end

@@ -158,7 +158,7 @@ public static class QuetraTelsiz
         uint pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
         try { using (Process p = Process.GetProcessById((int)pid)) return IsGame(p.ProcessName); } catch { return false; }
     }
-    static bool IsGame(string name) { return name.StartsWith("victory-", StringComparison.OrdinalIgnoreCase); }
+    static bool IsGame(string name) { return name.StartsWith("victory-", StringComparison.OrdinalIgnoreCase) && name.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) < 0; }
     static bool GameRuns()
     {
         bool on = false;

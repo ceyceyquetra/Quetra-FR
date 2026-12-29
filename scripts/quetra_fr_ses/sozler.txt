@@ -1,55 +1,55 @@
-edk	c67bce43	İyi günler memur bey, bir sorun mu var?	
-edk	c625f9c5	Merhaba, neden durdurdunuz?	
-edk	6790d4df	Buyurun memur bey.	
-edk	ce3d1d65	Lütfen çabuk olalım, işe geç kaldım.	
-edk	80d97095	Ş-şey... ben bir şey yapmadım.	Şey. Ben bir şey yapmadım.
-edk	8a134984	Bu kadarına gerek var mı? Acelem var.	
-edk	3ae7cdfb	Neden beni durdurdunuz? Neden ben?	
-edk	a5b21f7a	Bakın, hemen gitmem lazım.	
-edk	8fb7cbaa	Buyurun, kimliğim burada.	
-edk	73a778aa	Tabii, bir saniye...	
-edk	be826a64	Al bakalım.	
-edk	b70f8e64	Tamam, tamam! Ateş etme!	
-edk	37e87986	Teslim oluyorum!	
-edk	ee028a30	Ellerim havada, sakin ol!	
-edk	eb2170d3	Pes ediyorum!	
-edk	610de0a9	İşten eve dönüyorum.	
-edk	b24f9c3e	Arkadaşımdan geliyorum.	
-edk	a1dd8120	Plajdaydım, eve gidiyorum.	
-edk	2e6adf9e	Marketten çıktım.	
-edk	27144f85	Şey... bir yerden. Yani, evden.	
-edk	28a5cfab	Bunu söylemek zorunda mıyım?	
-edk	3aaef396	Hiçbir yerden. Dolaşıyordum işte.	
-edk	a72e3ef1	Hayır, direksiyondayken içmem.	
-edk	38af5d54	Tek damla bile almadım.	
-edk	7f920087	Hayır memur bey.	
-edk	d93acd80	Sadece bir... belki iki bira.	
-edk	b9783386	Ben gayet iyiyim, bakın düz duruyorum!	
-edk	71530431	Öğlen biraz içmiş olabilirim.	
-edk	bc884b78	Hayır, istediğiniz gibi bakın.	
-edk	f4e08036	Temizim memur bey.	
-edk	4048f4ca	Saklayacak bir şeyim yok.	
-edk	816c6c36	Neden sordunuz ki? Yok tabii!	
-edk	8f9c7765	Hayır! Yani... hayır.	
-edk	c7c80fb1	Bu araç benim değil, içinde ne var bilmem.	
-edk	e91d901d	Tamam, bakabilirsiniz.	
-edk	a1a7ba69	Buyurun, arayın.	
-edk	7ff71fb3	Saklayacak bir şeyim yok, arayın.	
-edk	0d6d14a2	Hayır, izin vermiyorum.	
-edk	e765528a	Arama emriniz var mı?	
-edk	8ac815f9	Avukatımla konuşmadan olmaz.	
-edk	3be37d2c	Tamam, sakin ol.	
-edk	9acee7ff	Peki, dediğini yapıyorum.	
-edk	4c2fd9b2	Tamam tamam, sorun yok.	
-edk	238b08b5	Ne? Ben ne yaptım ki?	
-edk	60ce443b	Avukatımı istiyorum.	
-edk	ba83d257	Tamam, direnmiyorum.	
-edk	cd5e8e80	Sağ olun, iyi günler.	
-edk	c201c190	Teşekkürler, bir daha olmaz.	
-edk	65ef6fc1	Anlatacak başka bir şeyim yok.	
-edk	9caea29a	Bildiğim her şeyi söyledim.	
-edk	a1f30e40	Ne dediniz? Anlamadım.	
-edk	8c827d03	Efendim? Tekrar söyler misiniz?	
+edfklp	c67bce43	İyi günler memur bey, bir sorun mu var?	
+edfklp	c625f9c5	Merhaba, neden durdurdunuz?	
+edfklp	6790d4df	Buyurun memur bey.	
+edfklp	ce3d1d65	Lütfen çabuk olalım, işe geç kaldım.	
+edfklp	80d97095	Ş-şey... ben bir şey yapmadım.	Şey. Ben bir şey yapmadım.
+edfklp	8a134984	Bu kadarına gerek var mı? Acelem var.	
+edfklp	3ae7cdfb	Neden beni durdurdunuz? Neden ben?	
+edfklp	a5b21f7a	Bakın, hemen gitmem lazım.	
+edfklp	8fb7cbaa	Buyurun, kimliğim burada.	
+edfklp	73a778aa	Tabii, bir saniye...	
+edfklp	be826a64	Al bakalım.	
+edfklp	b70f8e64	Tamam, tamam! Ateş etme!	
+edfklp	37e87986	Teslim oluyorum!	
+edfklp	ee028a30	Ellerim havada, sakin ol!	
+edfklp	eb2170d3	Pes ediyorum!	
+edfklp	610de0a9	İşten eve dönüyorum.	
+edfklp	b24f9c3e	Arkadaşımdan geliyorum.	
+edfklp	a1dd8120	Plajdaydım, eve gidiyorum.	
+edfklp	2e6adf9e	Marketten çıktım.	
+edfklp	27144f85	Şey... bir yerden. Yani, evden.	
+edfklp	28a5cfab	Bunu söylemek zorunda mıyım?	
+edfklp	3aaef396	Hiçbir yerden. Dolaşıyordum işte.	
+edfklp	a72e3ef1	Hayır, direksiyondayken içmem.	
+edfklp	38af5d54	Tek damla bile almadım.	
+edfklp	7f920087	Hayır memur bey.	
+edfklp	d93acd80	Sadece bir... belki iki bira.	
+edfklp	b9783386	Ben gayet iyiyim, bakın düz duruyorum!	
+edfklp	71530431	Öğlen biraz içmiş olabilirim.	
+edfklp	bc884b78	Hayır, istediğiniz gibi bakın.	
+edfklp	f4e08036	Temizim memur bey.	
+edfklp	4048f4ca	Saklayacak bir şeyim yok.	
+edfklp	816c6c36	Neden sordunuz ki? Yok tabii!	
+edfklp	8f9c7765	Hayır! Yani... hayır.	
+edfklp	c7c80fb1	Bu araç benim değil, içinde ne var bilmem.	
+edfklp	e91d901d	Tamam, bakabilirsiniz.	
+edfklp	a1a7ba69	Buyurun, arayın.	
+edfklp	7ff71fb3	Saklayacak bir şeyim yok, arayın.	
+edfklp	0d6d14a2	Hayır, izin vermiyorum.	
+edfklp	e765528a	Arama emriniz var mı?	
+edfklp	8ac815f9	Avukatımla konuşmadan olmaz.	
+edfklp	3be37d2c	Tamam, sakin ol.	
+edfklp	9acee7ff	Peki, dediğini yapıyorum.	
+edfklp	4c2fd9b2	Tamam tamam, sorun yok.	
+edfklp	238b08b5	Ne? Ben ne yaptım ki?	
+edfklp	60ce443b	Avukatımı istiyorum.	
+edfklp	ba83d257	Tamam, direnmiyorum.	
+edfklp	cd5e8e80	Sağ olun, iyi günler.	
+edfklp	c201c190	Teşekkürler, bir daha olmaz.	
+edfklp	65ef6fc1	Anlatacak başka bir şeyim yok.	
+edfklp	9caea29a	Bildiğim her şeyi söyledim.	
+edfklp	a1f30e40	Ne dediniz? Anlamadım.	
+edfklp	8c827d03	Efendim? Tekrar söyler misiniz?	
 mn	14ed3eeb	Polis! Sağa çek!	
 mn	038cc9fe	Aracı durdur ve kontağı kapat!	
 mn	6338dc4f	Kenara çek lütfen!	
@@ -121,13 +121,13 @@ t	d0103e64	araç hırsızlığı
 t	fd8d980e	dolandırıcılık	
 t	51da5392	şartlı tahliye ihlali	
 t	f6046fab	vur-kaç	
-edk	5c24b44b	Cevabımı verdim.	
+edfklp	5c24b44b	Cevabımı verdim.	
 t	8ec5a152	Silah var! Destek isteyebilirsin.	
 mn	f843b10a	Arkanı dön, ellerini arkada birleştir.	
 t	7b5127f8	Araç bölgeden ayrıldı, ihbar düştü.	
 t	93b4cc3d	Araç durdu. Yanına yaklaş.	
 mn	f0161669	Tutuklusun. Sessiz kalma hakkına sahipsin.	
-edk	48e2c931	Bizde. Hadi, araca.	
+edfklp	48e2c931	Bizde. Hadi, araca.	
 t	bf551fe3	Ekipler meşgul, biraz sonra tekrar dene.	
 t	b99ad0bb	Bölgedeki bütün ekipler zaten sende.	
 t	19680fbf	Anlaşıldı. Devriye aracı yolda, kod 3.	
@@ -140,12 +140,12 @@ t	17167014	Çivili şerit yola seriliyor. Takipte kal.
 t	82f0fcad	Barikat kuruluyor, şüpheliyi o yöne sür.	
 t	d27f12a2	Takip sonlandırıldı. Güvenliğin için iyi karar.	
 t	77942f51	Ambulans yönlendirildi.	
-edk	e06c45de	Yaralıyla ilgileniyoruz, buradan sonrası bizde.	
+edfklp	e06c45de	Yaralıyla ilgileniyoruz, buradan sonrası bizde.	
 t	835899fb	Yakında çekilecek araç yok. Önce sürücüyü tutukla.	
 t	139b1a74	Çekici yola çıktı.	
-edk	7791c3a3	Araç bende, sürücüyü de bırakırım.	
+edfklp	7791c3a3	Araç bende, sürücüyü de bırakırım.	
 t	a8837eea	Nakil aracı yolda, şüpheliyle bekle.	
-edk	b45529d5	Hazırım ortak, gidelim.	
+edfklp	b45529d5	Hazırım ortak, gidelim.	
 t	4f6d29cf	Ortağın düştü! Ambulans çağır!	
 t	9c2f2296	Anlaşıldı, konum haritanda.	
 mn	f3510f3a	Anlaşıldı merkez, yoldayım.	
@@ -242,79 +242,79 @@ mn	1b3c0080	Polis! Dur! Ellerini kaldır!
 mn	52f417a3	Dur! Polis! Eller yukarı!	
 mn	ac95f89f	Kaçma! Teslim ol! Ellerini kaldır!	
 mn	8cbb15ba	Sakin olun, bunu konuşarak çözelim.	
-edk	0120c9b8	Bana ne yapacağımı söyleyemezsin!	
+edfklp	0120c9b8	Bana ne yapacağımı söyleyemezsin!	
 mn	6f96bbea	Bu akşam ayrı kalın, sakinleşince konuşursunuz.	
 mn	bf084ff1	Burayı hemen terk etmeni istiyorum.	
-edk	a8f8bb54	Dedim ya, gitmiyorum!	
-edk	13ec913b	Tamam tamam, gidiyorum.	
-edk	9063e130	Zorla çıkar o zaman!	
+edfklp	a8f8bb54	Dedim ya, gitmiyorum!	
+edfklp	13ec913b	Tamam tamam, gidiyorum.	
+edfklp	9063e130	Zorla çıkar o zaman!	
 mn	bf4b0f4a	Tutanak tamam, sigortalarınıza iletilecek.	
 mn	88e286df	Kontağı bir daha çevir bakalım.	
-edk	68122249	Çalıştı! Çok teşekkür ederim memur bey!	
+edfklp	68122249	Çalıştı! Çok teşekkür ederim memur bey!	
 mn	66acec54	Merkez, kayıp yaşlıyı buldum. Ailesine haber verin.	
 t	80cb3aa8	Ailesi yolda, birkaç dakikaya orada olur.	
-edk	d8146dc5	Bana kimse karışamaz!	
-edk	c621e8c1	Beni yakalayamazsın!	
-edk	7e583580	Rahat bırak beni!	
-edk	f424f602	Teslim olmam!	
-edk	933a04db	Ben bir şey yapmadım!	
+edfklp	d8146dc5	Bana kimse karışamaz!	
+edfklp	c621e8c1	Beni yakalayamazsın!	
+edfklp	7e583580	Rahat bırak beni!	
+edfklp	f424f602	Teslim olmam!	
+edfklp	933a04db	Ben bir şey yapmadım!	
 mn	e5ba4eab	Merhaba, polis. Bir dakikanı alabilir miyim?	
 t	0a6090b1	Bizi gördüler! Temas!	
 t	67687c0e	Polis! Silahını bırak!	
 t	4d141b9b	Temas var, dağılın!	
-edk	a4fa5723	Geri durun yoksa kötü olur!	
-edk	f9386975	Sadece buradan gitmek istiyorum!	
-edk	f9e9f575	Tamam... belki konuşabiliriz.	
-edk	d10eb5fd	Ateş etmeyeceğinize söz verin!	
-edk	a91fc8da	Yaklaşma demiştim!	
+edfklp	a4fa5723	Geri durun yoksa kötü olur!	
+edfklp	f9386975	Sadece buradan gitmek istiyorum!	
+edfklp	f9e9f575	Tamam... belki konuşabiliriz.	
+edfklp	d10eb5fd	Ateş etmeyeceğinize söz verin!	
+edfklp	a91fc8da	Yaklaşma demiştim!	
 t	7cad27d8	Silahlı şüpheli.	
 t	3c133a38	Görgü tanıkları silah gördü. Dikkatli yaklaş.	
 t	b0c38aca	Silah sesleri.	
 t	364b7bf1	Bölgeden silah sesleri geliyor. Kaynağı bilinmiyor.	
-edk	01a72271	Silah değildi memur bey, çocuklar havai fişek patlattı.	
-edk	b8dc50f8	Korkuttuysak kusura bakmayın.	
+edfklp	01a72271	Silah değildi memur bey, çocuklar havai fişek patlattı.	
+edfklp	b8dc50f8	Korkuttuysak kusura bakmayın.	
 t	a539dfca	Memur yardım istiyor.	
 t	03813b8a	Bir memur ateş altında! Tüm birimler, kod 3!	
 t	9d4e693a	Silahlı soygun.	
 t	c4206b90	Dükkan soyuldu, şüpheliler araçla kaçıyor. Silahlılar.	
-edk	a86cf55b	İçeri maskeyle girdiler, kasadaki her şeyi aldılar!	
-edk	3d8f38e1	Biri hâlâ buralarda, diğeri arabaya atladı!	
+edfklp	a86cf55b	İçeri maskeyle girdiler, kasadaki her şeyi aldılar!	
+edfklp	3d8f38e1	Biri hâlâ buralarda, diğeri arabaya atladı!	
 t	d6b935dc	Kavga ihbarı.	
 t	a66749f1	İki kişi sokakta kavga ediyor.	
-edk	0a1ae2a3	Soldaki başlattı, öbürü kendini savunuyordu.	
-edk	0af49712	Durduk yere yumruk attı adama.	
+edfklp	0a1ae2a3	Soldaki başlattı, öbürü kendini savunuyordu.	
+edfklp	0af49712	Durduk yere yumruk attı adama.	
 t	ab97f921	Aile içi tartışma.	
 t	596010c9	Komşular bağrışma duymuş. Tarafları ayır ve dinle.	
-edk	18c6bf9d	Bu bizim aramızda, karışmayın!	
-edk	028109a3	Biraz ittim o kadar. Abartıyor.	
-edk	db0a023c	Sadece yüksek sesle konuştuk, hepsi bu.	
-edk	8f00cdfb	Faturalar yüzünden tartışıyorduk.	
-edk	a469784a	Bana vurdu memur bey. İlk değil.	
-edk	70d1391b	Lütfen onu buradan götürün.	
-edk	70d62a70	Kimse kimseye dokunmadı, gerçekten.	
-edk	88eec63a	Komşular her şeye polis çağırıyor.	
+edfklp	18c6bf9d	Bu bizim aramızda, karışmayın!	
+edfklp	028109a3	Biraz ittim o kadar. Abartıyor.	
+edfklp	db0a023c	Sadece yüksek sesle konuştuk, hepsi bu.	
+edfklp	8f00cdfb	Faturalar yüzünden tartışıyorduk.	
+edfklp	a469784a	Bana vurdu memur bey. İlk değil.	
+edfklp	70d1391b	Lütfen onu buradan götürün.	
+edfklp	70d62a70	Kimse kimseye dokunmadı, gerçekten.	
+edfklp	88eec63a	Komşular her şeye polis çağırıyor.	
 t	c0613f72	Mülkten çıkmayan şahıs.	
 t	e11bf03d	İşletme sahibi bir kişinin ayrılmayı reddettiğini bildirdi.	
-edk	3111469b	Burası halka açık değil mi? Oturuyorum işte.	
-edk	fe7f0993	Gidecek yerim yok.	
-edk	ed13b0da	Üç saattir burada, müşterileri rahatsız ediyor.	
-edk	7ae2b4d1	Defalarca çıkmasını söyledim.	
+edfklp	3111469b	Burası halka açık değil mi? Oturuyorum işte.	
+edfklp	fe7f0993	Gidecek yerim yok.	
+edfklp	ed13b0da	Üç saattir burada, müşterileri rahatsız ediyor.	
+edfklp	7ae2b4d1	Defalarca çıkmasını söyledim.	
 t	a2b655ca	Mağaza hırsızı.	
 t	0439fff0	Güvenlik bir şüpheliyi tuttu, devriye bekleniyor.	
-edk	542f8861	Ödeyecektim, unutmuşum!	
-edk	bd5a8c0b	Fişim cebimde, bakın isterseniz.	
-edk	d1109ebc	Kameradan izledim, cebine bir şey attı.	
-edk	be856a8b	Üstünü ararsanız bulursunuz.	
+edfklp	542f8861	Ödeyecektim, unutmuşum!	
+edfklp	bd5a8c0b	Fişim cebimde, bakın isterseniz.	
+edfklp	d1109ebc	Kameradan izledim, cebine bir şey attı.	
+edfklp	be856a8b	Üstünü ararsanız bulursunuz.	
 t	062bd650	Şüpheli şahıs.	
 t	184e4aa0	Birinin park halindeki araçların kapılarını yokladığı bildirildi.	
 t	548fc4b7	Araca zarar verme.	
 t	f5b525de	Bir kişi park halindeki araca saldırıyor.	
-edk	79b5c0c7	Arabama tekme atıyordu, aynayı kırdı!	
-edk	b96ae232	Onu hiç tanımıyorum, deli gibi bağırıyordu.	
+edfklp	79b5c0c7	Arabama tekme atıyordu, aynayı kırdı!	
+edfklp	b96ae232	Onu hiç tanımıyorum, deli gibi bağırıyordu.	
 t	7e9c1b0b	Kapkaç.	
 t	cd9bac54	Hırsız yaya kaçıyor, mağdur olay yerinde.	
-edk	09b2809f	Çantamı aldı! Şu tarafa koştu!	
-edk	6a677b9d	İçinde telefonum ve kartlarım vardı.	
+edfklp	09b2809f	Çantamı aldı! Şu tarafa koştu!	
+edfklp	6a677b9d	İçinde telefonum ve kartlarım vardı.	
 t	604def07	Uyuşturucu satışı.	
 t	43a7f725	Muhbir bir alışveriş bildirdi. İki kişi görüldü.	
 t	288d9a70	Aranan şahıs görüldü.	
@@ -327,24 +327,24 @@ t	9fcb7cd3	Sokak yarışı.
 t	073271b9	İki araç trafikte yarışıyor. En az birini durdur.	
 t	754876bf	Trafik kazası.	
 t	e0bccdef	İki araç çarpışmış. Yaralı olabilir.	
-edk	2010952e	Birden önüme çıktı... galiba.	
-edk	e50fb007	Ben iyiyim, siz ona bakın.	
-edk	8e8451c1	Kırmızıda geçti ve bana çarptı!	
-edk	7c233b59	Boynum çok ağrıyor, ambulans lazım.	
-edk	b76475e1	Bir anda fren yaptı, duramadım.	
-edk	eab8dd85	Kimsede bir şey yok, sadece tampon.	
+edfklp	2010952e	Birden önüme çıktı... galiba.	
+edfklp	e50fb007	Ben iyiyim, siz ona bakın.	
+edfklp	8e8451c1	Kırmızıda geçti ve bana çarptı!	
+edfklp	7c233b59	Boynum çok ağrıyor, ambulans lazım.	
+edfklp	b76475e1	Bir anda fren yaptı, duramadım.	
+edfklp	eab8dd85	Kimsede bir şey yok, sadece tampon.	
 t	738a0a83	Yolda kalan araç.	
 t	c8c9f632	Bir araç trafiği aksatıyor. Sürücüye yardım et.	
-edk	3895bc04	Motor birden sustu, bir türlü çalışmıyor.	
-edk	eacfa050	Çekici çağırabilir misiniz?	
+edfklp	3895bc04	Motor birden sustu, bir türlü çalışmıyor.	
+edfklp	eacfa050	Çekici çağırabilir misiniz?	
 t	4d9a03fb	Kayıp yaşlı.	
 t	372df322	Ailesi, bilinci bulanık bir yakınını arıyor.	
-edk	813c31c6	Burası... burası benim sokağım değil mi?	
-edk	bc965ad1	Kızım beni alacaktı. Adını... hatırlayamadım.	
+edfklp	813c31c6	Burası... burası benim sokağım değil mi?	
+edfklp	bc965ad1	Kızım beni alacaktı. Adını... hatırlayamadım.	
 t	01e98b7a	Sarhoş şahıs.	
 t	e8911e7b	Sarhoş biri çevreyi rahatsız ediyor.	
-edk	8719a6a7	Ben... ben gayet iyiyim memur bey.	
-edk	827ebdbb	Siz de bir tane için, benden!	
+edfklp	8719a6a7	Ben... ben gayet iyiyim memur bey.	
+edfklp	827ebdbb	Siz de bir tane için, benden!	
 t	bb21bae9	Çete sığınağı baskını.	
 t	aa6a7a16	Çete üyeleri burada toplanmış. Lideri aranıyor, hepsi silahlı.	
 t	cbf5726b	Uyuşturucu imalathanesi.	
@@ -357,12 +357,12 @@ t	802c605a	Yüksek riskli yakalama.
 t	820ded10	Aranan biri burada saklanıyor. Korumaları var.	
 t	122c33d8	Rehine krizi.	
 t	83c7fe55	Rehineler var. 15 metreden fazla yaklaşma, uzaktan pazarlık et.	
-edk	74bd0789	Çok korktum... teşekkür ederim.	
-edk	324450fc	Bizi saatlerdir burada tutuyordu.	
+edfklp	74bd0789	Çok korktum... teşekkür ederim.	
+edfklp	324450fc	Bizi saatlerdir burada tutuyordu.	
 t	06babeee	Banka soygunu.	
 t	40b9b1be	Sessiz alarm çaldı. Maskeli ve silahlı bir ekip görüldü.	
-edk	9cdb4fe1	Kasayı açtırdılar, sonra sizi gördüler!	
-edk	a63426ae	Kapıda bekleyen bir araba vardı.	
+edfklp	9cdb4fe1	Kasayı açtırdılar, sonra sizi gördüler!	
+edfklp	a63426ae	Kapıda bekleyen bir araba vardı.	
 t	5025e6e8	Bütün birimler.	
 t	00000748	A	a
 t	00000749	B	be

@@ -2,7 +2,7 @@
 --
 -- Butun sozler buradan gecer: sirayla yazilir ve ses dosyasi varsa seslendirilir. Dosyalar
 -- quetra_fr_ses klasorundedir: <ses>_<metnin numarasi>.wav. Dosya yoksa yalnizca yazi gorunur.
---   m / n  sen (erkek / kadin)    e / d  erkek (normal / kalin)    k  kadin    t  telsiz
+--   m / n  sen (erkek / kadin)    e / d / f  erkekler    k / l / p  kadinlar    t  telsiz
 
 return function(K: any): any
     local nat, P = K.nat, K.P
@@ -51,7 +51,8 @@ return function(K: any): any
         while c.n < #c.voice do
             c.n += 1
             local x, y, z = place(c)
-            local volume = if c.loud then 2.0 elseif c.kind == "t" then 1.0 else 1.4
+            -- dosyalarin tepesi 0.66: 1.5'in ustu sesi bozar
+            local volume = 1.5
             if c.ped ~= nil then -- uzaktaki daha kisik
                 local d = math.sqrt((x - P.x) ^ 2 + (y - P.y) ^ 2)
                 volume *= math.clamp(1.1 - d / 60, 0.3, 1)
@@ -102,7 +103,7 @@ return function(K: any): any
     end
 
     -- opt.v: seslendirilecek metin ya da parcalari (yoksa text'in kendisi; false: sessiz)
-    -- opt.ped: konusan kisi   opt.now: siradakileri keser   opt.loud: bagirir
+    -- opt.ped: konusan kisi   opt.now: siradakileri keser
     -- opt.low: baska biri konusunca yarida kalabilir (cagri anonsu)   opt.quiet: yazi gostermez
     function M.say(who: string?, text: string, secs: number?, opt: any)
         if M.hush and who == "Sen" then
@@ -116,7 +117,7 @@ return function(K: any): any
         local c: { [string]: any } = {
             who = who, text = text, secs = secs, at = K.now(), age = 0, n = 0,
             voice = if v == false then {} elseif type(v) == "table" then v else { v },
-            loud = o.loud, low = o.low, quiet = o.quiet,
+            low = o.low, quiet = o.quiet,
         }
         c.kind, c.ped = K.voice_of(who, o.ped)
         if c.kind == "t" and #c.voice > 0 then -- telsizin acilip kapanma sesi

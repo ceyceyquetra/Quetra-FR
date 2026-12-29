@@ -1,5 +1,15 @@
 # Sürümler / Changelog
 
+## 2.9.0 - 2026-12-29
+
+2.8.0 yayınlanmadı, değişiklikleri bu sürümdedir. / 2.8.0 was not published; its changes are included here.
+
+- Kimlik istediğinde kişi ehliyetini eline alıp sana uzatıyor. / When you ask for ID, the person takes out a licence and holds it out to you.
+- Bütün konuşmalar daha doğal seslerle yenilendi ve pakette hazır geliyor; `QUETRA_SES_KUR.cmd` kaldırıldı. / All dialogue was redone with more natural voices, now included in the download; `QUETRA_SES_KUR.cmd` was removed.
+- Kurulum programı eklendi: `Quetra-FR-v2.9.0-Setup.exe` kurar, günceller ve kaldırır. Zip de sunuluyor. / Added a setup program: `Quetra-FR-v2.9.0-Setup.exe` installs, updates and removes the mod. The zip is still available.
+- Düzeltildi: telsiz programı launcher'ı oyun sanıp erken kapanabiliyordu. / Fixed: the radio program could mistake the launcher for the game and close too early.
+- Düzeltildi: zip'teki `LICENSE`, oyun klasöründeki aynı adlı dosyanın üzerine yazılıyordu; artık `quetra_fr_lisans` klasöründe. / Fixed: `LICENSE` in the zip overwrote the file of the same name in the game folder; it is now in the `quetra_fr_lisans` folder.
+
 ## 2.7.0 - 2026-12-29
 
 - Karşındaki kişiye kendi sesinle komut verebilirsin: N basılı, `QUETRA_TELSIZ.cmd` açıkken. Kimlik, tutuklama, arama, test, soru, ceza ve serbest bırakma dahil 19 komut. / Give orders to the person in front of you with your own voice: hold N while `QUETRA_TELSIZ.cmd` is running. 19 orders, including ID, arrest, searches, tests, questions, tickets and release.

@@ -249,14 +249,14 @@ local Voice = require("vd_voice")({
         end
         if not exists(ped) then
             return "e", nil
-        elseif nat("PED::IS_PED_MALE", "h->b", ped) == false then
-            return "k", ped
         end
         local n = 0
         for i = 1, #ped do -- ayni kisi hep ayni sesle konussun
             n += string.byte(ped, i)
         end
-        return if n % 2 == 0 then "e" else "d", ped
+        local voices = if nat("PED::IS_PED_MALE", "h->b", ped) == false then "klp" else "edf"
+        n = n % 3 + 1
+        return string.sub(voices, n, n), ped
     end,
     -- Menu acikken altyazi gorunmez; sozler menunun altindaki kutuda yazilir. Kutuyla bildirim birlikte sigmaz.
     show = function(c, secs)
@@ -282,6 +282,10 @@ local Props = require("vd_props")({ nat = nat, valid = valid, exists = exists, n
 local Hand = require("vd_hand")({ nat = nat, P = P, Motion = Motion, say = say, speed = speed, pos = pos, now = function() return now end })
 local Cuffs = require("vd_cuffs")({
     exists = exists, pos = pos, S = S, Props = Props, Attach = require("vd_attach")({ nat = nat, pos = pos }), now = function() return now end,
+})
+Motion.card = require("vd_card")({
+    nat = nat, exists = exists, pos = pos, vehicle_of = vehicle_of, S = S, P = P, Props = Props, Motion = Motion, stand = Task.stand,
+    Attach = require("vd_attach")({ nat = nat, pos = pos }), now = function() return now end,
 })
 local function chance(p: number): boolean
     return math.random() < p
@@ -2948,6 +2952,7 @@ local Act = {}
 function Act.papers(s: any)
     s.seen.papers = true
     local id = s.id
+    Motion.card.show(s)
     say("Sen", "Kimliğini görebilir miyim?")
     say(id.name, pick(D.SAY.papers), nil, { ped = s.ped })
     note(string.format("Doğum: %s, %s. Ehliyet: %s", id.born, id.job, id.licence), id.name)
@@ -4302,6 +4307,7 @@ local function on_tick(dt: number)
         Motion.tick()
         Props.tick()
         Cuffs.tick()
+        Motion.card.tick()
         Hand.tick(d)
         Voice.on = OPT.voice
         Voice.tick(d)
@@ -4408,4 +4414,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 2.7.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 2.9.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
