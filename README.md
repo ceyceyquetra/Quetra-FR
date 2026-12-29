@@ -6,7 +6,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **3.0.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+Sürüm / Version: **3.0.1** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -39,8 +39,19 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 ### Gereksinimler
 
-- Victory Bogdy, oyun sürümü 1.0.2.1
-- VISE 0.9.10 (Luau eklentisi ve kendi `scripts/lib` dosyalarıyla)
+- Oyun sürümü 1.0.2.1 ve aşağıdaki portlardan biri
+- VISE'ın tam paketi (Luau eklentisi ve kendi `scripts/lib` dosyalarıyla)
+
+| Port | En düşük VISE | Durum |
+| --- | --- | --- |
+| Victory Bogdy | 0.9.10 | Oyunda denendi |
+| Vodka Continued | 0.9.10 | Deneysel |
+| Larp More Better 0.9 ve sonrası | 1.1.0 | Deneysel |
+| Suspect Native | 1.2.1 | Deneysel |
+| Suspect Classic | 0.9.10 | Deneysel |
+| Darner | 1.2.0 | Deneysel |
+
+**Deneysel:** Kurulum programı bu portları tanır, ama mod oyun içinde bunlarda henüz denenmedi. Denemeden önce kaydını yedekle; sonucu [Issues](../../issues) sayfasına port ve VISE sürümüyle yazarsan sevinirim.
 
 ### Kurulum
 
@@ -48,13 +59,13 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 | Dosya | Kimler için |
 | --- | --- |
-| `Quetra-FR-v3.0.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
-| `Quetra-FR-v3.0.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
+| `Quetra-FR-v3.0.1-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
+| `Quetra-FR-v3.0.1.zip` | Dosyaları kendisi kopyalamak isteyenler |
 
 **Exe ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.0.0-Setup.exe` dosyasını aç.
-2. Bulunan oyun klasörünü kontrol et. Yanlışsa **Değiştir** ile `victory-amd.exe` dosyasının olduğu klasörü seç.
+1. Oyunu kapat ve `Quetra-FR-v3.0.1-Setup.exe` dosyasını aç.
+2. Bulunan portu ve oyun klasörünü kontrol et. Yanlışsa **Değiştir** ile listeden ya da kendin seç. Oyunun ya da launcher'ının klasörünü göstermen yeterli, doğru alt klasörü program bulur. VISE eksik ya da eskiyse söyler.
 3. **Kur** düğmesine bas (eski sürüm varsa **Güncelle**), sonra oyunu başlat.
 
 Güncellerken kariyerin korunur, eski sürümün dosyaları `quetra_fr_yedek` klasörüne yedeklenir. Exe imzalı olmadığı için Windows "Bilgisayarınızı korudu" uyarısı gösterebilir. Dosyayı bu sayfadan indirdiysen **Ek bilgi > Yine de çalıştır** ile açabilir ya da zip'i kullanabilirsin.
@@ -67,12 +78,13 @@ Kurulumdan sonra aynı pencerede ayarlar açılır. Mod kuruluyken exe'yi yenide
 - **Dosyaları denetle ve onar:** eksik ya da bozuk dosyaları yeniler; ayarların ve kariyerin değişmez
 - **Kariyeri yedekle / Yedeği geri yükle**
 - **Sesli telsizi aç, oyun klasörünü aç, güncelleme denetle**
-- **Masaüstü kısayolları** ve **Modu kaldır** (kariyer kaydın kalır)
+- **Masaüstü kısayolları:** telsiz, ayarlar ve **Tek tıkla oyna** (sesli telsizi ve portunun launcher'ını birlikte açar)
+- **Modu kaldır** (kariyer kaydın kalır)
 
 **Zip ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.0.0.zip` dosyasını indir.
-2. İçindekilerin hepsini oyunun klasörüne kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
+1. Oyunu kapat ve `Quetra-FR-v3.0.1.zip` dosyasını indir.
+2. İçindekilerin hepsini `vise_core.dll` dosyasının bulunduğu klasöre kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
    - `scripts/quetra_fr_ses` klasörü (sesler)
@@ -154,8 +166,19 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 
 ### Requirements
 
-- Victory Bogdy, game build 1.0.2.1
-- VISE 0.9.10 (with its Luau plugin and its own `scripts/lib` files)
+- Game build 1.0.2.1 and one of the ports below
+- The full VISE package (with its Luau plugin and its own `scripts/lib` files)
+
+| Port | Lowest VISE | Status |
+| --- | --- | --- |
+| Victory Bogdy | 0.9.10 | Tested in the game |
+| Vodka Continued | 0.9.10 | Experimental |
+| Larp More Better 0.9 and later | 1.1.0 | Experimental |
+| Suspect Native | 1.2.1 | Experimental |
+| Suspect Classic | 0.9.10 | Experimental |
+| Darner | 1.2.0 | Experimental |
+
+**Experimental:** the setup program knows these ports, but the mod has not been tested in the game on them yet. Back up your save before you try. Reports on the [Issues](../../issues) page are welcome; please include your port and VISE version.
 
 ### Installation
 
@@ -163,13 +186,13 @@ The [Releases](../../releases/latest) page has two files. Both install the same 
 
 | File | For |
 | --- | --- |
-| `Quetra-FR-v3.0.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
-| `Quetra-FR-v3.0.0.zip` | If you prefer to copy the files yourself |
+| `Quetra-FR-v3.0.1-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
+| `Quetra-FR-v3.0.1.zip` | If you prefer to copy the files yourself |
 
 **With the exe**
 
-1. Close the game and open `Quetra-FR-v3.0.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
-2. Check the game folder it found. If it is wrong, press **Change** and choose the folder that contains `victory-amd.exe`.
+1. Close the game and open `Quetra-FR-v3.0.1-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
+2. Check the port and game folder it found. If it is wrong, press **Change** and pick one from the list or choose a folder yourself. The folder of the game or its launcher is enough; the program finds the right subfolder. It tells you if VISE is missing or too old.
 3. Press **Install** (or **Update** if you have an older version), then start the game.
 
 When updating, your career is kept and the old version's files are backed up to the `quetra_fr_yedek` folder. The exe is not signed, so Windows may show "Windows protected your PC". If you downloaded it from this page, you can open it with **More info > Run anyway**, or use the zip.
@@ -182,12 +205,13 @@ After installing, the same window opens the settings. If you open the exe again 
 - **Check and repair files:** replaces missing or damaged files; your settings and career do not change
 - **Back up career / Restore backup**
 - **Open voice radio, open game folder, check for updates**
-- **Desktop shortcuts** and **Uninstall the mod** (your career file stays)
+- **Desktop shortcuts:** radio, settings and **One-click play** (opens the voice radio and your port's launcher together)
+- **Uninstall the mod** (your career file stays)
 
 **With the zip**
 
-1. Close the game and download `Quetra-FR-v3.0.0.zip`.
-2. Copy everything inside it into the game folder and overwrite the old files. You should end up with:
+1. Close the game and download `Quetra-FR-v3.0.1.zip`.
+2. Copy everything inside it into the folder that contains `vise_core.dll` and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
    - the `scripts/quetra_fr_ses` folder (voices)

@@ -4426,4 +4426,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 3.0.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.0.1 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

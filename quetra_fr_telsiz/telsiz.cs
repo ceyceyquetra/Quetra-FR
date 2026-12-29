@@ -186,7 +186,7 @@ public static class QuetraTelsiz
         uint pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
         try { using (Process p = Process.GetProcessById((int)pid)) return IsGame(p.ProcessName); } catch { return false; }
     }
-    static bool IsGame(string name) { return name.StartsWith("victory-", StringComparison.OrdinalIgnoreCase) && name.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) < 0; }
+    static bool IsGame(string name) { return System.Text.RegularExpressions.Regex.IsMatch(name, "^(victory-.+|vodka|vodka-continued|larp|larp-znver5|darner|suspect-(classic|native).*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase) && name.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) < 0 && !name.EndsWith("-maker", StringComparison.OrdinalIgnoreCase); }
     static bool GameRuns()
     {
         bool on = false;

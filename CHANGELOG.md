@@ -1,5 +1,13 @@
 # Sürümler / Changelog
 
+## 3.0.1 - 2026-12-29
+
+- Kurulum programı artık Vodka Continued, Larp More Better, Suspect ve Darner'ı da tanıyor ve modu doğru klasöre kuruyor (deneysel). / The setup program now also knows Vodka Continued, Larp More Better, Suspect and Darner and installs to the right folder (experimental).
+- Sesli telsiz programı bu portlarda da oyunu tanıyor. / The voice radio program recognises the game on these ports too.
+- VISE eksikse ya da port için eskiyse kurulum programı uyarıyor. / The setup program warns if VISE is missing or too old for the port.
+- Birden çok oyun klasörü varsa listeden seçilebiliyor. / If there are several game folders, you can pick one from a list.
+- Tek tıkla oyna kısayolu: sesli telsizi ve portun launcher'ını birlikte açar. / One-click play shortcut: opens the voice radio and the port's launcher together.
+
 ## 3.0.0 - 2026-12-29
 
 - İngilizce dil desteği: menüler, bildirimler, alt yazılar ve çağrılar; oyundaki ayarlardan anında değişir. / English language support: menus, notifications, subtitles and callouts; switch at once from the in-game settings.

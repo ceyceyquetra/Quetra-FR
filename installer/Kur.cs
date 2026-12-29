@@ -19,13 +19,84 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Quetra FR")]
 [assembly: AssemblyCompany("ceyceyquetra")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 ceyceyquetra")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.0.1.0")]
+[assembly: AssemblyFileVersion("3.0.1.0")]
+
+// Oyunun hangi portu ve modun hangi klasore gidecegi. Klasor kurallari VISE'in kendi kurucusuyla ayni.
+public class Port
+{
+    public string Ad, Kok, Vise, Launcher, Program, Arg = " --play"; // Vise: gereken en dusuk surum; Launcher: beklenen dosya adi
+    public bool Deneysel = true;
+
+    static bool Var(string d, string f) { return File.Exists(Path.Combine(d, f)); }
+    static Port Yeni(string ad, string kok, string vise, string launcher)
+    {
+        Port p = new Port();
+        p.Ad = ad; p.Kok = kok; p.Vise = vise; p.Launcher = launcher;
+        return p;
+    }
+    // Secilen klasor (launcher'in, oyunun ya da VISE'in klasoru) -> port; taninmazsa null.
+    public static Port Tani(string d)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(d) || !Directory.Exists(d)) return null;
+            d = Path.GetFullPath(d);
+            if (d.Length > 3) d = d.TrimEnd('\\');
+            string ust = Path.GetDirectoryName(d), son = Path.GetFileName(d).ToLowerInvariant();
+
+            foreach (string a in new string[] { ust, d, Path.Combine(d, "native") }) // Suspect Native
+            {
+                if (a == null || !Var(a, "suspect-native.exe")) continue;
+                string ic = Path.Combine(a, "native");
+                if (Var(ic, "suspect_native.dll") || Var(ic, "darner_native.dll")) return Yeni("Suspect Native", ic, "1.2.1", "Suspect-Launcher.exe");
+            }
+            string kok = ust != null && (son == "bin" || son == "native") ? ust : d;
+            string bin = Path.Combine(kok, "bin"), nat = Path.Combine(kok, "native");
+            if (Var(kok, "darner.exe"))
+            {
+                bool icte = Var(nat, "xinput1_4.dll") || (Var(nat, "xinput1_4.dll.off") && !Var(kok, "xinput1_4.dll"));
+                Port p = Yeni("Darner", icte ? nat : kok, "1.2.0", "darner.exe");
+                p.Program = Path.Combine(kok, "darner.exe"); p.Arg = "";
+                return p;
+            }
+            if (Var(kok, "larp-launcher.exe") || Var(kok, "larp_runtime.dll") || Var(kok, "larp-manifest.json") || Var(kok, "moonshot-setup.json"))
+            {
+                bool yeni = Var(kok, "larp.exe"); // 0.9 ve sonrasi: oyun ana klasorde
+                if (yeni || Var(bin, "larp.exe"))
+                {
+                    Port p = Yeni("Larp More Better", yeni ? kok : bin, yeni ? "1.1.0" : "0.9.10", "larp-launcher.exe");
+                    if (Var(kok, p.Launcher)) p.Program = Path.Combine(kok, p.Launcher);
+                    return p;
+                }
+            }
+            bool devam = Var(d, "vodka-continued.exe");
+            if (devam || Var(d, "vodka.exe"))
+            {
+                Port p = Yeni(devam ? "Vodka Continued" : "VODKA", d, "0.9.10", devam ? "vodka-continued-launcher.exe" : "vodka-launcher.exe");
+                if (Var(d, p.Launcher)) p.Program = Path.Combine(d, p.Launcher);
+                return p;
+            }
+            if (Var(d, "suspect-classic.exe") || Var(d, "victory-suspect.exe")) return Yeni("Suspect Classic", d, "0.9.10", "Suspect-Launcher.exe");
+            if (Directory.GetFiles(d, "victory-*.exe").Length > 0 && Directory.Exists(Path.Combine(d, "scripts")))
+            {
+                Port p = Yeni("Victory Bogdy", d, "0.9.10", "VIctory-Bogdy-Launcher.exe");
+                p.Deneysel = false;
+                return p;
+            }
+            if (Var(d, "vise_core.dll")) return Yeni(Kurulum.L("Tanınmayan port", "Unknown port"), d, "0.9.10", "");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        catch (ArgumentException) { }
+        return null;
+    }
+}
 
 // Kurulum isleri; pencereden bagimsiz.
 public static class Kurulum
 {
-    public const string Surum = "3.0.0";
+    public const string Surum = "3.0.1";
 #if ERKEN
     public static readonly bool Erken = true; // erken erisim paketi
 #else
@@ -38,20 +109,38 @@ public static class Kurulum
 
     static readonly string[] Eski = { "QUETRA_SES_KUR.cmd", @"quetra_fr_telsiz\ses.cs", @"quetra_fr_telsiz\ses_kur.ps1" }; // 2.8.0 oncesinin ses uretimi
 
-    // Launcher'in durdugu klasor (masaustu gibi) oyun klasoru sayilmaz.
+    public static bool Ayni(string a, string b) { return string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase); }
     public static bool OyunKlasoru(string d)
     {
-        try
-        {
-            if (!Directory.Exists(d)) return false;
-            if (File.Exists(Path.Combine(d, "vise_core.dll"))) return true;
-            return Directory.GetFiles(d, "victory-*.exe").Length > 0 && Directory.Exists(Path.Combine(d, "scripts"));
-        }
-        catch { return false; }
+        Port p = Port.Tani(d);
+        return p != null && Ayni(p.Kok, d);
+    }
+    // Launcher ya da ust klasor secildiyse modun gidecegi klasor
+    public static string Coz(string d)
+    {
+        Port p = Port.Tani(d);
+        return p != null ? p.Kok : d;
     }
     public static bool ViseVar(string d)
     {
         return File.Exists(Path.Combine(d, "vise_core.dll")) && File.Exists(Path.Combine(d, @"plugins\vise-luau.asi")) && File.Exists(Path.Combine(d, @"scripts\lib\ui_kit.luau"));
+    }
+    public static string ViseSurumu(string d)
+    {
+        try
+        {
+            string f = Path.Combine(d, "vise-bundle.json");
+            Match m = File.Exists(f) ? Regex.Match(File.ReadAllText(f), "\"version\"\\s*:\\s*\"v?(\\d+\\.\\d+\\.\\d+)") : Match.Empty;
+            return m.Success ? m.Groups[1].Value : null;
+        }
+        catch { return null; }
+    }
+    // Bilinen VISE surumu bu port icin eski mi
+    public static bool ViseEski(string d)
+    {
+        Port p = Port.Tani(d);
+        string v = ViseSurumu(d);
+        return p != null && v != null && new Version(v) < new Version(p.Vise);
     }
     public static string KuruluSurum(string d)
     {
@@ -64,8 +153,8 @@ public static class Kurulum
         }
         catch { return null; }
     }
-    // Launcher'in klasorundeki surumler; launcher'da secili olan, sonra VISE kurulu olanlar once.
-    public static string Bul()
+    // Victory Bogdy launcher'inin surumleri; launcher'da secili olan, sonra VISE kurulu olanlar once.
+    static string BulBogdy()
     {
         try
         {
@@ -92,12 +181,62 @@ public static class Kurulum
         }
         catch { return null; }
     }
+    static void Ekle(List<string> l, string d)
+    {
+        Port p = Port.Tani(d);
+        if (p == null) return;
+        foreach (string x in l) if (Ayni(x, p.Kok)) return;
+        l.Add(p.Kok);
+    }
+    static void AltEkle(List<string> l, string d)
+    {
+        try { if (Directory.Exists(d)) foreach (string x in Directory.GetDirectories(d)) Ekle(l, x); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+    static string Indirilenler { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"); } }
+    // Bilinen yerlerdeki portlar; ilki onerilen. Kullanici klasoru her zaman kendisi de secebilir.
+    public static List<string> BulHepsi()
+    {
+        List<string> l = new List<string>();
+        Ekle(l, Path.GetDirectoryName(Application.ExecutablePath)); // exe oyunun yanina konduysa
+        string b = BulBogdy();
+        if (b != null) Ekle(l, b);
+        try
+        {
+            string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"app.skuza.vodka\launcher-config.json");
+            Match m = File.Exists(f) ? Regex.Match(File.ReadAllText(f), "\"larpExe\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)+)\"") : Match.Empty;
+            if (m.Success) Ekle(l, Path.GetDirectoryName(Regex.Unescape(m.Groups[1].Value)));
+        }
+        catch { }
+        string yerel = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        foreach (string s in new string[] { "Suspect", "VIctorySuspect" })
+        {
+            Ekle(l, Path.Combine(yerel, s, "native"));
+            AltEkle(l, Path.Combine(yerel, s, "versions"));
+        }
+        AltEkle(l, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        AltEkle(l, Indirilenler);
+        return l;
+    }
+    public static string Bul()
+    {
+        List<string> l = BulHepsi();
+        foreach (string d in l) if (ViseVar(d)) return d;
+        return l.Count > 0 ? l[0] : null;
+    }
+    // Portlarin oyun programlari; launcher'lar sayilmaz.
+    static readonly Regex OyunAdi = new Regex(@"^(victory-.+|vodka|vodka-continued|larp|larp-znver5|darner|suspect-(classic|native).*)$", RegexOptions.IgnoreCase);
+    public static bool OyunMu(string ad)
+    {
+        return OyunAdi.IsMatch(ad) && ad.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) < 0 && !ad.EndsWith("-maker", StringComparison.OrdinalIgnoreCase);
+    }
     public static bool OyunAcik()
     {
         bool on = false;
         foreach (Process p in Process.GetProcesses())
         {
-            try { if (p.ProcessName.StartsWith("victory-", StringComparison.OrdinalIgnoreCase) && p.ProcessName.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) < 0) on = true; }
+            try { if (OyunMu(p.ProcessName)) on = true; }
             catch { }
             p.Dispose();
         }
@@ -250,6 +389,49 @@ public static class Kurulum
     public static string TelsizCmd(string kok) { return Path.Combine(Path.GetFullPath(kok).TrimEnd('\\'), "QUETRA_TELSIZ.cmd"); }
     public static void TelsizKisayoluYap(string kok) { KisayolYap(TelsizKisayolu, TelsizCmd(kok), Path.Combine(kok, @"quetra_fr_telsiz\quetra-fr.ico")); }
 
+    // Tek tikla: once telsiz (kucultulmus), sonra portun launcher'i
+    public static string OynaKisayolu { get { return Masaustu("Quetra FR Oyna"); } }
+    public static string OynaCmd(string kok) { return Path.Combine(Path.GetFullPath(kok).TrimEnd('\\'), "QUETRA_OYNA.cmd"); }
+    const string OynaIsareti = "rem Quetra FR:";
+    public static string OynaProgrami(string kok)
+    {
+        Port p = Port.Tani(kok);
+        if (p == null || p.Launcher.Length == 0) return null;
+        if (p.Program != null) return p.Program;
+        foreach (string d in new string[] { Path.GetDirectoryName(Application.ExecutablePath), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Indirilenler })
+        {
+            string f = Path.Combine(d, p.Launcher);
+            if (File.Exists(f)) return f;
+        }
+        return null;
+    }
+    public static void OynaYaz(string kok, string program)
+    {
+        Port p = Port.Tani(kok);
+        string e = program.Replace("%", "%%"), n = "\r\n";
+        string s = "@echo off" + n + "chcp 65001 >nul" + n
+            + OynaIsareti + " once sesli telsizi (kucultulmus), sonra oyunu baslatir." + n
+            + "title Quetra FR Oyna" + n
+            + "set \"PROGRAM=" + e + "\"" + n
+            + "if not exist \"%PROGRAM%\" goto yok" + n
+            + "start \"Quetra FR Telsiz\" /min /d \"%~dp0.\" cmd.exe /c .\\QUETRA_TELSIZ.cmd" + n
+            + "start \"\" /d \"" + Path.GetDirectoryName(program).TrimEnd('\\').Replace("%", "%%") + "\\.\" \"%PROGRAM%\"" + (p != null ? p.Arg : "") + n
+            + "exit /b 0" + n + ":yok" + n
+            + "echo Program bulunamadi / Program not found: \"%PROGRAM%\"" + n + "pause" + n + "exit /b 1" + n;
+        File.WriteAllText(OynaCmd(kok), s, new UTF8Encoding(false));
+    }
+    public static void OynaKisayoluYap(string kok, string program)
+    {
+        OynaYaz(kok, program);
+        KisayolYap(OynaKisayolu, OynaCmd(kok), Path.Combine(kok, @"quetra_fr_telsiz\quetra-fr.ico"));
+    }
+    static void OynaSil(string kok)
+    {
+        KisayolSil(OynaKisayolu, OynaCmd(kok));
+        string f = OynaCmd(kok);
+        if (File.Exists(f) && File.ReadAllText(f).Contains(OynaIsareti)) File.Delete(f);
+    }
+
     static bool Ayni(Stream a, Stream b)
     {
         byte[] x = new byte[81920], y = new byte[81920];
@@ -356,6 +538,7 @@ public static class Kurulum
             if (Directory.Exists(d)) Directory.Delete(d, true);
         }
         KisayolSil(TelsizKisayolu, TelsizCmd(kok));
+        OynaSil(kok);
         KisayolSil(AyarKisayolu, Application.ExecutablePath);
         BosSil(Path.Combine(ses, "en")); BosSil(ses); BosSil(telsiz); BosSil(Path.Combine(kok, "quetra_fr_lisans"));
     }
@@ -590,7 +773,7 @@ public class Pencere : Form
     Color isik;
     Dugme kur, kaldir, degistir, kapat, kucult, dil;
     Dugme onar, yedekle, yukle, telsiz, ac, guncel, baska, kaldir2;
-    Secim kisayol, telsizKs, ayarKs;
+    Secim kisayol, telsizKs, ayarKs, oynaKs;
     Anahtar ses, oto;
     Parcali oyunDili, siklik, zorluk;
     Cubuk cubuk;
@@ -685,17 +868,19 @@ public class Pencere : Form
         baska = Tus(X + 158, A + 3 * B, YARIM, 36, 9, delegate { Sec(); });
         kaldir2 = Tus(X, A + 4 * B, 308, 36, 10, delegate { Basla(true); });
         kaldir2.Tehlike = true;
-        telsizKs = Koy(new Secim(), 36, 560, 648, 28, 9.5f);
+        telsizKs = Koy(new Secim(), 36, 560, 316, 28, 9.5f);
         telsizKs.CheckedChanged += delegate
         {
             Ks(telsizKs.Checked, Kurulum.TelsizKisayolu, Kurulum.TelsizCmd(klasor), delegate { Kurulum.TelsizKisayoluYap(klasor); });
         };
+        oynaKs = Koy(new Secim(), X, 560, 308, 28, 9.5f);
+        oynaKs.CheckedChanged += delegate { Oyna(); };
         ayarKs = Koy(new Secim(), 36, 590, 648, 28, 9.5f);
         ayarKs.CheckedChanged += delegate
         {
             Ks(ayarKs.Checked, Kurulum.AyarKisayolu, Application.ExecutablePath, delegate { Kurulum.KisayolYap(Kurulum.AyarKisayolu, Application.ExecutablePath, Application.ExecutablePath); });
         };
-        ayarS.AddRange(new Control[] { bolum1, bolum2, y1, y2, y3, oyunDili, ses, oto, siklik, zorluk, onar, telsiz, ac, yedekle, yukle, guncel, baska, kaldir2, telsizKs, ayarKs });
+        ayarS.AddRange(new Control[] { bolum1, bolum2, y1, y2, y3, oyunDili, ses, oto, siklik, zorluk, onar, telsiz, ac, yedekle, yukle, guncel, baska, kaldir2, telsizKs, oynaKs, ayarKs });
 
         // Ortak
         dil = Tus(552, 8, 82, 30, 9, delegate { Kurulum.Ingilizce = !Kurulum.Ingilizce; sonuc = null; Tazele(); });
@@ -726,7 +911,7 @@ public class Pencere : Form
         MouseDown += Surukle;
         baslik.MouseDown += Surukle;
 
-        klasor = baslangic;
+        klasor = baslangic == null ? null : Kurulum.Coz(baslangic);
         Sayfa(Guncelmi());
     }
     protected override CreateParams CreateParams
@@ -795,6 +980,22 @@ public class Pencere : Form
         if (sonuc != null) durum.Text = sonuc;
         Invalidate();
     }
+    static string PortAdi(string d)
+    {
+        Port p = Port.Tani(d);
+        return p == null ? "" : p.Ad + (p.Deneysel ? L(" (deneysel)", " (experimental)") : "");
+    }
+    // VISE ile ilgili bir sorun varsa anlatir, yoksa null
+    static string ViseSorunu(string d)
+    {
+        Port p = Port.Tani(d);
+        string en = p == null ? "0.9.10" : p.Vise, ad = p == null ? "" : PortAdi(d) + ": ";
+        if (!Kurulum.ViseVar(d))
+            return ad + L("VISE'ın tam paketi eksik görünüyor. Mod, VISE " + en + " ya da yenisi olmadan çalışmaz.", "the full VISE package seems to be missing. The mod will not run without VISE " + en + " or newer.");
+        if (Kurulum.ViseEski(d))
+            return ad + L("VISE " + Kurulum.ViseSurumu(d) + " bu port için eski. Önce VISE'ı " + en + " ya da yenisine güncelle.", "VISE " + Kurulum.ViseSurumu(d) + " is too old for this port. Update VISE to " + en + " or newer first.");
+        return null;
+    }
     static string Ad() { return "Quetra FR " + Kurulum.Surum + (Kurulum.Erken ? L(" erken erişim", " early access") : ""); }
     void TazeleKur()
     {
@@ -815,18 +1016,18 @@ public class Pencere : Form
         if (sonuc != null) return;
         if (!tam)
         {
-            durum.Text = L("Oyun sürümünün klasörünü seç: içinde victory-amd.exe ve scripts klasörü olmalı.", "Choose the folder of the game version: it holds victory-amd.exe and a scripts folder.");
+            durum.Text = L("Oyunun klasörünü seç: Victory Bogdy, Vodka Continued, Larp More Better, Suspect ya da Darner.", "Choose the game folder: Victory Bogdy, Vodka Continued, Larp More Better, Suspect or Darner.");
             isik = Renk.Kirmizi;
         }
-        else if (!Kurulum.ViseVar(klasor))
+        else if (ViseSorunu(klasor) != null)
         {
-            durum.Text = L("Bu klasörde VISE 0.9.10 eksik görünüyor. Mod kurulur ama VISE olmadan çalışmaz.", "VISE 0.9.10 seems to be missing here. The mod can be installed but will not run without it.");
+            durum.Text = ViseSorunu(klasor);
             isik = Renk.Turuncu;
         }
         else
         {
-            durum.Text = v == null ? L("VISE bulundu, kuruluma hazır.", "VISE found, ready to install.")
-                : L("VISE bulundu. Kurulu sürüm: " + v + ". Kariyerin korunur, eski sürüm yedeklenir.", "VISE found. Installed version: " + v + ". Your career is kept and the old version is backed up.");
+            durum.Text = PortAdi(klasor) + ": " + (v == null ? L("VISE bulundu, kuruluma hazır.", "VISE found, ready to install.")
+                : L("VISE bulundu. Kurulu sürüm: " + v + ". Kariyerin korunur, eski sürüm yedeklenir.", "VISE found. Installed version: " + v + ". Your career is kept and the old version is backed up."));
             isik = Renk.Yesil;
         }
     }
@@ -858,6 +1059,7 @@ public class Pencere : Form
         baska.Text = L("Başka klasör seç", "Choose other folder");
         kaldir2.Text = L("Modu kaldır", "Uninstall the mod");
         telsizKs.Text = L("Masaüstünde telsiz kısayolu", "Radio shortcut on the desktop");
+        oynaKs.Text = L("Tek tıkla oyna kısayolu (telsizle)", "One-click play shortcut (with radio)");
         ayarKs.Text = L("Masaüstünde bu ayarların kısayolu (exe'yi yerinden oynatma)", "Shortcut to these settings on the desktop (keep the exe where it is)");
         ipucu.SetToolTip(ac, klasor);
         doluyor = true;
@@ -867,15 +1069,15 @@ public class Pencere : Form
         siklik.Secili = Kademe("rate");
         zorluk.Secili = Kademe("level");
         telsizKs.Checked = Kurulum.KisayolVar(Kurulum.TelsizKisayolu, Kurulum.TelsizCmd(klasor));
+        oynaKs.Checked = Kurulum.KisayolVar(Kurulum.OynaKisayolu, Kurulum.OynaCmd(klasor));
         ayarKs.Checked = Kurulum.KisayolVar(Kurulum.AyarKisayolu, Application.ExecutablePath);
         doluyor = false;
         foreach (Control c in ayarS) if (!(c is Label)) c.Enabled = !calisiyor;
         yedekle.Enabled = !calisiyor && File.Exists(Kurulum.KayitYolu(klasor));
         if (sonuc != null) return;
-        durum.Text = Kurulum.ViseVar(klasor)
-            ? L("Mod kurulu. Ayarları değiştirmek için oyun kapalı olmalı; oyundaki menüden de değiştirebilirsin.", "The mod is installed. Close the game to change settings here; you can also use the in-game menu.")
-            : L("Mod kurulu ama VISE 0.9.10 eksik görünüyor. VISE olmadan çalışmaz.", "The mod is installed, but VISE 0.9.10 seems to be missing. It will not run without it.");
-        isik = Kurulum.ViseVar(klasor) ? Renk.Yesil : Renk.Turuncu;
+        string sorun = ViseSorunu(klasor);
+        durum.Text = sorun ?? PortAdi(klasor) + ": " + L("mod kurulu. Ayarları değiştirmek için oyunu kapat; oyundaki menüden de değiştirebilirsin.", "the mod is installed. Close the game to change settings here; the in-game menu works too.");
+        isik = sorun == null ? Renk.Yesil : Renk.Turuncu;
     }
     int Kademe(string ad)
     {
@@ -883,18 +1085,51 @@ public class Pencere : Form
         if (!double.TryParse(Kurulum.AyarOku(klasor, ad), NumberStyles.Float, CultureInfo.InvariantCulture, out d)) return 1;
         return Math.Max(1, Math.Min(3, (int)d)) - 1;
     }
+    // Birden cok port bulunduysa once liste, yoksa dogrudan klasor penceresi
     void Sec()
+    {
+        List<string> l = Kurulum.BulHepsi();
+        if (klasor != null) l.RemoveAll(delegate(string x) { return Kurulum.Ayni(x, klasor); });
+        if (l.Count == 0) { SecKlasor(); return; }
+        ContextMenuStrip m = new ContextMenuStrip();
+        m.ShowImageMargin = false;
+        m.Font = new Font("Segoe UI", 9.5f);
+        foreach (string x in l)
+        {
+            string d = x;
+            m.Items.Add((PortAdi(d) + "  \u2013  " + Kisa(d)).Replace("&", "&&"), null, delegate { Gec(d); });
+        }
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add(L("Başka bir klasör seç...", "Choose another folder..."), null, delegate { SecKlasor(); });
+        m.Closed += delegate { BeginInvoke((MethodInvoker)delegate { m.Dispose(); }); };
+        Control c = ayarda ? baska : degistir;
+        m.Show(c, new Point(0, c.Height));
+    }
+    static string Kisa(string d) { return d.Length <= 70 ? d : d.Substring(0, 20) + "..." + d.Substring(d.Length - 47); }
+    void Gec(string d) { klasor = Kurulum.Coz(d); sonuc = null; Sayfa(Guncelmi()); }
+    void SecKlasor()
     {
         using (FolderBrowserDialog d = new FolderBrowserDialog())
         {
-            d.Description = L("victory-amd.exe dosyasının bulunduğu klasörü seç", "Choose the folder that contains victory-amd.exe");
+            d.Description = L("Oyunun ya da launcher'ının bulunduğu klasörü seç. Mod için doğru alt klasör kendiliğinden bulunur.", "Choose the folder of the game or its launcher. The right subfolder for the mod is found automatically.");
             d.ShowNewFolderButton = false;
             if (klasor != null) d.SelectedPath = klasor;
-            if (d.ShowDialog(this) != DialogResult.OK) return;
-            klasor = d.SelectedPath;
-            sonuc = null;
-            Sayfa(Guncelmi());
+            if (d.ShowDialog(this) == DialogResult.OK) Gec(d.SelectedPath);
         }
+    }
+    void Oyna()
+    {
+        if (doluyor) return;
+        string p = null;
+        if (oynaKs.Checked && (p = Kurulum.OynaProgrami(klasor)) == null)
+            using (OpenFileDialog d = new OpenFileDialog())
+            {
+                d.Title = L("Oyunu başlattığın launcher'ı seç", "Choose the launcher you start the game with");
+                d.Filter = "Launcher (*.exe)|*.exe";
+                if (d.ShowDialog(this) != DialogResult.OK) { Tazele(); return; }
+                p = d.FileName;
+            }
+        Ks(oynaKs.Checked, Kurulum.OynaKisayolu, Kurulum.OynaCmd(klasor), delegate { Kurulum.OynaKisayoluYap(klasor, p); });
     }
     void Bitti(string s, Color c) { sonuc = s; isik = c; Tazele(); }
     bool Acik()
@@ -1022,6 +1257,7 @@ public static class Giris
         {
             try
             {
+                a[1] = Kurulum.Coz(a[1]);
                 if (!Kurulum.OyunKlasoru(a[1])) return 2;
                 if (Kurulum.OyunAcik()) return 3;
                 if (a[0] == "/kur") Kurulum.Kur(a[1], false, null); else if (a[0] == "/onar") Kurulum.Onar(a[1], null); else Kurulum.Kaldir(a[1]);
