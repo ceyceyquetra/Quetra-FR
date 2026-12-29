@@ -43,6 +43,13 @@ D.DEPARTMENTS = {
     { name = "Otoyol Devriyesi", short = "LHP", cars = { "gauntlet", "coquette", "buffalo", "classic" } },
 }
 
+-- Birimin memurlari ve bilinen kaplamalari. 0x7F8AE636 adiyla dogrulandi (stanierg2_police_leonardcounty);
+-- Vice City icin 0xD75192A7 listedeki yerinden cikarildi, adi dogrulanamadi.
+D.DEPARTMENTS[1].crew, D.DEPARTMENTS[1].paint = "vcpd", { stanier = { 0xD75192A7 } }
+D.DEPARTMENTS[2].crew, D.DEPARTMENTS[2].paint = "vbpd", { stanier = { 0x8BDE041C, 0x2CA274DE } }
+D.DEPARTMENTS[3].crew, D.DEPARTMENTS[3].paint = "lcso", { stanier = { 0x7F8AE636 } }
+D.DEPARTMENTS[4].paint = { stanier = { 0x8BDE041C, 0x2CA274DE } }
+
 -- weight: cagri turlerinin bu birimde ne kadar sik geldigi
 D.DIVISIONS = {
     { name = "Devriye", tag = "ADAM", weight = { baskin = 0.4 } },
@@ -84,6 +91,10 @@ D.PEDS = {
     old = { "a_m_o_aa_genpopretireecasual_mixed_mixed_mid_00", "a_m_o_aa_genpopcuban_mixed_mixed_mid_00", "a_m_o_aa_tourist_mixed_mixed_high_00" },
     junkie = { "a_m_x_aa_junkie_mixed_mixed_low_00", "a_m_x_aa_homelesseccentric_mixed_mixed_low_00", "a_m_x_aa_genpopshabby_casual_mixed_low_00" },
     officer = { "s_m_x_vb_policeambient_00", "s_f_x_vb_policeambient_00", "s_m_x_lc_policeambient_00", "s_f_x_lc_policeambient_00", "s_m_x_vb_policedispatch_00" },
+    vcpd = { "s_m_x_vc_policedispatch_00", "s_f_x_vc_policedispatch_00" },
+    vbpd = { "s_m_x_vb_policeambient_00", "s_f_x_vb_policeambient_00" },
+    lcso = { "s_m_x_lc_policeambient_00", "s_f_x_lc_policeambient_00" },
+    heavy = { "s_m_x_aa_armoredswat_00" },
     swat = { "s_m_x_vc_tacticallight_00", "s_m_x_vb_tacticallight_00", "s_m_x_aa_lightarmoredswat_00", "s_m_x_aa_armoredswat_00" },
     medic = { "s_m_x_aa_emt_00", "s_f_x_aa_emt_00" },
     fallback = "a_m_y_skater_01",
@@ -124,6 +135,14 @@ D.SAY = {
     arrest = { "Ne? Ben ne yaptım ki?", "Avukatımı istiyorum.", "Tamam, direnmiyorum." },
     free = { "Sağ olun, iyi günler.", "Teşekkürler, bir daha olmaz." },
     nothing = { "Anlatacak başka bir şeyim yok.", "Bildiğim her şeyi söyledim." },
+    rights = { "Evet, anladım.", "Anladım, konuşmayacağım.", "Haklarımı biliyorum." },
+    innocent = { "Yanlış kişiyi yakaladınız!", "Ben hiçbir şey yapmadım, yemin ederim.", "Bana inanmıyorsanız kameralara bakın." },
+    confess = { "Tamam, ben yaptım. Paraya ihtiyacım vardı.", "Evet, bendim. Özür dilerim.", "Bir anlık hataydı, kabul ediyorum." },
+    deny = { "Neden bahsettiğinizi bilmiyorum.", "Bunu kanıtlayamazsınız.", "Ben değildim, başkasıydı." },
+    lawyer = { "Avukatım gelmeden konuşmam.", "Başka bir şey söylemiyorum." },
+    permit_yes = { "Evet, silahım var. Ruhsatı da burada.", "Ruhsatlı silahım var, buyurun bakın." },
+    permit_no = { "Hayır, silahım yok.", "Ben silah taşımam." },
+    permit_bad = { "Silah mı? Şey... yok, yani hayır.", "Neden soruyorsunuz? Silah falan yok!" },
     what = { "Ne dediniz? Anlamadım.", "Efendim? Tekrar söyler misiniz?" },
     stop = { "Polis! Sağa çek!", "Aracı durdur ve kontağı kapat!", "Kenara çek lütfen!" },
 }

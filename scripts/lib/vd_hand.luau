@@ -2,22 +2,35 @@
 
 return function(K: any): any
     local nat, P, Motion = K.nat, K.P, K.Motion
-    local M: { [string]: any } = { try = 1, until_at = 0 }
+    local M: { [string]: any } = { until_at = 0 }
 
     local HOLD = 2.7 -- saniye
-    -- Hareketin oynayacagi vucut bolumu (oyunun kendi maskeleri). Klipte yakaya giden sol el;
-    -- bu yuzden once yalniz sol kol. Duzgun calismayan elenir, siradaki denenir.
-    local FILTERS = { "bonemask_armonly_l", "bonemask_upperonly", "upperbodyfixup_filter", "upperbody_filter" }
+    -- Hareketin oynayacagi vucut bolumu (oyunun kendi maskeleri). Once yalniz telsize
+    -- giden kol. Duzgun calismayan elenir, siradaki denenir.
+    local function side(letter: string, list: any): any
+        return {
+            try = 1, list = list, hand = "SKEL_" .. string.upper(letter) .. "_Hand",
+            filters = { "bonemask_armonly_" .. letter, "bonemask_upperonly", "upperbodyfixup_filter", "upperbody_filter" },
+        }
+    end
+    local RIGHT, LEFT = side("r", Motion.RADIO), side("l", Motion.RADIO_L)
+    local S = RIGHT -- telsize giden el
 
     local function key_of(name: string): number
         local h = vise.joaat(name)
         return if h < 0 then h + 4294967296 else h
     end
-    local function pick_filter()
-        local name = FILTERS[M.try]
-        Motion.RADIO[1].filter = if name ~= nil then key_of(name) else nil
+    local function pick_filter(s: any)
+        local name = s.filters[s.try]
+        s.list[1].filter = if name ~= nil then key_of(name) else nil
     end
-    pick_filter()
+    pick_filter(RIGHT)
+    pick_filter(LEFT)
+    -- Sag elde silah ya da el radari (M.full) varsa sol el
+    local function pick_side()
+        local busy = M.full or nat("WEAPON::IS_PED_ARMED", "h,i32->b", P.ped, 7) == true
+        S = if busy or RIGHT.off or not Motion.has(Motion.RADIO) then LEFT else RIGHT
+    end
 
     -- Oyuncu yurumek istiyor mu?
     local function wants(): boolean
@@ -34,8 +47,12 @@ return function(K: any): any
     end
 
     local function able(): boolean
-        return not M.off and P.ped ~= nil and P.veh == nil and nat("PED::_IS_PED_AIMING", "h->b", P.ped) ~= true
-            and not (FILTERS[M.try] == nil and wants()) -- hicbir maske ise yaramadiysa hareket yalniz dururken
+        if P.ped == nil or P.veh ~= nil then
+            return false
+        end
+        pick_side()
+        return not S.off and nat("PED::_IS_PED_AIMING", "h->b", P.ped) ~= true
+            and not (S.filters[S.try] == nil and wants()) -- hicbir maske ise yaramadiysa hareket yalniz dururken
     end
 
     local function heading(): number
@@ -50,7 +67,7 @@ return function(K: any): any
     function M.radio()
         if able() then
             begin(K.now() + HOLD)
-            Motion.play(P.ped, Motion.RADIO, HOLD)
+            Motion.play(P.ped, S.list, HOLD)
         end
     end
     -- Konusma tusu basili oldugu surece.
@@ -58,7 +75,7 @@ return function(K: any): any
         if on and able() then
             M.talking = true
             begin(math.huge)
-            Motion.play(P.ped, Motion.RADIO)
+            Motion.play(P.ped, S.list)
         elseif not on and M.talking then
             M.talking, M.until_at = nil, 0
             Motion.stop(P.ped)
@@ -86,21 +103,21 @@ return function(K: any): any
 
     -- Bu maske olmadi: hareketi hemen birak, siradakine gec.
     local function drop(why: string)
-        local name = FILTERS[M.try]
+        local name = S.filters[S.try]
         vise.log("quetra_fr: telsiz hareketi " .. why .. ": " .. (name or "maskesiz"))
         if name == nil then
-            M.off = true
+            S.off = true
         end
-        M.try += 1
+        S.try += 1
         M.until_at, M.stuck_at = 0, nil
-        pick_filter()
+        pick_filter(S)
         Motion.stop(P.ped)
     end
 
     -- Hareket ilk oynadiginda bakar: karakter ters donuyor mu, el yakaya cikiyor mu, bacaklar yuruyor mu?
     function M.tick(dt: number)
         local now, see = K.now(), M.see
-        if M.proved or M.off or see == nil or P.ped == nil or P.veh ~= nil then
+        if S.proved or S.off or see == nil or P.ped == nil or P.veh ~= nil then
             return
         elseif M.stuck_at ~= nil then -- hareket kesilince yurudu mu? Duvara yaslanmis da olabilir
             if K.speed(P.ped) > 0.8 then
@@ -113,7 +130,7 @@ return function(K: any): any
             return
         end
         local going = wants()
-        if going and FILTERS[M.try] == nil then
+        if going and S.filters[S.try] == nil then
             M.until_at = 0
             Motion.stop(P.ped)
             return
@@ -134,7 +151,7 @@ return function(K: any): any
             return
         end
 
-        local _, _, hand = bone("SKEL_L_Hand")
+        local _, _, hand = bone(S.hand)
         local _, _, z = K.pos(P.ped)
         if hand ~= 0 and hand - z > 0.25 then
             see.up = true
@@ -158,8 +175,8 @@ return function(K: any): any
                 if see.hi > 0 and see.hi - see.lo < 0.12 then
                     drop("bacaklari donduruyor")
                 elseif see.up or hand == 0 then
-                    M.proved = true
-                    vise.log("quetra_fr: yururken telsiz calisiyor: " .. (FILTERS[M.try] or "maskesiz"))
+                    S.proved = true
+                    vise.log("quetra_fr: yururken telsiz calisiyor: " .. (S.filters[S.try] or "maskesiz"))
                 end
             end
         else

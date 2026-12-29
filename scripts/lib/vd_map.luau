@@ -9,9 +9,10 @@ return function(K: any): any
     M.RED, M.WHITE, M.YELLOW, M.PLACE = "kirmizi", "beyaz", "sari", "yer"
     local LOOK = {
         kirmizi = { 0xFF2A2A, 0.8 }, beyaz = { 0xF4F5FA, 0.7 }, sari = { 0xFFC83C, 0.7 }, yer = { 0xFF9A1F, 1.1 },
+        halka_dur = { 0xFF2A2A, 0.5 }, halka_yavas = { 0xFFC83C, 0.5 }, -- trafik bolgesinin cevresi
     }
     local STOCK = vise.joaat("BLIP_STYLE_SAFEHOUSE") -- kendi turumuz kurulamazsa: yalnizca haritada cizilen hazir tur
-    local STOCK_COLOR = { kirmizi = K.colors.RED, beyaz = K.colors.WHITE, sari = K.colors.YELLOW, yer = K.colors.YELLOW }
+    local STOCK_COLOR = { kirmizi = K.colors.RED, beyaz = K.colors.WHITE, sari = K.colors.YELLOW, yer = K.colors.YELLOW, halka_dur = K.colors.RED, halka_yavas = K.colors.YELLOW }
     local ok_ui, GameUI = pcall(require, "game_ui")
     local styles: { [string]: number }? = nil
 
@@ -86,6 +87,18 @@ return function(K: any): any
         return m
     end
 
+    -- Bir alani cevreleyen noktalar. Geri donen liste M.unring ile kaldirilir.
+    function M.ring(x: number, y: number, z: number, r: number, kind: string): { any }
+        local out, n = {}, 18
+        for i = 1, n do
+            local a = i / n * math.pi * 2
+            local m = { at = { x + math.cos(a) * r, y + math.sin(a) * r, z }, kind = kind, id = nil, miss = 0 }
+            table.insert(M.marks, m)
+            table.insert(out, m)
+        end
+        return out
+    end
+
     function M.drop(m: any)
         if m ~= nil then
             drop_blip(m)
@@ -93,6 +106,12 @@ return function(K: any): any
             if i ~= nil then
                 table.remove(M.marks, i)
             end
+        end
+    end
+
+    function M.unring(list: any)
+        for _, m in ipairs(list or {}) do
+            M.drop(m)
         end
     end
 

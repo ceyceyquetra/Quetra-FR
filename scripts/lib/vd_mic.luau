@@ -2,13 +2,13 @@
 --
 -- Mod mikrofonu dinleyemez; bunu yanindaki QUETRA_TELSIZ programi yapar. Konusma tusu
 -- basiliyken soyleneni bilgisayarda (internetsiz) yaziya cevirir ve anladigi istegin
--- numarasini klavyelerde bulunmayan F13-F19 tuslariyla buraya bildirir.
---   F13..F17: numaranin bitleri   F18: numara hazir   F19: soz telsize degil, kisiye
+-- numarasini klavyelerde bulunmayan F13-F20 tuslariyla buraya bildirir.
+--   F13..F17 ve F20: numaranin bitleri   F18: numara hazir   F19: soz telsize degil, kisiye
 -- 31: soylenen anlasilmadi. Kisiyle konusurken 30: cevap hazirlaniyor (bekle), 29: cevap hazir (vd_chat).
 
 return function(K: any): any
     local M: { [string]: any } = { warned = -999, warnings = 0 }
-    local BITS, READY, PEOPLE = { "F13", "F14", "F15", "F16", "F17" }, "F18", "F19"
+    local BITS, READY, PEOPLE = { "F13", "F14", "F15", "F16", "F17", "F20" }, "F18", "F19"
     local UNKNOWN = 31
     local ANSWER = 5 -- saniye: tusu birakinca program bu surede cevap verir
     local THINKING, PATIENCE = 30, 25

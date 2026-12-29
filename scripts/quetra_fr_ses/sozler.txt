@@ -48,6 +48,26 @@ edfklp	cd5e8e80	Sağ olun, iyi günler.
 edfklp	c201c190	Teşekkürler, bir daha olmaz.	
 edfklp	65ef6fc1	Anlatacak başka bir şeyim yok.	
 edfklp	9caea29a	Bildiğim her şeyi söyledim.	
+edfklp	8655b984	Evet, anladım.	
+edfklp	56ead46d	Anladım, konuşmayacağım.	
+edfklp	5dfe22ac	Haklarımı biliyorum.	
+edfklp	4075eb68	Yanlış kişiyi yakaladınız!	
+edfklp	1e3bc91c	Ben hiçbir şey yapmadım, yemin ederim.	
+edfklp	82f97d48	Bana inanmıyorsanız kameralara bakın.	
+edfklp	2a2fdd1a	Tamam, ben yaptım. Paraya ihtiyacım vardı.	
+edfklp	1dc29a56	Evet, bendim. Özür dilerim.	
+edfklp	18a12430	Bir anlık hataydı, kabul ediyorum.	
+edfklp	3abd3de2	Neden bahsettiğinizi bilmiyorum.	
+edfklp	597ff72a	Bunu kanıtlayamazsınız.	
+edfklp	8178711b	Ben değildim, başkasıydı.	
+edfklp	6760f489	Avukatım gelmeden konuşmam.	
+edfklp	88c766bf	Başka bir şey söylemiyorum.	
+edfklp	cf0fe6bb	Evet, silahım var. Ruhsatı da burada.	
+edfklp	2d38e3df	Ruhsatlı silahım var, buyurun bakın.	
+edfklp	93981958	Hayır, silahım yok.	
+edfklp	d6d67ce9	Ben silah taşımam.	
+edfklp	e184974e	Silah mı? Şey... yok, yani hayır.	
+edfklp	fcec13c2	Neden soruyorsunuz? Silah falan yok!	
 edfklp	a1f30e40	Ne dediniz? Anlamadım.	
 edfklp	8c827d03	Efendim? Tekrar söyler misiniz?	
 mn	14ed3eeb	Polis! Sağa çek!	
@@ -121,17 +141,40 @@ t	d0103e64	araç hırsızlığı
 t	fd8d980e	dolandırıcılık	
 t	51da5392	şartlı tahliye ihlali	
 t	f6046fab	vur-kaç	
-edfklp	5c24b44b	Cevabımı verdim.	
+mn	8cbb15ba	Sakin olun, bunu konuşarak çözelim.	
+edfklp	0120c9b8	Bana ne yapacağımı söyleyemezsin!	
+mn	6f96bbea	Bu akşam ayrı kalın, sakinleşince konuşursunuz.	
+mn	bf084ff1	Burayı hemen terk etmeni istiyorum.	
+edfklp	a8f8bb54	Dedim ya, gitmiyorum!	
+edfklp	13ec913b	Tamam tamam, gidiyorum.	
+edfklp	9063e130	Zorla çıkar o zaman!	
+mn	bf4b0f4a	Tutanak tamam, sigortalarınıza iletilecek.	
+mn	88e286df	Kontağı bir daha çevir bakalım.	
+edfklp	68122249	Çalıştı! Çok teşekkür ederim memur bey!	
+mn	66acec54	Merkez, kayıp yaşlıyı buldum. Ailesine haber verin.	
+t	80cb3aa8	Ailesi yolda, birkaç dakikaya orada olur.	
+edfklp	d8146dc5	Bana kimse karışamaz!	
+t	0a6090b1	Bizi gördüler! Temas!	
+t	67687c0e	Polis! Silahını bırak!	
+t	4d141b9b	Temas var, dağılın!	
+edfklp	a4fa5723	Geri durun yoksa kötü olur!	
+edfklp	f9386975	Sadece buradan gitmek istiyorum!	
+edfklp	f9e9f575	Tamam... belki konuşabiliriz.	
+edfklp	d10eb5fd	Ateş etmeyeceğinize söz verin!	
+edfklp	a91fc8da	Yaklaşma demiştim!	
+edfklp	e06c45de	Yaralıyla ilgileniyoruz, buradan sonrası bizde.	
 t	8ec5a152	Silah var! Destek isteyebilirsin.	
 mn	f843b10a	Arkanı dön, ellerini arkada birleştir.	
 t	7b5127f8	Araç bölgeden ayrıldı, ihbar düştü.	
 t	93b4cc3d	Araç durdu. Yanına yaklaş.	
-mn	f0161669	Tutuklusun. Sessiz kalma hakkına sahipsin.	
+mn	de4ae374	Tutuklusun.	
 edfklp	48e2c931	Bizde. Hadi, araca.	
 t	bf551fe3	Ekipler meşgul, biraz sonra tekrar dene.	
 t	b99ad0bb	Bölgedeki bütün ekipler zaten sende.	
 t	19680fbf	Anlaşıldı. Devriye aracı yolda, kod 3.	
 t	64143ded	Anlaşıldı, iki memur bulunduğun yere geliyor.	
+t	f4fefb80	Anlaşıldı, durdurma için bir ekip arkana geliyor.	
+t	3c4fcf16	Dikkat! Memur yardım istiyor! Bütün birimler, kod 3!	
 t	a0dbf07f	Özel harekat görevlendirildi. Şüpheliyi oyala.	
 t	5315d6a4	Hava-1 bölgede. İki dakika boyunca hedefi telsizden bildiriyorum.	
 t	b9575e06	Takip edilen bir araç yok.	
@@ -140,7 +183,6 @@ t	17167014	Çivili şerit yola seriliyor. Takipte kal.
 t	82f0fcad	Barikat kuruluyor, şüpheliyi o yöne sür.	
 t	d27f12a2	Takip sonlandırıldı. Güvenliğin için iyi karar.	
 t	77942f51	Ambulans yönlendirildi.	
-edfklp	e06c45de	Yaralıyla ilgileniyoruz, buradan sonrası bizde.	
 t	835899fb	Yakında çekilecek araç yok. Önce sürücüyü tutukla.	
 t	139b1a74	Çekici yola çıktı.	
 edfklp	7791c3a3	Araç bende, sürücüyü de bırakırım.	
@@ -189,6 +231,7 @@ mn	5ba8b170	Bu seferlik uyarıyorum. Dikkatli ol.
 mn	0fc940b7	Ceza makbuzun burada. İyi günler.	
 mn	184a8489	Kelepçeni çözüyorum, gidebilirsin.	
 mn	09d89f73	Araca bin.	
+mn	f651a58a	Acil yardım! Memur yardım istiyor!	
 t	306b6a4e	Plaka isabeti.	
 t	ab687e11	Bu araç aranıyor.	
 t	9327eb34	Aracın sahibi aranıyor.	
@@ -196,6 +239,7 @@ mn	76353ff4	Merkez, göreve başlıyorum.
 t	df1e7c45	Anlaşıldı. İyi görevler.	
 mn	e2db7d52	Merkez, mesaim bitti.	
 t	9c07aff7	Anlaşıldı. İyi dinlenmeler.	
+edfklp	5c24b44b	Cevabımı verdim.	
 mn	dbb94cf2	Araçtan in, ellerini göreyim.	
 mn	05d5351a	Beni takip et.	
 mn	9b1a5d63	Teşekkürler, gidebilirsin.	
@@ -214,7 +258,9 @@ mn	b167f459	Merkez, önünü kesin. Barikat istiyorum.
 mn	10dcfc82	Merkez, hava desteği istiyorum.	
 mn	b9a0a6eb	Merkez, takibi sonlandırıyorum.	
 mn	6e6cb579	Merkez, devriye desteği istiyorum.	
+mn	6a4260ee	Merkez, trafik durdurması için destek istiyorum.	
 mn	d3c636bc	Merkez, bana yaya destek gönderin.	
+mn	8df9c3fd	Merkez, K-9 ekibi istiyorum.	
 mn	caee6631	Merkez, özel harekat istiyorum.	
 mn	551ec80c	Merkez, bulunduğum yere ambulans gönderin.	
 mn	b17f4091	Merkez, bir çekiciye ihtiyacım var.	
@@ -233,40 +279,57 @@ t	a69eecae	En yakın karakol haritanda işaretli.
 t	9f3681a1	Anlaşılmadı, tekrar et.	
 mn	c6b3052c	Merkez, müsait değilim.	
 t	65b8027f	Memur vuruldu! Bütün birimler!	
-mn	1c0bf515	Teşekkürler ortak, gidebilirsin.	
-mn	871877b7	Teşekkürler arkadaşlar, gidebilirsiniz.	
-t	ed5c62a6	Anlaşıldı, ortağın yola çıktı.	
-mn	5851b314	Benimle gel, yardımın lazım.	
-mn	27200d28	Merkez, bir ortak istiyorum.	
+t	10b5d9db	K-9 ekibi şu an müsait değil.	
+t	e52e32f4	Anlaşıldı, K-9 ekibi yolda.	
+edfklp	e7a0c9c7	K-9 ekibi geldi. Köpek emrinde.	
+mn	abd97e9f	Teşekkürler, köpeği götürebilirsin.	
+mn	c33ec3fb	Köpek burayı koklasın.	
+edfklp	ee1a819a	Köpek tepki verdi, burada bir şey var!	
+edfklp	ce5473d7	Köpek tepki vermedi, temiz görünüyor.	
+mn	f36e9328	Yakala!	
+mn	5d77f827	Havla!	
+mn	3d15218d	Yanıma gel!	
+mn	f9f53e11	Otur!	
+mn	76985e79	Yat!	
+mn	2632ae9c	Bekle!	
+t	47bceb92	K-9 köpeği yaralandı! Bölgeye veteriner gönderiliyor.	
+edfklp	67316dfd	Köpek şüpheliyi durdurdu!	
 mn	1b3c0080	Polis! Dur! Ellerini kaldır!	
 mn	52f417a3	Dur! Polis! Eller yukarı!	
 mn	ac95f89f	Kaçma! Teslim ol! Ellerini kaldır!	
-mn	8cbb15ba	Sakin olun, bunu konuşarak çözelim.	
-edfklp	0120c9b8	Bana ne yapacağımı söyleyemezsin!	
-mn	6f96bbea	Bu akşam ayrı kalın, sakinleşince konuşursunuz.	
-mn	bf084ff1	Burayı hemen terk etmeni istiyorum.	
-edfklp	a8f8bb54	Dedim ya, gitmiyorum!	
-edfklp	13ec913b	Tamam tamam, gidiyorum.	
-edfklp	9063e130	Zorla çıkar o zaman!	
-mn	bf4b0f4a	Tutanak tamam, sigortalarınıza iletilecek.	
-mn	88e286df	Kontağı bir daha çevir bakalım.	
-edfklp	68122249	Çalıştı! Çok teşekkür ederim memur bey!	
-mn	66acec54	Merkez, kayıp yaşlıyı buldum. Ailesine haber verin.	
-t	80cb3aa8	Ailesi yolda, birkaç dakikaya orada olur.	
-edfklp	d8146dc5	Bana kimse karışamaz!	
+mn	bf7877d9	Güvenliğin için üstünde silah var mı diye yokluyorum.	
+mn	22379b6b	Sessiz kalma hakkın var. Söylediklerin mahkemede aleyhine kullanılabilir. Avukat tutma hakkın var.	
+mn	977ba9b7	Bunu neden yaptın?	
+mn	d00aeec3	Bildiklerini anlat, senin için daha iyi olur.	
+mn	6376e521	Kontağı kapat ve anahtarı bana ver.	
+mn	d9528f48	Üstünde silah ya da silah ruhsatı var mı?	
+mn	056f6d71	Bu bir mahkeme celbi. Belirtilen günde mahkemede ol.	
+mn	8a2de6e0	Merkez, şasi numarası sorgusu istiyorum.	
+t	c9c553fe	Dikkat! Şasi numarası plakayla uyuşmuyor, plaka sahte.	
+t	5bfab071	Dikkat! Şasi numarası çalıntı bir araca ait.	
+t	6537808a	Şasi numarası plakayla uyuşuyor.	
+t	61ae246f	Trafik zaten açık.	
+t	394a5418	Anlaşıldı, trafik normale döndü.	
+t	5a251fc3	Anlaşıldı, bulunduğun yerde trafik durduruluyor.	
+t	94f2e3cf	Anlaşıldı, bulunduğun yerde trafik yavaşlatılıyor.	
+mn	868354f3	Merkez, trafiği açın.	
+mn	1373b82c	Merkez, trafiği durduruyorum.	
+mn	5ad11094	Merkez, bir ceset inceliyorum.	
+mn	b3ebb195	Nefes almıyor, kalp masajına başlıyorum.	
+mn	370082ce	Sakin ol, sana yardım ediyorum.	
+mn	4b88a5a6	Merkez, trafiği yavaşlatın.	
+edfklp	8902f7a5	Tamam, burada bekliyorum.	
+edfklp	1b76d37c	Tamam, arkandayım.	
 edfklp	c621e8c1	Beni yakalayamazsın!	
 edfklp	7e583580	Rahat bırak beni!	
 edfklp	f424f602	Teslim olmam!	
 edfklp	933a04db	Ben bir şey yapmadım!	
 mn	e5ba4eab	Merhaba, polis. Bir dakikanı alabilir miyim?	
-t	0a6090b1	Bizi gördüler! Temas!	
-t	67687c0e	Polis! Silahını bırak!	
-t	4d141b9b	Temas var, dağılın!	
-edfklp	a4fa5723	Geri durun yoksa kötü olur!	
-edfklp	f9386975	Sadece buradan gitmek istiyorum!	
-edfklp	f9e9f575	Tamam... belki konuşabiliriz.	
-edfklp	d10eb5fd	Ateş etmeyeceğinize söz verin!	
-edfklp	a91fc8da	Yaklaşma demiştim!	
+mn	1c0bf515	Teşekkürler ortak, gidebilirsin.	
+mn	871877b7	Teşekkürler arkadaşlar, gidebilirsiniz.	
+t	ed5c62a6	Anlaşıldı, ortağın yola çıktı.	
+mn	5851b314	Benimle gel, yardımın lazım.	
+mn	27200d28	Merkez, bir ortak istiyorum.	
 t	7cad27d8	Silahlı şüpheli.	
 t	3c133a38	Görgü tanıkları silah gördü. Dikkatli yaklaş.	
 t	b0c38aca	Silah sesleri.	
@@ -400,5 +463,3 @@ t	0000073d	6	altı
 t	0000073e	7	yedi
 t	0000073f	8	sekiz
 t	00000740	9	dokuz
-edfklp	8902f7a5	Tamam, burada bekliyorum.
-edfklp	1b76d37c	Tamam, arkandayım.

@@ -20,12 +20,21 @@ return function(K: any): any
     M.CAR = { { PULLED .. "window_flashlight@2_g", "loop_ped_01" } } -- camdan iceri egilip bakar
     M.TICKET = { { PULLED .. "ticket_sedan@1f_1m", "loop_ped_01" }, { STAND .. "write@notebook@male_a@average@base", "base" } }
     M.BREATH = { { PULLED .. "sobriety_test@breathalyzer_sober_g", "action_ped_00", phase = 0.33, once = true } }
-    M.RADIO = { { COPS, { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true, free = true } }
+    -- uniformalarda telsiz sol omuzda: sag el ona gider (COPS kliplerinin ayna hali).
+    -- Sag el doluysa (silah, el radari) sol elle yapilan asil klip oynar.
+    M.RADIO = { { COPS .. "@lt", { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true, free = true } }
+    M.RADIO_L = { { COPS, { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true, free = true } }
     -- Oyunun ikinci bayrak alani: 1 = ikinci katman (SECONDARY), 16 = yurumeyi bastirma (DONT_SUPPRESS_LOCO).
     -- VISE'in upper_body secenegi bu surumde "klibin ilk yonune cevir" bitidir; burada kullanilmaz.
     local FREE = 1 + 16
     M.ORDER = { { COPS, "po_ann_point_fronthigh_r_001", once = true } } -- "araca" diye gosterir
     M.HALT = { { COPS, "special_surp_stop_fronthigh_r_001", once = true } } -- elini kaldirip durdurur
+    -- el radari: sag kol one uzanir, yumruk omuz hizasinda; yururken de surer
+    M.RADAR = { { "gameplay@combat@generic@normal@stand@loco@normal@neutral@melee@knife@1h_hip@rh@idle", "idle_fp", free = true } }
+    -- yere egilip inceler; yerdekine kalp masaji ve ilk yardim
+    local KNEEL = { "ambient@scenarios@kneel@inspect@ground@male_a@average@base", "base" }
+    M.KNEEL = { KNEEL, { "ambient@scenarios@kneel@inspect@male_a@average@base", "base" } }
+    M.CPR = { { "gameplay@interaction_ped@revive@buddy", "revive", once = true }, KNEEL }
     -- iki el havada ayakta bekler: oyunun kendi tutuklama durusu (erkek, kadin)
     local GIVE_UP = { "gameplay@interaction_ped@surrender@idle", "idle" }
     M.HANDS = { { "gameplay@locomotion@male_type@arrest@handsup@unarmed@normal", "loop" }, GIVE_UP }
@@ -54,6 +63,10 @@ return function(K: any): any
             tell(list[1][1], if list.found ~= nil then "secildi: " .. list.found[1] else "yok: " .. list[1][1])
         end
         return list.found
+    end
+
+    function M.has(list: any): boolean
+        return choose(list) ~= nil
     end
 
     local function start(j: any): boolean

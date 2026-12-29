@@ -19,8 +19,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Quetra FR")]
 [assembly: AssemblyCompany("ceyceyquetra")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 ceyceyquetra")]
-[assembly: AssemblyVersion("3.2.0.0")]
-[assembly: AssemblyFileVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
 
 // Oyunun hangi portu ve modun hangi klasore gidecegi. Klasor kurallari VISE'in kendi kurucusuyla ayni.
 public class Port
@@ -96,7 +96,7 @@ public class Port
 // Kurulum isleri; pencereden bagimsiz.
 public static class Kurulum
 {
-    public const string Surum = "3.2.0";
+    public const string Surum = "3.3.0";
 #if ERKEN
     public static readonly bool Erken = true; // erken erisim paketi
 #else

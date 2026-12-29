@@ -2,6 +2,12 @@
 # number | name | words          comma: any of them     +: all needed     first matching line wins
 # The start of a word is enough: "terminat" matches both "terminate" and "terminating".
 
+25 | K-9 unit             | k nine,canine,dog
+26 | traffic stop backup  | traffic stop,for a stop
+27 | emergency (panic)    | officer down,shots fired,mayday,emergency,officer needs help
+29 | slow traffic         | slow + traffic
+30 | open traffic         | open,resume,clear,let + traffic,the road
+28 | stop traffic         | stop,hold,block,close + traffic
 10 | end pursuit          | pursuit,chase + end,terminat,stop,cancel,call off,drop
 24 | go off duty          | off duty,shift,end of watch,ending my watch
 8  | spike strip          | spike
@@ -29,7 +35,7 @@
 
 # Sentences to recognise (words combine freely)
 > dispatch / copy / okay / please / now / urgent / i need / i want / send / send me / requesting / request / can i get / to my location / here / for me
-> backup / i need backup / send backup / requesting backup / back up / patrol unit / send a patrol unit / patrol car / send another unit / send more units / i need assistance / requesting assistance / i need help / officer needs assistance / officer needs help
+> backup / i need backup / send backup / requesting backup / back up / patrol unit / send a patrol unit / patrol car / send another unit / send more units / i need assistance / requesting assistance / i need help / officer needs assistance
 > officers on foot / send officers on foot / foot patrol / send a foot patrol / foot unit
 > swat / i need swat / send swat / requesting swat / i need squat / send squat / requesting squat / swat team / send the swat team / tactical unit / tactical team
 > air support / requesting air support / i need air support / helicopter / send a helicopter / chopper / air unit
@@ -51,3 +57,9 @@
 > i need a partner / send me a partner / requesting a partner / call a partner
 > say again / repeat / repeat the call / repeat that / say that again
 > going off duty / i'm going off duty / end my shift / ending my shift / my shift is over / end of watch
+> canine unit / i need a canine unit / send a canine unit / police dog / send a police dog / i need a dog
+> traffic stop backup / backup for a traffic stop / i need backup for a traffic stop
+> officer down / shots fired / mayday / emergency / officer needs help
+> stop traffic / stop the traffic / hold traffic / hold the traffic
+> slow traffic / slow down traffic / slow the traffic down
+> open traffic / open the road / resume traffic / let the traffic go

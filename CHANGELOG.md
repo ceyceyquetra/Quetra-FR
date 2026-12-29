@@ -1,5 +1,15 @@
 # Sürümler / Changelog
 
+## 3.3.0 - 2026-12-30
+
+- K-9 köpeği: koklama, kaçanı yakalama; otur, yat, bekle, takip et, yakala, havla komutları (menü ve ses). / K-9 dog: sniffing, catching runners; sit, lie down, stay, follow, catch and bark orders (menu and voice).
+- Olay yeri sayfası (M): trafiği durdurma ve yavaşlatma, koni, işaret fişeği, bariyer, ceset inceleme, ilk yardım, kalp masajı. / Scene page (M): stop or slow traffic, cones, flares, barriers, body exam, first aid, CPR.
+- El radarı (Z) ve acil yardım çağrısı (P basılı). / Hand radar (Z) and panic button (hold P).
+- Yeni işlemler: silah yoklaması, haklarını okuma, sorgu, silah ruhsatı, mahkeme celbi, kontak kapatma, camdan bakma, şasi numarası, park cezası, durdurma desteği. / New actions: pat-down, reading rights, interrogation, gun permit, court summons, engine off, look in the window, VIN check, parking ticket, traffic stop backup.
+- Üniformayla teçhizat gelir; karakterin kendi silahları silinir ve geri verilmez. Uzun namlulu silahlar yalnızca SWAT kıyafetinde. / Gear comes with the uniform; the character's own weapons are removed and not given back. Long guns only with a SWAT outfit.
+- Telsizle konuşurken sağ el sol omuzdaki telsize gidiyor. / On the radio the right hand now reaches for the radio on the left shoulder.
+- Yeni işlemler için Türkçe ve İngilizce sesler ve sesli komutlar. / Turkish and English voices and voice commands for the new actions.
+
 ## 3.2.0 - 2026-12-30
 
 - Sedyeli ambulans: iki sağlıkçı iner, sedyeyi arkadan çıkarır, yaralıyı yatırıp ambulansa yükler ve götürür. / Ambulance with a stretcher: two paramedics get out, take the stretcher from the back, load the patient and drive away.

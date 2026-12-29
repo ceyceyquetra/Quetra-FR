@@ -567,6 +567,18 @@ return function(K: any): any
         local full = nat("PED::GET_PED_MAX_HEALTH", "h->i32", p)
         health(p, if type(full) == "number" and full > 0 and full < 100000 then full else 200)
     end
+    -- Oyuncunun ilk yardimi: part, canin ne kadari geri gelsin (0..1)
+    function M.aid(p: any, part: number)
+        if dead(p) then
+            nat("PED::RESURRECT_PED", "h->", p)
+        end
+        heal(p)
+        if part < 1 then
+            local full = nat("PED::GET_PED_MAX_HEALTH", "h->i32", p)
+            health(p, math.floor((if type(full) == "number" and full > 0 and full < 100000 then full else 200) * part))
+        end
+        Task.clear(p)
+    end
     local function settle(p: any)
         nat("PED::SET_PED_CAN_RAGDOLL", "h,b->", p, false)
         nat("ENTITY::SET_ENTITY_INVINCIBLE", "h,b->", p, true)

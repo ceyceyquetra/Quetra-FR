@@ -2,6 +2,12 @@
 # numara | ad | kelimeler          virgül: biri yeter     +: hepsi gerekli     ilk uyan satır geçerli
 # Kelimenin başı yeter: "takib" hem "takibi" hem "takibini" ile uyar.
 
+25 | K-9 ekibi            | köpek
+26 | durdurma desteği     | durdurma + destek,desteğ,ekip,yardım
+27 | acil yardım (panik)  | imdat,panik,vuruldum,yaralandım,ateş açıldı,memur yardım,memur vuruldu,acil yardım
+29 | trafiği yavaşlat     | trafi + yavaş
+30 | trafiği aç           | trafi + aç,serbest,normal
+28 | trafiği durdur       | trafi + durdur,kes,kapat
 10 | takibi sonlandır     | takip,takib + bitir,sonlandır,bırak,iptal,kes
 24 | mesaiyi bitir        | mesai,görevi,görevim + bitir,bitti,sonlandır,bitiyor
 8  | çivili şerit         | çivi,şerit
@@ -52,3 +58,9 @@
 > ortak istiyorum / bana ortak gönderin / bir ortak gönderin / ortak çağır
 > tekrar et / tekrarla / çağrıyı tekrar et / son çağrıyı tekrar edin
 > mesai bitti / mesai bitiyor / mesai bitiriyorum / görevi bitiriyorum / görevim bitti / görevi sonlandırıyorum
+> köpek ekibi / köpek ekibi istiyorum / köpek ekibi gönderin / köpek istiyorum / köpek gönderin
+> trafik durdurma desteği / durdurma için destek istiyorum / durdurma için destek gönderin / trafik durdurması için destek istiyorum
+> panik / acil yardım / memur yardım istiyor / memur vuruldu / yaralandım / ateş açıldı
+> trafiği durdur / trafiği durdurun / trafiği durduruyorum / trafiği kesin / trafiği kapatın
+> trafiği yavaşla / trafik yavaş / trafik yavaş aksın
+> trafiği aç / trafiği açın / trafiği açıyorum / trafik serbest / trafik normale dönsün

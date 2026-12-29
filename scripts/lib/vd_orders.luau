@@ -267,6 +267,53 @@ return function(K: any): any
         special(23), -- kontagi cevir
         special(24), -- ailesine haber ver
     }
+    -- 25-28 ve 32-34; 29-31 vd_mic'in kendi numaralaridir
+    ORDERS[25] = function(s) -- silah yoklamasi
+        if ON_FOOT[s.state] or LED[s.state] then
+            answer(s, D.SAY.obey)
+            Act.more.frisk(s)
+        else
+            no(if BY_CAR[s.state] then "Önce araçtan indir" else "Önce kişiyi durdur")
+        end
+    end
+    ORDERS[26] = function(s) -- haklarini oku
+        if LED[s.state] or s.state == "in_car" then
+            Act.more.rights(s)
+        else
+            no("Önce kelepçele")
+        end
+    end
+    ORDERS[27] = function(s) -- sorgu
+        if LED[s.state] or s.state == "in_car" then
+            Act.more.interrogate(s)
+        else
+            no("Önce kelepçele")
+        end
+    end
+    ORDERS[28] = function(s) -- kontagi kapat
+        if s.state == "stopped" then
+            Act.more.keys(s)
+        else
+            no("Bu kişi araçta değil")
+        end
+    end
+    ORDERS[32] = function(s) if_calm(s, Act.more.permit) end
+    ORDERS[33] = function(s) -- mahkeme celbi
+        if s.extra or not (ON_FOOT[s.state] or BY_CAR[s.state]) then
+            no("Bu kişiye şimdi ceza yazılamaz")
+        else
+            Act.more.summons(s)
+        end
+    end
+    ORDERS[34] = function(s) -- kopek koklasin
+        if s.state == "stopped" and s.car ~= nil then
+            S.k9.sniff_car(s.veh, s.car, s)
+        elseif ON_FOOT[s.state] or LED[s.state] then
+            S.k9.sniff_person(s)
+        else
+            no("Önce kişiyi durdur")
+        end
+    end
     local STOP = { [2] = true, [3] = true, [9] = true, [21] = true } -- uzaktaki kacana da soylenebilir
 
     -- Konusulan kisi: kacana seslenis, yoksa oyuncunun onundeki.
@@ -289,7 +336,13 @@ return function(K: any): any
         end
     end
 
+    local DOG = { [35] = "sit", [36] = "lie", [37] = "stay", [38] = "heel", [39] = "catch", [40] = "bark" }
+
     function M.command(code: number)
+        if DOG[code] ~= nil then
+            quietly(function() S.k9.order(DOG[code]) end)
+            return
+        end
         local fn = ORDERS[code]
         if fn == nil then
             return
@@ -300,7 +353,9 @@ return function(K: any): any
                 return
             end
             local s = listener(code)
-            if s == nil then
+            if s == nil and (code == 8 or code == 9) and S.k9.active() then
+                S.k9.order(if code == 8 then "heel" else "stay") -- onunde kimse yokken soz kopegedir
+            elseif s == nil then
                 no("Önünde konuşacak kimse yok")
             elseif s.result == nil then
                 fn(s)

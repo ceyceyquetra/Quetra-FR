@@ -21,8 +21,8 @@ return function(K: any): any
         { "Motosikletli polis", "s_m_x_vb_policebike_00", "s_f_x_vb_policebike_00" },
         { "Havalimanı polisi", "s_m_x_vd_policeairport_00", "s_f_x_vd_policeairport_00" },
         { "Deniz polisi", "s_m_x_ab_policeboat_00", "s_f_x_ab_policeboat_00" },
-        { "Sağlık görevlisi", "s_m_x_aa_emt_00", "s_f_x_aa_emt_00" },
-        { "Sivil dedektif", "a_m_m_aa_corporate_formal_mixed_high_00", "a_f_m_aa_corporate_formal_mixed_high_00" },
+        { "Sağlık görevlisi", "s_m_x_aa_emt_00", "s_f_x_aa_emt_00", gear = "none" },
+        { "Sivil dedektif", "a_m_m_aa_corporate_formal_mixed_high_00", "a_f_m_aa_corporate_formal_mixed_high_00", gear = "plain" },
     }
     -- Ozel harekat takimlari. Oyunda yalnizca erkek modelleri var; kadin karakterde de onlar denenir.
     O.SWAT = {
@@ -241,6 +241,9 @@ return function(K: any): any
                 if j.uniform == nil then
                     O.wearing = nil
                     local nxt = j.then_wear
+                    if nxt == nil then
+                        K.dressed(nil)
+                    end
                     finish(true, if nxt == nil then "Kendi kıyafetini giydin" else nil)
                     if nxt ~= nil then
                         O.next, O.next_in = nxt, 0.6
@@ -251,6 +254,7 @@ return function(K: any): any
                     end
                 else
                     O.wearing = j.uniform
+                    K.dressed(j.uniform)
                     finish(true, j.uniform[1] .. " giyildi")
                 end
             end

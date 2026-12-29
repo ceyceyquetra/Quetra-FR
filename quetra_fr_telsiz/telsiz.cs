@@ -1,5 +1,5 @@
 // Quetra FR telsiz: konusma tusu basiliyken mikrofonu dinler, Vosk ile (internetsiz) yaziya
-// cevirir ve istegin numarasini F13-F18 tuslariyla oyundaki moda bildirir. Ses kaydedilmez.
+// cevirir ve istegin numarasini F13-F20 tuslariyla oyundaki moda bildirir. Ses kaydedilmez.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -205,12 +205,12 @@ public static class QuetraTelsiz
     public static void Send(int code, int side)
     {
         if (side == 1) Key(0x82, true);
-        for (int i = 0; i < 5; i++) if ((code >> i & 1) == 1) Key(0x7C + i, true);
+        for (int i = 0; i < 6; i++) if ((code >> i & 1) == 1) Key(i == 5 ? 0x83 : 0x7C + i, true); // altinci bit F20
         Thread.Sleep(40);
         Key(0x81, true); // F18: numara hazir
         Thread.Sleep(170);
         Key(0x81, false);
-        for (int i = 0; i < 5; i++) if ((code >> i & 1) == 1) Key(0x7C + i, false);
+        for (int i = 0; i < 6; i++) if ((code >> i & 1) == 1) Key(i == 5 ? 0x83 : 0x7C + i, false); // altinci bit F20
         if (side == 1) Key(0x82, false);
     }
 

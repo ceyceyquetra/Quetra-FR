@@ -2,6 +2,20 @@
 # number | name | words          comma: any of them     +: all needed     first matching line wins
 # The start of a word is enough: "arrest" matches both "arrest" and "arrested".
 
+36 | dog: lie down        | lie down,lay down
+35 | dog: sit             | sit
+39 | dog: get them        | get him,get her,get them,attack,bite
+40 | dog: bark            | bark,speak
+37 | dog: stay            | dog,boy + stay,wait,stop
+38 | dog: follow          | dog,boy + follow,come,heel
+38 | dog: follow          | heel
+34 | dog sniff            | dog,canine
+33 | court summons        | summons,court date,to court,in court
+26 | read the rights      | your rights,right to remain,right to an attorney,remain silent
+27 | question             | why did you do,confess,admit
+28 | engine off           | engine,ignition,the key,your key,the car + off,give me
+32 | gun permit           | permit
+25 | weapon pat-down      | pat you,pat down,frisk
 11 | release              | free to go,you can go,you may go,can leave,let you go,letting you,releasing you,have a nice day,have a good day
 20 | leave the place      | leave,out of here,move along,go away,go home,walk away,get lost,off the property,off this property,have to go,need to go
 21 | calm down            | calm,relax,settle down,break it up
@@ -19,7 +33,7 @@
 10 | into the car         | in the car,into the car,get in,in the back
 13 | drug test            | drug,open your mouth
 14 | balance test         | balance,walk the line,walk in a straight,straight line
-4  | search them          | search you,pat you,empty your,search,your pockets
+4  | search them          | search you,empty your,search,your pockets
 16 | where from           | coming from,where are you,where were you,are you going,are you headed
 19 | write a ticket       | ticket,citation,fine you
 1  | ask for ID           | i d,identification,license,licence,registration,papers,your name,documents
@@ -32,7 +46,7 @@
 > show me your i d / show me some i d / can i see your i d / may i see your i d / i need to see your i d / give me your i d / i d please / your i d / show me your identification / identification please / driver's license / show me your license / license and registration / license and registration please / show me your papers / show me your documents / what's your name / what is your name
 > you're under arrest / you are under arrest / i'm arresting you / under arrest / turn around / put your hands behind your back / hands behind your back / i'm going to cuff you / you're in custody
 > hands up / put your hands up / show me your hands / let me see your hands / hands in the air / surrender / give up / drop the weapon / drop the gun / drop your weapon / freeze / don't move / get on the ground
-> i'm going to search you / i'll search you / i need to search you / let me search you / i'm going to pat you down / empty your pockets / what's in your pockets
+> i'm going to search you / i'll search you / i need to search you / let me search you / empty your pockets / what's in your pockets
 > i'm going to search your car / i'm going to search your vehicle / i'm searching your car / i'll search the vehicle / search the car / search the vehicle / open the trunk / i'm going to check the trunk
 > can i search your car / can i search your vehicle / may i search your car / may i search your vehicle / can i look in your car / can i check your trunk / do you mind if i search your car / mind if i look in your vehicle
 > get out of the car / get out of the vehicle / step out of the car / step out of the vehicle / out of the car / step out
@@ -53,3 +67,11 @@
 > have you been drinking / have you had anything to drink / did you drink any alcohol / are you drunk
 > do you have anything illegal / anything illegal on you / do you have any weapons / do you have any drugs / are you carrying anything / anything illegal in the car
 > i'm writing you a ticket / i'm giving you a ticket / you're getting a ticket / here's your ticket / i'm issuing a citation
+> the dog will search you / the dog is going to check you / police dog
+> this is a court summons / you have to go to court / i'm giving you a summons
+> i'm reading you your rights / you have the right to remain silent / you have the right to an attorney
+> why did you do it / why did you do this / confess / admit it
+> turn off the engine / turn the engine off / turn off the car / give me the key / give me your keys
+> do you have a gun permit / do you have a permit / show me your permit / gun permit
+> i'm going to frisk you / i'm going to pat you down / pat down
+> sit / dog sit / sit boy / lie down / dog lie down / dog stay / stay boy / dog wait / dog follow me / dog come here / come here boy / heel / dog heel / get him / get them / dog attack / attack / speak / dog bark / bark

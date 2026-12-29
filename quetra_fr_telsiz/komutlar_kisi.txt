@@ -2,6 +2,19 @@
 # numara | ad | kelimeler          virgül: biri yeter     +: hepsi gerekli     ilk uyan satır geçerli
 # Kelimenin başı yeter: "kimli" hem "kimlik" hem "kimliğini" ile uyar.
 
+35 | köpek: otur          | otur
+36 | köpek: yat           | yat
+39 | köpek: yakala        | yakala,saldır
+40 | köpek: havla         | havla,abla,hala,köpek konuş,köpek ses
+37 | köpek: bekle         | köpek,oğlum + bekle,dur,kal
+38 | köpek: takip et      | köpek,oğlum + takip,gel,yanıma
+34 | köpek koklasın       | köpek
+33 | mahkeme celbi        | mahkeme
+26 | haklarını oku        | hakların,hakkın,hakkına,sessiz kal,avukat
+27 | sorguya çek          | itiraf,neden yaptın,niye yaptın,suçunu
+28 | kontağı kapat        | kontağı,kontak,motoru,anahtar + kapat,çıkar,bana ver
+32 | silah ruhsatı        | silah + ruhsat
+25 | silah yoklaması      | yokla,yoklu
 11 | serbest bırak        | serbest,gidebilir,gidebil,çözüyorum,iyi günler dilerim,yolun açık
 20 | mekandan uzaklaştır  | terk,ayrı,uzaklaş,defol,dağıl
 20 | mekandan uzaklaştır  | buradan,burdan,burayı,mekandan,dükkandan,dışarı + git,gid,çık,boşalt
@@ -29,7 +42,7 @@
 9  | bekle                | dur,bekle,gitme,kaçma,burada kal,bir dakika,bakar mısın,merhaba,iyi günler,affedersin,kenara çek,sağa çek
 
 # Tanınacak cümleler (kelimeler serbestçe birleşebilir). Konuşma modeli bazı kelimeleri bilmez;
-# onların yerine aynı sesi veren parçalar yazılıdır: "tutukluyorum" = "tutuklu yorum".
+# onların yerine aynı sesi veren parçalar yazılıdır: "tutukluyorum" = "tutuklu yorum", "havla" = "abla".
 > polis / hemen / lütfen / şimdi / hey / sen / tamam / bana / beni / seni / burada / şuraya
 > kimlik göster / kimliğini göster / kimliğini ver / kimliğini görebilir miyim / kimlik lütfen / kimliğin nerede / kimlik / ehliyeti göster / ehliyet ve ruhsat / ehliyet / belgelerini göster / adın ne
 > seni tutuklu yorum / tutuklu yorum / tutuklu sun / tutuklu olsun / tutuklandı / tutuklama / seni gözaltına alıyorum / gözaltında sın / gözaltında / arkanı dön / ellerini arkada birleştir / kelepçe / kelepçeli yorum
@@ -55,3 +68,11 @@
 > alkol aldın mı / içki içtin mi / alkol kullandın mı
 > yasadışı bir şey var mı / üstünde ne var / silah var mı / üstünde silah var mı / uyuşturucu var mı
 > ceza yazıyorum / sana ceza yazıyorum / ceza kesiyorum / ceza yazacağım
+> köpek / köpek arasın / köpek kontrol etsin / köpek seni kontrol edecek
+> seni mahkemeye çağırıyorum / mahkemeye çağırıyorum / mahkemeye geleceksin / seni mahkemeye veriyorum
+> haklarını okuyorum / sessiz kalma hakkına sahipsiniz / sessiz kalma hakkın var / avukat tutma hakkın var
+> bunu neden yaptın / neden yaptın / niye yaptın / itiraf et / suçunu itiraf et
+> kontak kapat / anahtarı kontaktan çıkar / motoru kapat / anahtarı bana ver
+> silah ruhsatı var mı / silah ruhsatını göster / silah ruhsatı
+> silah yoklaması / silah yoklaması yapacağım / yoklama yapacağım / yoklama yapıyorum
+> otur / köpek otur / otur oğlum / yat / köpek yat / yat oğlum / köpek bekle / köpek dur / köpek burada kal / bekle oğlum / köpek takip et / köpek beni takip et / köpek gel / köpek yanıma gel / gel oğlum / yakala / köpek yakala / yakala oğlum / köpek saldır / abla / köpek abla / köpek hala / köpek konuş / köpek ses ver

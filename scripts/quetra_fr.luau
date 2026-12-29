@@ -7,6 +7,8 @@
 --   E iki kez  onundeki kisiyle etkilesim    E basili + nisan  sesli ikaz, teslim ol
 --   T basili  telsize kendi sesinle konus (QUETRA_TELSIZ programi acikken)
 --   N basili  karsindaki kisiye kendi sesinle komut ver (ayni program)
+--   M  olay yeri sayfasi    Alt + M  trafigi durdur / ac
+--   P basili  acil yardim cagrisi    Z  el radari    (uclu ayarlardan degisir)
 --
 -- Yanindaki dosyalar: lib/vd_data.luau (isim, arac, suc listeleri), lib/vd_calls.luau
 -- (telsiz cagrilari), lib/vd_raids.luau (baskinlar) ve digerleri. VISE hepsini kendisi yukler.
@@ -146,6 +148,10 @@ function Task.drive_to(ped: any, veh: any, x: number, y: number, z: number, mps:
 end
 function Task.hands_up(ped: any, facing: any)
     nat("TASK::TASK_HANDS_UP", "h,i32,h,i32,i32->", ped, 30000, facing, -1, 0)
+end
+-- off: anahtar alindi, surucu yeniden calistiramaz
+function Task.engine(veh: any, on: boolean)
+    nat("VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", veh, on, on, not on)
 end
 function Task.stand(ped: any, ms: number)
     local v = vehicle_of(ped)
@@ -331,7 +337,8 @@ local function store(key: string, value: any)
 end
 
 local stats: { [string]: number } = {}
-local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, voice = true, dept = 1, division = 1, lang = require("vd_dil").lang }
+local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, voice = true, dept = 1, division = 1, lang = require("vd_dil").lang,
+    cam = false, key_scene = "M", key_panic = "P", key_gun = "Z" }
 function D.lang.use(lang: string)
     OPT.lang = if lang == "en" then "en" else "tr"
     D.lang.set(OPT.lang == "en")
@@ -605,13 +612,16 @@ end
 
 -- Bizden biri mi (destek, ekip surucusu, teslim edilen)?
 local function is_ours(ped: any): boolean
+    if S.k9 ~= nil and S.k9.has(ped) then
+        return true
+    end
     for _, o in ipairs(S.officers) do
         if o.ped == ped then
             return true
         end
     end
     for _, u in ipairs(S.units) do
-        if u.driver == ped or u.mate == ped or u.cargo == ped or u.walker == ped or u.patient == ped then
+        if u.driver == ped or u.mate == ped or u.cargo == ped or u.walker == ped or u.patient == ped or (u.more ~= nil and table.find(u.more, ped) ~= nil) then
             return true
         end
     end
@@ -949,6 +959,12 @@ function Sub.finish(s: any, result: string, keep: boolean?)
     end
     s.result = result
     Sub.stay(s)
+    if s.keys then
+        s.keys = nil
+        if exists(s.veh) then
+            Task.engine(s.veh, true) -- anahtar geri verilir
+        end
+    end
     local i = table.find(S.subs, s)
     if i ~= nil then
         table.remove(S.subs, i)
@@ -1001,6 +1017,12 @@ function Sub.flee(s: any)
     s.guilty, s.ran = true, true
     Sub.offence(s, "polisten kaçma", true)
     s.valid.reckless = true
+    if s.keys and vehicle_of(s.ped) ~= nil then -- anahtar memurda: araci birakip kosar
+        Sub.order_out(s)
+        s.next_state = "fleeing"
+        note("Araç çalışmıyor, şüpheli inip kaçıyor!", "Telsiz")
+        return
+    end
     Sub.set(s, "fleeing")
     if vehicle_of(s.ped) ~= nil then
         S.pursuit, s.chased = s, true
@@ -1057,7 +1079,7 @@ function Sub.book(s: any, at_station: boolean)
             p += 0.14
         end
     end
-    p += (if s.ran then 0.15 else 0) + (if at_station then 0.08 else 0) - (if s.tainted then 0.35 else 0)
+    p += (if s.ran then 0.15 else 0) + (if at_station then 0.08 else 0) - (if s.tainted then 0.35 else 0) + S.case_weight(s)
     bump("arrests")
     log_report("Tutuklama: " .. s.id.name .. " (" .. text .. ")")
     if legit then
@@ -1083,7 +1105,7 @@ function Sub.hand_over(s: any, field: boolean?)
     table.insert(S.leaving, l)
     Sub.finish(s, "arrested", true)
     Sub.book(s, not field)
-    spawn_ped(D.PEDS.officer, P.x - P.fx * 7, P.y - P.fy * 7, P.z, function(ped)
+    spawn_ped(D.PEDS[dept().crew or "officer"], P.x - P.fx * 7, P.y - P.fy * 7, P.z, function(ped)
         if ped ~= nil then
             l.officer = ped
             Task.friend(ped)
@@ -1149,9 +1171,13 @@ local function tick_leaving()
     end
     for i = #S.bodies, 1, -1 do
         local b = S.bodies[i]
-        if now - b.since > (if b.busy then 400 else 180) or not exists(b.ped) then
+        if now - b.since > (if b.busy then 400 elseif b.saved then 75 else 180) or not exists(b.ped) then
             table.remove(S.bodies, i)
             if exists(b.ped) then
+                if b.saved and not dead(b.ped) then
+                    Task.block(b.ped, false)
+                    Task.wander(b.ped)
+                end
                 cast:release(b.ped)
             end
         end
@@ -1263,6 +1289,10 @@ end
 -- Aracla pesimizden gelir.
 STEP.convoy = function(s, _dt, d)
     local v = vehicle_of(s.ped)
+    if s.keys and v ~= nil then
+        s.keys = nil
+        Task.engine(v, true)
+    end
     if v == nil then
         Sub.set(s, "hands")
     elseif d > 250 then
@@ -1447,7 +1477,7 @@ STEP.cuffing = function(s, _dt, d)
     elseif s.act == 3 and now - s.lock_at > 3.4 then
         Task.cuffs(s.ped, true)
         Sub.set(s, "cuffed")
-        say("Sen", "Tutuklusun. Sessiz kalma hakkına sahipsin.")
+        say("Sen", "Tutuklusun.")
     end
 end
 
@@ -1563,6 +1593,40 @@ end
 
 local Unit = {}
 
+-- Secili birimin memurlari ve araci (kaplamasi birimine uyar).
+function Unit.crew(d: any?): { string }
+    return D.PEDS[(d or dept()).crew or "officer"]
+end
+function Unit.car(d: any?, key: string?): any
+    local who = d or dept()
+    local k = key or pick(who.cars)
+    local car, paint = D.CARS[k], who.paint
+    return if paint ~= nil and paint[k] ~= nil then { car[1], car[2], paint[k] } else car
+end
+-- heavy: ozel harekat, karabinayla
+function Unit.arm(ped: any, heavy: boolean?)
+    NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
+    if heavy then
+        nat("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32->i32", ped, D.SWAT_KIT[1], 1)
+        nat("WEAPON::_SET_PED_INFINITE_AMMO_ALL", "h,b->", ped, true)
+    end
+end
+-- Icindeki herkes iner ve destek memuru olur.
+function Unit.unload(u: any)
+    local out = { u.driver, u.mate }
+    for _, m in ipairs(u.more or {}) do
+        table.insert(out, m)
+    end
+    u.driver, u.mate, u.more = nil, nil, nil
+    for _, ped in pairs(out) do
+        if alive(ped) then
+            Task.leave_car(ped)
+            table.insert(S.officers, { ped = ped, since = now, act = now + 2.5 })
+        end
+    end
+    u.role, u.since = "empty", now
+end
+
 -- o: car (D.CARS satiri ya da { ad, model, kaplamalar }), role, crew, mate, near, far,
 -- x, y, z, heading, siren. Basarisiz olursa done(nil).
 function Unit.spawn(o: { [string]: any }, done: (any) -> ())
@@ -1581,7 +1645,7 @@ function Unit.spawn(o: { [string]: any }, done: (any) -> ())
         end
         paint_police(veh, o.car)
         local u: { [string]: any } = { veh = veh, role = o.role, since = now, act = 0, trap = o.trap }
-        spawn_ped(o.crew or D.PEDS.officer, x + 4, y + 4, z, function(ped)
+        spawn_ped(o.crew or Unit.crew(), x + 4, y + 4, z, function(ped)
             if ped == nil then
                 drop_loose(veh)
                 done(nil)
@@ -1598,12 +1662,12 @@ function Unit.spawn(o: { [string]: any }, done: (any) -> ())
                 Task.brake(ped, veh, 1500)
             end
             if o.armed then
-                NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
+                Unit.arm(ped, o.heavy)
             end
             siren(veh, o.siren == true)
             table.insert(S.units, u)
             if o.mate then
-                spawn_ped(if type(o.mate) == "table" then o.mate else (o.crew or D.PEDS.officer), x - 4, y - 4, z, function(m)
+                spawn_ped(if type(o.mate) == "table" then o.mate else (o.crew or Unit.crew()), x - 4, y - 4, z, function(m)
                     if m == nil then
                         return
                     end
@@ -1617,8 +1681,30 @@ function Unit.spawn(o: { [string]: any }, done: (any) -> ())
                         Task.put_in(m, veh, 0)
                     end
                     if o.armed then
-                        NpcDirector.give_loadout(m, NpcDirector.LOADOUTS.POLICE_OFFICER)
+                        Unit.arm(m, o.heavy)
                     end
+                end)
+            end
+            for seat = 1, o.more or 0 do -- arka koltuklar
+                spawn_ped(o.crew or Unit.crew(), x + (if seat == 1 then 6 else -6), y - 6, z, function(m)
+                    if m == nil then
+                        return
+                    end
+                    Task.friend(m)
+                    if u.gone then
+                        Partner.send_off(m)
+                        return
+                    end
+                    if o.armed then
+                        Unit.arm(m, o.heavy)
+                    end
+                    if u.role == "empty" then -- arac coktan vardi
+                        table.insert(S.officers, { ped = m, since = now, act = now })
+                        return
+                    end
+                    u.more = u.more or {}
+                    table.insert(u.more, m)
+                    Task.put_in(m, veh, seat)
                 end)
             end
             done(u)
@@ -1639,6 +1725,15 @@ function Unit.drop(u: any)
         local h = u[k]
         if exists(h) then
             if k ~= "cargo" and vehicle_of(h) == nil then
+                Partner.send_off(h)
+            else
+                cast:release(h)
+            end
+        end
+    end
+    for _, h in ipairs(u.more or {}) do
+        if exists(h) then
+            if vehicle_of(h) == nil then
                 Partner.send_off(h)
             else
                 cast:release(h)
@@ -1666,11 +1761,12 @@ Traps = require("vd_traps")({
     nat = nat, exists = exists, pos = pos, speed = speed, vehicle_of = vehicle_of, road_node = road_node, ground_at = ground_at,
     Map = Map, Props = Props, note = note, chance = chance, burst = burst, now = function() return now end,
     unit = function(t, x, y, z, h)
-        Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "block", armed = true, siren = true, x = x, y = y, z = z, heading = h, trap = t }, function() end)
+        Unit.spawn({ car = Unit.car(), role = "block", armed = true, siren = true, x = x, y = y, z = z, heading = h, trap = t }, function() end)
     end,
 })
 
 local ROLE: { [string]: (any) -> () } = {}
+local on_foot_backup: ({ string }, number) -> ()
 
 -- Takip ekibi: arac kovalar, supheli inince ekip de iner.
 ROLE.chase = function(u)
@@ -1694,14 +1790,7 @@ ROLE.chase = function(u)
     end
     u.busy_at = now
     if vehicle_of(job.ped) == nil and job_d < 35 then
-        for _, k in ipairs({ "driver", "mate" }) do
-            if alive(u[k]) then
-                Task.leave_car(u[k])
-                table.insert(S.officers, { ped = u[k], since = now, act = now + 2 })
-            end
-            u[k] = nil
-        end
-        u.role, u.since = "empty", now
+        Unit.unload(u)
         return
     end
     if now >= u.act then
@@ -1710,6 +1799,31 @@ ROLE.chase = function(u)
         if x ~= nil then
             Task.drive_to(u.driver, u.veh, x, y, z, math.clamp(18 + job_d / 4, 18, 42), DRIVE_WILD, 5.0)
         end
+    end
+end
+
+-- Yanina gelen destek: aracini arkaya park eder, memurlar inip oyuncunun yanina gelir.
+ROLE.assist = function(u)
+    for _, s in ipairs(S.subs) do
+        if s.state == "fleeing" and vehicle_of(s.ped) ~= nil then -- bu arada kovalamaca basladi
+            u.role, u.since, u.act = "chase", now, 0
+            siren(u.veh, true)
+            return
+        end
+    end
+    local vx, vy = pos(u.veh)
+    local d = if vx ~= nil then WorldNav.dist2d(u.gx, u.gy, vx, vy) else 0
+    local age = now - u.since
+    u.slow = if d < 35 and age > 5 and speed(u.veh) < 1 then (u.slow or 0) + 0.2 else 0
+    if d < 7 or u.slow > 2 or (age > 40 and dist_to(u.veh) < 80) then
+        Task.brake(u.driver, u.veh, 60000)
+        Unit.unload(u)
+    elseif age > 40 then
+        on_foot_backup(u.crew or Unit.crew(), 2)
+        Unit.leave(u)
+    elseif now >= u.act then
+        u.act = now + 1.2
+        Task.drive_to(u.driver, u.veh, u.gx, u.gy, u.gz, if d < 40 then 8.0 elseif u.fast then 28.0 else 18.0, DRIVE_WILD, 3.0)
     end
 end
 
@@ -1792,7 +1906,7 @@ function Unit.walk_in(u: any, s: any)
             break
         end
     end
-    spawn_ped(D.PEDS.officer, x, y, z, function(ped)
+    spawn_ped(Unit.crew(), x, y, z, function(ped)
         if ped == nil then
             u.walker = false
             return
@@ -2236,13 +2350,13 @@ local function ready(key: string, wait: number): boolean
     return true
 end
 
-local function on_foot_backup(models: { string }, count: number)
+function on_foot_backup(models: { string }, count: number)
     for i = 1, count do
         local side = (i - (count + 1) / 2) * 4
         spawn_ped(models, P.x - P.fx * 22 + P.fy * side, P.y - P.fy * 22 - P.fx * side, P.z, function(ped)
             if ped ~= nil then
                 Task.friend(ped)
-                NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
+                Unit.arm(ped, models == D.PEDS.swat or models == D.PEDS.heavy)
                 table.insert(S.officers, { ped = ped, since = now, act = 0 })
             end
         end)
@@ -2262,9 +2376,9 @@ function Radio.patrol()
         return
     end
     say("Merkez", callsign() .. ", anlaşıldı. Devriye aracı yolda, kod 3.", nil, { v = "Anlaşıldı. Devriye aracı yolda, kod 3." })
-    Unit.spawn({ car = D.CARS[pick(dept().cars)], role = "chase", mate = true, armed = true, siren = true, near = 80, far = 170 }, function(u)
+    Unit.spawn({ car = Unit.car(), role = "chase", mate = true, armed = true, siren = true, near = 80, far = 170 }, function(u)
         if u == nil then
-            on_foot_backup(D.PEDS.officer, 2)
+            on_foot_backup(Unit.crew(), 2)
         end
     end)
 end
@@ -2272,8 +2386,58 @@ end
 function Radio.foot()
     if ready("foot", 45) then
         say("Merkez", "Anlaşıldı, iki memur bulunduğun yere geliyor.")
-        on_foot_backup(D.PEDS.officer, 2)
+        on_foot_backup(Unit.crew(), 2)
     end
+end
+
+-- Oyuncunun yanina gelip park edecek arac. fast: siren ve yuksek hiz
+-- o: car, crew, more (arka koltuktakiler), heavy (ozel harekat), back (arkadaki sira, metre)
+function Radio.assist(fast: boolean, o: any?)
+    local w = o or {}
+    local crew = w.crew or Unit.crew()
+    local ax, ay, az = P.x, P.y, P.z
+    if P.last_veh ~= nil and dist_to(P.last_veh) < 30 then
+        ax, ay, az = pos(P.last_veh)
+        if ax == nil then
+            ax, ay, az = P.x, P.y, P.z
+        end
+    end
+    local L = Unit.lane(ax, ay, az, 60)
+    local x, y, z, h
+    if L ~= nil and L.from ~= nil then
+        x, y, z, h = L.from[1], L.from[2], L.from[3], L.from[4]
+    end
+    Unit.spawn({ car = w.car or Unit.car(), role = "assist", crew = crew, mate = true, more = w.more, heavy = w.heavy, armed = true, siren = true, near = 80, far = 160, x = x, y = y, z = z, heading = h }, function(u)
+        if u == nil then
+            on_foot_backup(crew, 2 + (w.more or 0))
+            return
+        end
+        u.fast, u.crew = fast, crew
+        u.gx, u.gy, u.gz = ax, ay, az
+        if L ~= nil then -- oyuncunun aracinin arkasi
+            local back = w.back or 9
+            u.gx, u.gy = ax - L.dx * back, ay - L.dy * back
+        end
+    end)
+end
+function Radio.stop_backup()
+    if ready("assist", 40) then
+        say("Merkez", "Anlaşıldı, durdurma için bir ekip arkana geliyor.")
+        Radio.assist(false)
+    end
+end
+function Radio.panic()
+    if not ready("panic", 90) then
+        return
+    end
+    say("Merkez", "Dikkat! Memur yardım istiyor! Bütün birimler, kod 3!", 5)
+    log_report("Acil yardım çağrısı: " .. (S.area or "Leonida"))
+    -- Granger ile dort kisilik tam techizatli ozel harekat, arkasindan Vice City polisi
+    local vcpd = D.DEPARTMENTS[1]
+    Radio.assist(true, { car = D.CARS.granger, crew = D.PEDS.heavy, more = 2, heavy = true })
+    Motion.after(2.5, function()
+        Radio.assist(true, { car = Unit.car(vcpd, "stanier"), crew = Unit.crew(vcpd), back = 18 })
+    end)
 end
 
 function Radio.swat()
@@ -2393,8 +2557,17 @@ function Radio.ambulance()
         vise.log(string.format("quetra_fr: ambulans yola cikti, %s, yaraliya %.0f m, yarali %s", if L == nil or L.from == nil then "serit bulunamadi" elseif L.hidden then "ayni serit, gorunmeden" else "ayni serit, gorunur", if x ~= nil then WorldNav.dist2d(x, y, gx, gy) else -1, if goal ~= nil then "bulundu" else "yok"))
     end)
 end
-function Radio.tow()
+-- want: cekilecek belirli arac (yoksa bekleyenlerden biri)
+function Radio.tow(want: any)
     local goal, entry = nil, nil
+    if want ~= nil then
+        if not exists(want) or now < (S.ready.tow or 0) then
+            ready("tow", 30)
+            return
+        end
+        claim(want)
+        table.insert(S.impound, { veh = want, since = now })
+    end
     for _, v in ipairs(S.impound) do
         if not v.busy and dist_to(v.veh) < 80 then
             goal, entry = v.veh, v
@@ -2744,7 +2917,7 @@ end
 
 function K.officer(c: any, dx: number, dy: number)
     local x, y, z = place(c, dx, dy)
-    spawn_ped(D.PEDS.officer, x, y, z, function(ped)
+    spawn_ped(Unit.crew(), x, y, z, function(ped)
         if ped ~= nil then
             Task.friend(ped)
             NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
@@ -2800,7 +2973,7 @@ function K.swat(c: any, count: number, back: number?)
                 Partner.send_off(ped)
                 return
             end
-            NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER)
+            Unit.arm(ped, true)
             table.insert(S.officers, { ped = ped, since = now, act = now + 3, team = c })
         end)
     end
@@ -2824,7 +2997,12 @@ for _, def in ipairs(raids) do
     table.insert(CALLS, def)
 end
 
+Unit.gear = require("vd_gear")({ nat = nat, P = P, note = note, now = function() return now end })
 local Outfit = require("vd_outfit")({
+    dressed = function(u)
+        Unit.scene.put_away() -- radar elde kalmasin
+        Unit.gear.wear(u)
+    end,
     nat = nat,
     note = note,
     player = function()
@@ -3129,7 +3307,7 @@ end
 
 -- Durdurma tusu --------------------------------------------------------------------------------------------------
 
-local function stop_vehicle(veh: any, drv: any)
+local function stop_vehicle(veh: any, drv: any, clocked: number?)
     local s = Sub.find(drv)
     if s ~= nil then
         if s.state == "idle" then
@@ -3139,7 +3317,7 @@ local function stop_vehicle(veh: any, drv: any)
         end
         return
     end
-    local kmh = speed(veh) * 3.6
+    local kmh = math.max(speed(veh) * 3.6, clocked or 0)
     s = Sub.new(drv, "pulling", { veh = veh })
     if kmh > CFG.speed_limit then
         s.speeding = math.floor(kmh)
@@ -3156,6 +3334,12 @@ local function press_stop()
         else
             note("Önünde durdurulacak araç yok")
         end
+        return
+    end
+    local fast, fast_drv, kmh = Unit.scene.clocked()
+    if fast ~= nil and Sub.find(fast_drv) == nil then -- el radarina takilan
+        Motion.play(P.ped, Motion.HALT, 2.4)
+        stop_vehicle(fast, fast_drv, kmh)
         return
     end
     -- once zaten ilgilendigimiz biri
@@ -3545,6 +3729,101 @@ function Act.board(s: any)
     end)
 end
 
+-- 3.3.0: ek islemler, K-9 ve olay yeri
+Act.more = require("vd_acts")({
+    S = S, P = P, Sub = Sub, Act = Act, Motion = Motion, Task = Task, D = D, say = say, note = note, chance = chance, pick = pick, row = row,
+    vehicle_of = vehicle_of, radio = Hand.radio, nerve = function() return LEVEL[OPT.level][2] end,
+    cloned = function(rec)
+        if rec.cloned == nil then
+            rec.cloned = not rec.stolen and chance(0.04)
+        end
+        return rec.cloned
+    end,
+    court = function(s, charges)
+        local text = table.concat(charges, ", ")
+        bump("tickets")
+        table.insert(cases, { n = s.id.name, c = text, p = math.clamp(0.45 + (if s.seen.found or s.seen.breath_bad then 0.2 else 0) + (if s.seen.talked_all then 0.1 else 0)
+            - (if s.tainted then 0.35 else 0), 0.05, 0.9), at = stats.seconds + math.random(180, 480) })
+        store("dava", cases)
+        log_report("Mahkeme celbi: " .. s.id.name .. " (" .. text .. ")")
+        award(18, s.id.name .. " mahkemeye çağrıldı")
+        if s.id.wanted ~= nil then
+            note("Bıraktığın kişinin bir suçu vardı...")
+        end
+    end,
+})
+S.case_weight = Act.more.weight
+S.k9 = require("vd_k9")({
+    nat = nat, S = S, P = P, D = D, Sub = Sub, Task = Task, Motion = Motion, say = say, note = note, chance = chance, spawn = spawn_ped, ready = ready,
+    exists = exists, alive = alive, vehicle_of = vehicle_of, gap = gap, dist_to = dist_to, now = function() return now end,
+    send_off = Partner.send_off, arm = function(ped) NpcDirector.give_loadout(ped, NpcDirector.LOADOUTS.POLICE_OFFICER) end,
+    release = function(ped) cast:release(ped) end,
+})
+Unit.scene = require("vd_scene")({
+    nat = nat, exists = exists, alive = alive, dead = dead, pos = pos, speed = speed, P = P, S = S, Task = Task, Props = Props, Motion = Motion, UI = UI, Hud = Hud, T = T, Map = Map,
+    Attach = require("vd_attach")({ nat = nat, pos = pos }), empty_hands = Unit.gear.empty_hands,
+    say = say, note = note, chance = chance, row = row, page_row = page_row, now = function() return now end, NORMAL = DRIVE_NORMAL, limit = CFG.speed_limit,
+    key_stop = CFG.key_stop, vehicle_of = vehicle_of, vehicles_around = vehicles_around, vehicle_ahead = vehicle_ahead, seat_ped = seat_ped, dist_to = dist_to,
+    is_ours = is_ours, is_cop = Partner.is_cop, subject = Sub.find, ground_at = ground_at, everyone = Unit.everyone, state = Unit.state, health = Unit.health,
+    identity = identity, car_record = car_record, tell_plate = Act.tell_plate, busy = Act.busy, radio = Hand.radio, k9 = S.k9, report = log_report, award = award,
+    tow = function(v) Radio.tow(v) end, panic = function() Unit.scene.call_panic() end,
+    key_of = function(k) return if OPT[k] == "-" then "kapalı" else OPT[k] end,
+    cam = function() return S.duty and OPT.cam end,
+    cam_text = function() return T("VÜCUT KAMERASI") .. "  " .. callsign() .. "  " .. clock() end,
+    unit_car = function(v)
+        for _, u in ipairs(S.units) do
+            if u.veh == v then
+                return true
+            end
+        end
+        return S.loose[v] ~= nil
+    end,
+    -- saglik ekibinin isi ya da hala tehlikeli olan biri
+    with_medics = function(ped)
+        for _, u in ipairs(S.units) do
+            if u.patient == ped or (u.role == "medic" and u.goal_ent == ped and u.stage ~= nil and u.stage ~= "drive") then
+                return true
+            end
+        end
+        local s = Sub.find(ped)
+        return s ~= nil and (s.state == "hostile" or s.state == "fleeing")
+    end,
+    heal = function(ped, was_dead)
+        Unit.medic.aid(ped, if was_dead then 0.6 else 1)
+        if is_ours(ped) or Sub.find(ped) ~= nil then
+            return
+        elseif not was_dead then
+            Task.block(ped, false)
+            Task.wander(ped)
+            return
+        end
+        claim(ped)
+        Task.block(ped, true)
+        Task.stand(ped, 70000)
+        for _, b in ipairs(S.bodies) do
+            if b.ped == ped then
+                b.saved, b.since = true, now
+                return
+            end
+        end
+        table.insert(S.bodies, { ped = ped, since = now, saved = true })
+    end,
+    ticketed = function(r)
+        bump("tickets")
+        log_report("Park cezası: " .. r.plate .. ", $60")
+        award(5, "Park cezası yazıldı")
+    end,
+})
+function Unit.scene.call_panic()
+    say("Sen", "Acil yardım! Memur yardım istiyor!", nil, { now = true })
+    Hand.radio()
+    Radio.panic()
+end
+Hud.extra = function()
+    Radar.draw()
+    Unit.scene.draw()
+end
+
 -- Plaka okuyucu -----------------------------------------------------------------------------------------------------------
 
 local function scan_traffic(dt: number)
@@ -3655,6 +3934,8 @@ local function clear_scene()
     S.officers, S.leaving, S.homebound, S.cars, S.bodies, S.impound, S.loose = {}, {}, {}, {}, {}, {}, {}
     S.pursuit, S.air_until, S.partner_wait = nil, nil, nil
     Traps.clear()
+    S.k9.clear()
+    Unit.scene.clear()
     Motion.clear()
     Hand.clear()
     Radar.reset()
@@ -3835,6 +4116,7 @@ local function subject_page(): (string, { any })
                         end
                     end, if s.seen.consent then (if s.consent then "izin var" else "izin yok") else nil, true))
                 end
+                table.insert(q, 4, row("Silah ruhsatın var mı?", function() Act.more.permit(s) end, if s.seen.permit then "soruldu" else nil, true))
                 return "Soru sor", q
             end))
             table.insert(rows, page_row("Testler", function()
@@ -3866,14 +4148,33 @@ local function subject_page(): (string, { any })
             end)
         end
     end
+    if by_car and s.car ~= nil then
+        table.insert(rows, page_row("Araç kontrolü", Act.more.car_page(s)))
+    end
     if on_foot or HELD[st] and st ~= "in_car" then
         test("Üstünü ara", "search", Act.search)
+        if s.seen.search == nil then
+            test("Silah yoklaması yap", "frisk", Act.more.frisk)
+        end
+    end
+    if HELD[st] and st ~= "cuffing" then
+        test("Haklarını oku", "rights", Act.more.rights, "okundu")
+        test("Sorguya çek", "confess", Act.more.interrogate, "itiraf etti")
+    end
+    if S.k9.active() then
+        if on_foot or st == "cuffed" or st == "follow" then
+            test("Köpek kişiyi koklasın", "k9", S.k9.sniff_person)
+        end
+        if s.car ~= nil and exists(s.veh) then
+            test("Köpek aracı koklasın", "k9_car", function() S.k9.sniff_car(s.veh, s.car, s) end)
+        end
     end
     if s.car ~= nil and (on_foot or st == "cuffed" or st == "follow") then
         test("Aracı ara", "search_car", Act.search_car)
     end
     if (on_foot or by_car) and not s.extra then
         table.insert(rows, page_row("Ceza yaz", ticket_page))
+        add("Mahkeme celbi yaz", function() Act.more.summons(s) end)
     end
     if on_foot or by_car then
         add(if s.extra then "Gönder" else "Uyar ve gönder", function()
@@ -4006,13 +4307,17 @@ local function radio_page(): (string, { any })
     end
     table.insert(rows, row("Destek", nil, "EKİPLER"))
     call("Devriye aracı (kod 3)", "Merkez, devriye desteği istiyorum.", Radio.patrol)
+    call("Durdurma desteği", "Merkez, trafik durdurması için destek istiyorum.", Radio.stop_backup)
     call("Yaya destek", "Merkez, bana yaya destek gönderin.", Radio.foot)
+    if not S.k9.active() then
+        call("K-9 ekibi", "Merkez, K-9 ekibi istiyorum.", S.k9.call)
+    end
     call("Özel harekat", "Merkez, özel harekat istiyorum.", Radio.swat)
     if S.pursuit == nil then
         call("Hava desteği", "Merkez, hava desteği istiyorum.", Radio.air, if air_support() then "aktif" else nil)
     end
     call("Ambulans / adli tıp", "Merkez, bulunduğum yere ambulans gönderin.", Radio.ambulance)
-    call("Çekici", "Merkez, bir çekiciye ihtiyacım var.", Radio.tow)
+    call("Çekici", "Merkez, bir çekiciye ihtiyacım var.", function() Radio.tow() end)
     table.insert(rows, row("Çağrı", nil, "MERKEZ"))
     if S.callout == nil then
         call("Yeni çağrı iste", "Merkez, müsaitim. Yeni çağrı var mı?", Radio.callout)
@@ -4042,7 +4347,7 @@ do
         return best
     end
     local ORDERS: { () -> () } = {
-        Radio.patrol, Radio.foot, Radio.swat, Radio.air, Radio.ambulance, Radio.tow, -- 1-6
+        Radio.patrol, Radio.foot, Radio.swat, Radio.air, Radio.ambulance, function() Radio.tow() end, -- 1-6
         function() -- 7: nakil
             local s = nearest(40, function(s) return (s.state == "cuffed" or s.state == "follow") and s.pickup == nil end)
             if s ~= nil then
@@ -4110,6 +4415,10 @@ do
         end,
         go_off_duty, -- 24
     }
+    ORDERS[25], ORDERS[26], ORDERS[27] = S.k9.call, Radio.stop_backup, Radio.panic
+    ORDERS[28] = function() Unit.scene.traffic("stop") end
+    ORDERS[29] = function() Unit.scene.traffic("slow") end
+    ORDERS[30] = function() Unit.scene.traffic(nil) end
     Mic = require("vd_mic")({
         key = CFG.key_ptt, people_key = CFG.key_people, Hand = Hand, Voice = Voice, now = function() return now end,
         command = function(code)
@@ -4130,10 +4439,7 @@ local function swat_page(): (string, { any })
         table.insert(list, row("Oyunda yalnızca erkek modeli var", nil, nil))
     end
     table.insert(list, row("Tam set: ağır zırh + silahlar", function()
-        for _, w in ipairs(D.SWAT_KIT) do
-            nat("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32->i32", P.ped, w, 1)
-        end
-        Outfit.wear(Outfit.SWAT[1])
+        Outfit.wear(Outfit.SWAT[1]) -- silahlari vd_gear verir
     end))
     for _, u in ipairs(Outfit.SWAT) do
         if u.ok == nil then
@@ -4183,11 +4489,17 @@ local function gear_page(): (string, { any })
     end
     table.insert(rows, page_row("Silah dolabı", function()
         local list = {}
+        local swat = Outfit.wearing ~= nil and Outfit.wearing.swat == true
         for _, w in ipairs(D.WEAPONS) do
-            table.insert(list, row(w[1], function()
-                nat("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32->i32", P.ped, w[2], 1)
-                note(w[1] .. " verildi")
-            end, nil, true))
+            if swat or not Unit.gear.heavy(w[2]) then
+                table.insert(list, row(w[1], function()
+                    Unit.gear.hand(w[2])
+                    note(w[1] .. " verildi")
+                end, nil, true))
+            end
+        end
+        if not swat then
+            table.insert(list, row("Uzun namlulular SWAT üniformasıyla gelir", nil, nil))
         end
         return "Silah dolabı", list
     end))
@@ -4215,14 +4527,41 @@ local function settings_page(): (string, { any })
     local function named(v: any): string
         return v.name
     end
+    -- 60% klavyede de olan ve oyunun kullanmadigi tuslar; ayni tus iki isde olursa yer degistirirler
+    local function key(label: string, name: string): any
+        return row(label, function()
+            local list, all = { "M", "P", "Z", "-" }, { "key_scene", "key_panic", "key_gun" }
+            local old = OPT[name]
+            local new = list[(table.find(list, old) or 0) % #list + 1]
+            for _, other in ipairs(all) do
+                if other ~= name and new ~= "-" and OPT[other] == new then
+                    OPT[other] = old
+                end
+            end
+            OPT[name] = new
+            store("ayar", OPT)
+        end, if OPT[name] == "-" then "kapalı" else OPT[name], true)
+    end
     return "Ayarlar", {
+        page_row("Tuşlar", function()
+            return "Tuşlar", {
+                row("Seçilebilir tuşlar", nil, "DEĞİŞTİR"),
+                key("Olay yeri sayfası", "key_scene"), key("Acil yardım (basılı tut)", "key_panic"), key("El radarı aç / kapat", "key_gun"),
+                row("Sabit tuşlar", nil, "BİLGİ"),
+                row("Trafiği durdur / aç", nil, "ALT + " .. (if OPT.key_scene == "-" then "M" else OPT.key_scene)),
+                row("Polis menüsü", nil, CFG.key_menu), row("Telsiz ve destek", nil, CFG.key_radio_with .. " + " .. CFG.key_menu),
+                row("Durdur / teslim ol", nil, CFG.key_stop), row("Çağrıyı kabul et", nil, CFG.key_accept), row("Siren", nil, CFG.key_siren),
+                row("Kişiyle etkileşim", nil, CFG.key_talk .. " x2"), row("Sesli ikaz", nil, "nişan + " .. CFG.key_talk),
+                row("Kendi sesinle telsiz", nil, CFG.key_ptt .. " basılı"), row("Kendi sesinle kişiye komut", nil, CFG.key_people .. " basılı"),
+            }
+        end),
         row("Dil / Language", function()
             D.lang.use(if OPT.lang == "en" then "tr" else "en")
             store("ayar", OPT)
         end, if OPT.lang == "en" then "English" else "Türkçe", true),
         cycle("Teşkilat", "dept", D.DEPARTMENTS, named), cycle("Birim", "division", D.DIVISIONS, named),
         flip("Otomatik çağrılar", "auto"), cycle("Çağrı sıklığı", "rate", RATE, first), cycle("Zorluk", "level", LEVEL, first),
-        cycle("Radar modeli", "radar", Radar.MODELS, function(v) return v end), flip("Plaka okuyucu", "alpr"), flip("Trafik olayları", "ambient"), flip("Ekran paneli", "hud"),
+        cycle("Radar modeli", "radar", Radar.MODELS, function(v) return v end), flip("Plaka okuyucu", "alpr"), flip("Trafik olayları", "ambient"), flip("Ekran paneli", "hud"), flip("Vücut kamerası yazısı", "cam"),
         flip("Konuşma sesleri", "voice"), row("Kendi sesinle telsiz", nil, CFG.key_ptt .. " basılı" .. (if Mic.works then ", açık" else "")),
         row("Kendi sesinle kişiye komut", nil, CFG.key_people .. " basılı" .. (if Mic.works then ", açık" else "")),
     }
@@ -4259,6 +4598,7 @@ local function main_page(): (string, { any })
             Menu.sel, Menu.top = 1, 1
         end, ">", true))
     end
+    table.insert(rows, page_row("Olay yeri", Unit.scene.page, if OPT.key_scene == "-" then nil else OPT.key_scene))
     table.insert(rows, page_row("Telsiz", radio_page, CFG.key_radio_with .. "+" .. CFG.key_menu))
     table.insert(rows, page_row("Ekipman ve araç", gear_page))
     table.insert(rows, row("Bilgisayar", open_computer))
@@ -4487,6 +4827,7 @@ local Contact = require("vd_contact")({
     end,
     show_partners = function() Menu:show(Partner.page) end,
 })
+S.k9.facing = function() return Contact.facing(12, true) end
 local Orders = require("vd_orders")({
     S = S, P = P, Sub = Sub, Act = Act, Motion = Motion, Task = Task, Voice = Voice, D = D, Contact = Contact, ASK = ASK,
     say = say, note = note, pick = pick, dist_to = dist_to, vehicle_of = vehicle_of, cite_hint = cite_hint, press_stop = press_stop,
@@ -4527,6 +4868,40 @@ local function refresh_player(): boolean
     return true
 end
 
+-- Secilebilir tuslar: olay yeri, el radari, acil yardim (basili tutulur)
+function Unit.scene.keys(dt: number)
+    local function hit(name: string): boolean
+        return OPT[name] ~= "-" and vise.input.just_pressed(OPT[name]) == true
+    end
+    if Menu.is_open then
+        if hit("key_scene") and Menu.pages[#Menu.pages] == Unit.scene.page then
+            UI.unfocus(Menu)
+        end
+        return
+    elseif UI.busy() then
+        S.panic_held = 0
+        return
+    end
+    if vise.input.is_down(CFG.key_radio_with) == true then
+        if vise.input.just_pressed(if OPT.key_scene == "-" then "M" else OPT.key_scene) == true then
+            Unit.scene.toggle_traffic()
+            Hand.radio()
+        end
+    elseif hit("key_scene") then
+        Menu:show(Unit.scene.page)
+    elseif hit("key_gun") then
+        Unit.scene.toggle_gun()
+    end
+    if OPT.key_panic ~= "-" and vise.input.is_down(OPT.key_panic) == true then
+        S.panic_held = (S.panic_held or 0) + dt
+        if S.panic_held >= 0.9 and S.panic_held - dt < 0.9 then
+            Unit.scene.call_panic()
+        end
+    else
+        S.panic_held = 0
+    end
+end
+
 local Pace = require("vd_pace")({})
 local function tidy(dt: number)
     second += dt
@@ -4565,6 +4940,7 @@ local slow_tick = Pace.turns(0.2, {
         tick_officers()
         Partner.tick_home()
         tick_units()
+        S.k9.tick()
     end },
     { "cagri", function()
         Traps.tick()
@@ -4572,6 +4948,7 @@ local slow_tick = Pace.turns(0.2, {
         tick_ambient()
     end },
     { "trafik", function(dt) scan_traffic(dt) end },
+    { "olay yeri", function(dt) Unit.scene.tick(dt) end },
     { "polisler", function() Partner.calm() end },
     { "kayitlar", tidy },
 })
@@ -4593,12 +4970,14 @@ local function on_tick(dt: number)
             Outfit.resume(load_table("kiyafet"))
         end
         Pace.run("kiyafet", Outfit.tick, d)
+        Unit.gear.tick()
         Pace.run("araclar", tick_cars)
         Pace.run("hareket", Motion.tick)
         Props.tick()
         Unit.medic.frame()
         Cuffs.tick()
         Motion.card.tick()
+        Hand.full = Unit.scene.gun ~= nil -- sag elde el radari
         Hand.tick(d)
         Voice.on = OPT.voice
         Pace.run("ses", Voice.tick, d)
@@ -4618,6 +4997,7 @@ local function on_tick(dt: number)
             if not is_dead then
                 Mic.people.to.tick()
                 Pace.run("temas", Contact.tick, d, UI.busy())
+                Unit.scene.keys(d)
                 if not UI.busy() then
                     if vise.input.just_pressed(CFG.key_stop) then
                         press_stop()
@@ -4702,4 +5082,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 3.2.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.3.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

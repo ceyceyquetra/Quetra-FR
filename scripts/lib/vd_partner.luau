@@ -214,6 +214,7 @@ return function(K: any): any
             K.arm(ped)
             if t[3] then
                 nat("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32->i32", ped, K.carbine, 1)
+                nat("WEAPON::_SET_PED_INFINITE_AMMO_ALL", "h,b->", ped, true)
             end
             join(ped, t[1])
         end)
