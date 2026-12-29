@@ -105,6 +105,9 @@ return function(K: any): any
     -- opt.ped: konusan kisi   opt.now: siradakileri keser   opt.loud: bagirir
     -- opt.low: baska biri konusunca yarida kalabilir (cagri anonsu)   opt.quiet: yazi gostermez
     function M.say(who: string?, text: string, secs: number?, opt: any)
+        if M.hush and who == "Sen" then
+            return -- oyuncu bunu kendi sesiyle soyledi
+        end
         local o = opt or {}
         local v = o.v
         if v == nil then

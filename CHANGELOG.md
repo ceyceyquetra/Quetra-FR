@@ -1,5 +1,11 @@
 # Sürümler / Changelog
 
+## 2.7.0 - 2026-12-29
+
+- Karşındaki kişiye kendi sesinle komut verebilirsin: N basılı, `QUETRA_TELSIZ.cmd` açıkken. Kimlik, tutuklama, arama, test, soru, ceza ve serbest bırakma dahil 19 komut. / Give orders to the person in front of you with your own voice: hold N while `QUETRA_TELSIZ.cmd` is running. 19 orders, including ID, arrest, searches, tests, questions, tickets and release.
+- Kişiler komutlara sesli cevap veriyor; yeni sesler için `QUETRA_SES_KUR.cmd` dosyasını yeniden çalıştır. / People answer your orders out loud; run `QUETRA_SES_KUR.cmd` again to add the new voices.
+- Düzeltildi: kelepçelenecek kişi kaybolursa oyuncu yürümeye devam edebiliyordu. / Fixed: the player could keep walking if the person about to be cuffed disappeared.
+
 ## 2.6.3 - 2026-12-29
 
 - Telsizle konuşurken yürüyüp koşabilirsin; elde telsiz modeli yok, el yakadaki telsize gider. / You can walk and run while talking on the radio; the hand goes to the collar radio, with no radio model in it.

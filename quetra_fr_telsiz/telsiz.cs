@@ -83,11 +83,13 @@ public static class QuetraTelsiz
 
     public static double SURE = 0.57;
     public static readonly StringBuilder Trace = new StringBuilder();
-    static IntPtr model, rec;
-    static readonly List<QuetraKural> Rules = new List<QuetraKural>();
+    // 0: telsiz, 1: karsidaki kisi. Her birinin kendi kelimeleri ve taniyicisi var.
+    static IntPtr model;
+    static readonly IntPtr[] Recs = new IntPtr[2];
+    static readonly List<QuetraKural>[] Books = { new List<QuetraKural>(), new List<QuetraKural>() };
 
     // Kurallar: "numara | ad | kelime,kelime + kelime,kelime"; "> " ile baslayan satirlar ornek cumleler.
-    static string ReadRules(string file)
+    static string ReadRules(string file, List<QuetraKural> rules)
     {
         List<string> phrases = new List<string>();
         foreach (string raw in File.ReadAllLines(file, Encoding.UTF8))
@@ -102,16 +104,17 @@ public static class QuetraTelsiz
                 string[] w = g.Split(','); for (int i = 0; i < w.Length; i++) w[i] = w[i].Trim();
                 k.Groups.Add(w);
             }
-            Rules.Add(k);
+            rules.Add(k);
         }
         phrases.Add("\"[unk]\"");
         return "[" + string.Join(", ", phrases.ToArray()) + "]";
     }
 
-    public static QuetraKural Understand(string text)
+    public static QuetraKural Understand(string text) { return Understand(text, 0); }
+    public static QuetraKural Understand(string text, int side)
     {
         string said = " " + text.Replace("[unk]", " ").Trim();
-        foreach (QuetraKural k in Rules) if (k.Fits(said)) return k;
+        foreach (QuetraKural k in Books[side]) if (k.Fits(said)) return k;
         return null;
     }
 
@@ -124,15 +127,21 @@ public static class QuetraTelsiz
         Directory.SetCurrentDirectory(Path.GetDirectoryName(modelDir));
         model = vosk_model_new(Utf8(Path.GetFileName(modelDir)));
         if (model == IntPtr.Zero) throw new Exception("konusma modeli acilamadi");
-        rec = vosk_recognizer_new_grm(model, RATE, Utf8(ReadRules(rules)));
-        if (rec == IntPtr.Zero) throw new Exception("taniyici acilamadi");
-        vosk_recognizer_set_words(rec, 1);
+        Open(rules, 0);
     }
+    static void Open(string rules, int side)
+    {
+        Recs[side] = vosk_recognizer_new_grm(model, RATE, Utf8(ReadRules(rules, Books[side])));
+        if (Recs[side] == IntPtr.Zero) throw new Exception("taniyici acilamadi");
+        vosk_recognizer_set_words(Recs[side], 1);
+    }
+    public static void LoadPeople(string rules) { Open(rules, 1); }
 
     // Deneme: 16 kHz 16 bit WAV dosyasini tanir. free: komut listesi olmadan, serbest yaziya cevirir.
-    public static string Hear(byte[] pcm, bool free)
+    public static string Hear(byte[] pcm, bool free) { return Hear(pcm, free, 0); }
+    public static string Hear(byte[] pcm, bool free, int side)
     {
-        IntPtr r = free ? vosk_recognizer_new(model, RATE) : rec;
+        IntPtr r = free ? vosk_recognizer_new(model, RATE) : Recs[side];
         StringBuilder all = new StringBuilder();
         for (int i = 0; i < pcm.Length; i += 3200)
         {
@@ -160,18 +169,21 @@ public static class QuetraTelsiz
     // Deneme icin degistirilebilir
     public static Func<int, bool> IsDown = delegate(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
     public static Func<bool> InFront = GameInFront, Runs = GameRuns;
-    public static Action<int> Report = Send;
+    public static Action<int, int> Report = Send;
 
     static void Key(int vk, bool down) { keybd_event((byte)vk, (byte)MapVirtualKey((uint)vk, 0), down ? 0u : 2u, UIntPtr.Zero); }
 
-    public static void Send(int code)
+    // F19: numara telsize degil, karsidaki kisiye soylenen soze ait
+    public static void Send(int code, int side)
     {
+        if (side == 1) Key(0x82, true);
         for (int i = 0; i < 5; i++) if ((code >> i & 1) == 1) Key(0x7C + i, true);
         Thread.Sleep(40);
         Key(0x81, true); // F18: numara hazir
         Thread.Sleep(170);
         Key(0x81, false);
         for (int i = 0; i < 5; i++) if ((code >> i & 1) == 1) Key(0x7C + i, false);
+        if (side == 1) Key(0x82, false);
     }
 
     static IntPtr mic = IntPtr.Zero;
@@ -228,8 +240,10 @@ public static class QuetraTelsiz
         CloseMic(); return top;
     }
 
-    public static void Run(int key, string keyName)
+    // people: karsidaki kisiyle konusma tusu (0: yok)
+    public static void Run(int key, string keyName, int people, string peopleName)
     {
+        int side = 0; int[] keys = { key, people };
         bool seen = false; DateTime check = DateTime.MinValue, gone = DateTime.MaxValue;
         Queue<byte[]> before = new Queue<byte[]>(); // tusa basmadan onceki ceyrek saniye: ilk hece kaybolmasin
         bool talking = false; int tail = 0, sent = 0; double top = 0;
@@ -243,7 +257,7 @@ public static class QuetraTelsiz
                     check = DateTime.Now; bool on = Runs();
                     if (on && mic == IntPtr.Zero)
                     {
-                        if (OpenMic()) Console.WriteLine("Hazır. Oyunda, görevdeyken " + keyName + " tuşunu basılı tut ve konuş.");
+                        if (OpenMic()) Console.WriteLine("Hazır. Oyunda, görevdeyken basılı tut ve konuş: " + keyName + " telsiz" + (people != 0 ? ", " + peopleName + " karşındaki kişi." : "."));
                         else if (!seen) Console.WriteLine("Mikrofon açılamadı. Windows Ayarlar > Gizlilik > Mikrofon bölümünden masaüstü uygulamalarına izin ver.");
                         seen = true; gone = DateTime.MaxValue;
                     }
@@ -255,7 +269,9 @@ public static class QuetraTelsiz
                     }
                 }
                 if (mic == IntPtr.Zero) { Thread.Sleep(200); continue; }
-                bool down = IsDown(key) && (talking || InFront());
+                if (!talking) side = IsDown(key) || people == 0 || Recs[1] == IntPtr.Zero ? 0 : 1;
+                bool down = IsDown(keys[side]) && (talking || InFront());
+                IntPtr rec = Recs[side];
                 if (down && !talking) { talking = true; sent = 0; top = 0; while (before.Count > 0) { byte[] p = before.Dequeue(); vosk_recognizer_accept_waveform(rec, p, p.Length); } }
                 if (down) tail = 6; // birakinca 300 ms daha dinle
                 byte[] b = Poll();
@@ -268,11 +284,11 @@ public static class QuetraTelsiz
                     talking = false;
                     string text = Text(vosk_recognizer_final_result(rec)); vosk_recognizer_reset(rec);
                     if (sent < 10) continue; // yanlislikla dokunma
-                    QuetraKural k = Understand(text);
+                    QuetraKural k = Understand(text, side);
                     string words = text.Replace("[unk]", "...").Trim();
                     if (top < 0.01) Console.WriteLine("Mikrofondan ses gelmedi. Windows'ta doğru mikrofonun seçili olduğuna bak.");
-                    else Console.WriteLine("  \"" + words + "\"  ->  " + (k != null ? k.Name : "anlaşılmadı"));
-                    if (InFront()) Report(k != null ? k.Code : 31);
+                    else Console.WriteLine((side == 1 ? "  kişiye: \"" : "  telsize: \"") + words + "\"  ->  " + (k != null ? k.Name : "anlaşılmadı"));
+                    if (InFront()) Report(k != null ? k.Code : 31, side);
                 }
             }
         }

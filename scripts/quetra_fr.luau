@@ -6,6 +6,7 @@
 --   U  durdur / teslim ol    Y  cagriyi kabul et    O  siren
 --   E iki kez  onundeki kisiyle etkilesim    E basili + nisan  sesli ikaz, teslim ol
 --   T basili  telsize kendi sesinle konus (QUETRA_TELSIZ programi acikken)
+--   N basili  karsindaki kisiye kendi sesinle komut ver (ayni program)
 --
 -- Yanindaki dosyalar: lib/vd_data.luau (isim, arac, suc listeleri), lib/vd_calls.luau
 -- (telsiz cagrilari), lib/vd_raids.luau (baskinlar) ve digerleri. VISE hepsini kendisi yukler.
@@ -24,6 +25,7 @@ local CFG = {
     key_siren = "O",
     key_talk = "E", -- iki kez: etkilesim menusu; nisan alirken basili: sesli ikaz
     key_ptt = "T", -- basili tut ve konus; QUETRA_TELSIZ programi da ayni tusu dinler
+    key_people = "N", -- basili tut ve karsindaki kisiyle konus; ayni program
     speed_limit = 90, -- km/s; radarda bunun ustu hiz ihlali
     pay = true, -- mesai bitince maas bankaya yatar
     callout_near = 180, -- cagri yeri oyuncudan en az / en cok kac metre
@@ -851,6 +853,16 @@ function Sub.new(ped: any, state: string, opts: { [string]: any }?): any
     return s
 end
 
+-- Oyuncu kelepcelemeye yururken is yarim kaldiysa yurumesi de durur.
+function Sub.stay(s: any)
+    if s.walking then
+        s.walking = nil
+        if P.ped ~= nil and P.veh == nil then
+            Task.clear(P.ped)
+        end
+    end
+end
+
 function Sub.set(s: any, state: string)
     if s.state == "hands" and state ~= "hands" and state ~= "cuffing" then
         Motion.stop(s.ped) -- eller iner; kelepcelenirken indirmeden arkaya gider
@@ -924,6 +936,7 @@ function Sub.finish(s: any, result: string, keep: boolean?)
         return
     end
     s.result = result
+    Sub.stay(s)
     local i = table.find(S.subs, s)
     if i ~= nil then
         table.remove(S.subs, i)
@@ -1393,6 +1406,7 @@ end
 -- Arkasini doner, memur arkasina gecer, kelepceyi takar.
 STEP.cuffing = function(s, _dt, d)
     if P.veh ~= nil or d > 9 or now - s.since > 12 then
+        Sub.stay(s)
         Motion.stop(P.ped)
         Motion.stop(s.ped)
         Sub.set(s, "hands")
@@ -1406,10 +1420,11 @@ STEP.cuffing = function(s, _dt, d)
         s.back = if x ~= nil then Motion.bearing(P.x, P.y, x, y) else 0
         Motion.turn(s.ped, s.back)
         if d > 1.0 then
+            s.walking = true
             Task.go_to(P.ped, s.ped, 0.7, 1.0)
         end
     elseif s.act == 1 and now - s.since > 0.9 and (d < 1.1 or now - s.since > 3) then
-        s.act, s.lock_at = 2, now
+        s.act, s.lock_at, s.walking = 2, now, nil
         s.back = Motion.face(P.ped, s.ped)
         Motion.turn(s.ped, s.back)
         Motion.play(s.ped, Motion.BOUND) -- once ellerini arkada birlestirir
@@ -3220,6 +3235,16 @@ function Act.ticket(s: any)
     end, Motion.TICKET)
 end
 
+function Act.uncuff(s: any)
+    say("Sen", "Kelepçeni çözüyorum, gidebilirsin.")
+    Act.busy(2.6, s.ped, function()
+        if s.result == nil and (s.state == "cuffed" or s.state == "follow") then
+            Sub.finish(s, "released")
+            note(s.id.name .. " serbest bırakıldı")
+        end
+    end, Motion.CUFF)
+end
+
 function Act.board(s: any)
     local ride = P.veh or P.last_veh
     if not exists(ride) or dist_to(ride) > 14 then
@@ -3616,15 +3641,7 @@ local function subject_page(): (string, { any })
         else
             add("Nakil aracı yolda")
         end
-        add("Kelepçeyi çöz ve bırak", function()
-            say("Sen", "Kelepçeni çözüyorum, gidebilirsin.")
-            Act.busy(2.6, s.ped, function()
-                if s.result == nil and (s.state == "cuffed" or s.state == "follow") then
-                    Sub.finish(s, "released")
-                    note(s.id.name .. " serbest bırakıldı")
-                end
-            end, Motion.CUFF)
-        end)
+        add("Kelepçeyi çöz ve bırak", function() Act.uncuff(s) end)
     elseif st == "in_car" then
         add("Karakola rota çiz", route_station)
         add("Araçtan indir", function()
@@ -3822,7 +3839,7 @@ do
         go_off_duty, -- 24
     }
     Mic = require("vd_mic")({
-        key = CFG.key_ptt, Hand = Hand, Voice = Voice, now = function() return now end,
+        key = CFG.key_ptt, people_key = CFG.key_people, Hand = Hand, Voice = Voice, now = function() return now end,
         command = function(code)
             local fn = ORDERS[code]
             if fn ~= nil then
@@ -3830,7 +3847,7 @@ do
             end
         end,
         unknown = function() say("Merkez", "Anlaşılmadı, tekrar et.") end,
-        silent = function() note("Kendi sesinle istek için QUETRA_TELSIZ programını aç", "Telsiz") end,
+        silent = function() note("Kendi sesinle konuşmak için QUETRA_TELSIZ programını aç", "Telsiz") end,
     })
 end
 
@@ -3931,6 +3948,7 @@ local function settings_page(): (string, { any })
         flip("Otomatik çağrılar", "auto"), cycle("Çağrı sıklığı", "rate", RATE, first), cycle("Zorluk", "level", LEVEL, first),
         cycle("Radar modeli", "radar", Radar.MODELS, function(v) return v end), flip("Plaka okuyucu", "alpr"), flip("Trafik olayları", "ambient"), flip("Ekran paneli", "hud"),
         flip("Konuşma sesleri", "voice"), row("Kendi sesinle telsiz", nil, CFG.key_ptt .. " basılı" .. (if Mic.works then ", açık" else "")),
+        row("Kendi sesinle kişiye komut", nil, CFG.key_people .. " basılı" .. (if Mic.works then ", açık" else "")),
     }
 end
 
@@ -4193,6 +4211,10 @@ local Contact = require("vd_contact")({
     end,
     show_partners = function() Menu:show(Partner.page) end,
 })
+Mic.people.to = require("vd_orders")({
+    S = S, P = P, Sub = Sub, Act = Act, Motion = Motion, Task = Task, Voice = Voice, D = D, Contact = Contact, ASK = ASK,
+    say = say, note = note, pick = pick, dist_to = dist_to, vehicle_of = vehicle_of, cite_hint = cite_hint, press_stop = press_stop,
+})
 local slow, police_at, second, was_dead = 0.0, 0.0, 0.0, false
 
 local function refresh_player(): boolean
@@ -4386,4 +4408,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 2.6.3 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 2.7.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

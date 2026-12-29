@@ -120,6 +120,11 @@ D.SAY = {
     hide_bad = { "Neden sordunuz ki? Yok tabii!", "Hayır! Yani... hayır.", "Bu araç benim değil, içinde ne var bilmem." },
     consent_yes = { "Tamam, bakabilirsiniz.", "Buyurun, arayın.", "Saklayacak bir şeyim yok, arayın." },
     consent_no = { "Hayır, izin vermiyorum.", "Arama emriniz var mı?", "Avukatımla konuşmadan olmaz." },
+    obey = { "Tamam, sakin ol.", "Peki, dediğini yapıyorum.", "Tamam tamam, sorun yok." },
+    arrest = { "Ne? Ben ne yaptım ki?", "Avukatımı istiyorum.", "Tamam, direnmiyorum." },
+    free = { "Sağ olun, iyi günler.", "Teşekkürler, bir daha olmaz." },
+    nothing = { "Anlatacak başka bir şeyim yok.", "Bildiğim her şeyi söyledim." },
+    what = { "Ne dediniz? Anlamadım.", "Efendim? Tekrar söyler misiniz?" },
     stop = { "Polis! Sağa çek!", "Aracı durdur ve kontağı kapat!", "Kenara çek lütfen!" },
 }
 

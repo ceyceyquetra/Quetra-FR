@@ -1,4 +1,5 @@
-﻿# Quetra FR telsiz: oyunda konusma tusunu basili tutup kendi sesinle destek istemek icin.
+﻿# Quetra FR telsiz: oyunda konusma tusunu basili tutup kendi sesinle destek istemek ve
+# karsindaki kisiye komut vermek icin.
 # Her sey bu bilgisayarda calisir; ses kaydedilmez ve internete gonderilmez.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -35,20 +36,25 @@ foreach ($p in $paketler) {
     Remove-Item -LiteralPath $gecici, $zip -Recurse -Force
 }
 
-# Konusma tusu moddaki ayarla ayni olsun
-$tus = 'T'
+# Konusma tuslari moddaki ayarla ayni olsun
+$tus = 'T'; $kisi = 'N'
 $mod = Join-Path (Split-Path $kok -Parent) 'scripts\quetra_fr.luau'
 if (Test-Path -LiteralPath $mod) {
-    $m = [regex]::Match([IO.File]::ReadAllText($mod), 'key_ptt = "([A-Z0-9])"')
+    $yazi = [IO.File]::ReadAllText($mod)
+    $m = [regex]::Match($yazi, 'key_ptt = "([A-Z0-9])"')
     if ($m.Success) { $tus = $m.Groups[1].Value }
+    $m = [regex]::Match($yazi, 'key_people = "([A-Z0-9])"')
+    if ($m.Success) { $kisi = $m.Groups[1].Value }
 }
 Add-Type -Path (Join-Path $kok 'telsiz.cs')
 Write-Host 'QUETRA FR TELSİZ' -ForegroundColor Cyan
 Write-Host 'Bu pencere açık kaldığı sürece çalışır, küçültebilirsin. Oyun kapanınca kendisi kapanır.'
-Write-Host 'Örnekler: "destek istiyorum", "ambulans gönderin", "barikat kurun", "plaka sorgula", "kod dört"'
-Write-Host 'Bütün istekler: quetra_fr_telsiz\komutlar.txt'
+Write-Host "$tus basılı, telsize: `"destek istiyorum`", `"ambulans gönderin`", `"barikat kurun`", `"plaka sorgula`", `"kod dört`""
+Write-Host "$kisi basılı, karşındaki kişiye: `"kimliğini göster`", `"ellerini kaldır`", `"seni tutukluyorum`", `"beni takip et`""
+Write-Host 'Bütün sözler: quetra_fr_telsiz\komutlar.txt ve komutlar_kisi.txt'
 Write-Host ''
 try {
     [QuetraTelsiz]::Load((Join-Path $kok 'vosk'), (Join-Path $kok 'model'), (Join-Path $kok 'komutlar.txt'), $false)
-    [QuetraTelsiz]::Run([int][char]$tus, $tus)
+    [QuetraTelsiz]::LoadPeople((Join-Path $kok 'komutlar_kisi.txt'))
+    [QuetraTelsiz]::Run([int][char]$tus, $tus, [int][char]$kisi, $kisi)
 } catch { Stop-With "Açılamadı: $($_.Exception.InnerException.Message)" }

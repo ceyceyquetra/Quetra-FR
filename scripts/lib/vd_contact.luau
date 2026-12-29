@@ -90,13 +90,16 @@ return function(K: any): any
         return best
     end
 
-    local function warn(ped: any)
+    -- spoken: ikazi oyuncu kendi sesiyle yapti
+    local function warn(ped: any, spoken: boolean?)
         local now = K.now()
         if now < M.shout_at then
             return
         end
         M.shout_at = now + 2.2
-        Hand.shout()
+        if not spoken then
+            Hand.shout()
+        end
         local s = Sub.find(ped) or Sub.new(ped, "talk")
         local state = s.state
         if not OPEN[state] then
@@ -121,6 +124,40 @@ return function(K: any): any
                 Sub.flee(s)
             end
         end)
+    end
+
+    M.warn = warn
+
+    -- Kendi sesinle konusma: nisan alinan ya da en yakin kacan / saldiran kisi.
+    function M.runner(): any
+        local h = aimed()
+        if h ~= nil then
+            return Sub.find(h) or Sub.new(h, "talk")
+        end
+        local best, best_d = nil, WARN_RANGE
+        for _, s in ipairs(S.subs) do
+            local d = K.dist_to(s.ped)
+            if d < best_d and (s.state == "fleeing" or s.state == "hostile") and K.alive(s.ped) and K.vehicle_of(s.ped) == nil then
+                best, best_d = s, d
+            end
+        end
+        return best
+    end
+    -- Oyuncunun karsisindaki kisi. peek: yeni birini durdurmaz.
+    function M.facing(range: number, peek: boolean?): any
+        local best, best_v = nil, math.huge
+        for _, s in ipairs(S.subs) do
+            local c, d = ahead(s.ped)
+            local v = d * (if c > 0.8 then 1 else 1.8) -- tam onundeki, yandakinden once gelir
+            if d < range and (c > 0.3 or d < 2) and v < best_v and s.result == nil and K.alive(s.ped) then
+                best, best_v = s, v
+            end
+        end
+        local h = if peek then nil else K.ped_ahead()
+        if h ~= nil and Sub.find(h) == nil and not K.is_cop(h) and K.dist_to(h) < math.min(best_v, REACH + 1.5) then
+            best = Sub.new(h, "talk")
+        end
+        return best
     end
 
     function M.tick(dt: number, busy: boolean)

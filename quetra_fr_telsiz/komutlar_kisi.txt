@@ -1,0 +1,46 @@
+# Quetra FR: karşındaki kişiye söylediklerin (N tuşu).
+# numara | ad | kelimeler          virgül: biri yeter     +: hepsi gerekli     ilk uyan satır geçerli
+# Kelimenin başı yeter: "kimli" hem "kimlik" hem "kimliğini" ile uyar.
+
+11 | serbest bırak        | serbest,gidebilir,gidebil,çözüyorum,iyi günler dilerim,yolun açık
+2  | tutukla              | tutukl,gözaltı,kelepçe,arkanı dön,ellerini arkada
+3  | ellerini kaldırt     | eller,ellerin,teslim,yukarı,yere at,silahını yere,kıpırdama
+6  | araç arama izni      | arayabilir,bakabilir
+5  | aracı ara            | arac,araç,araba,bagaj + arıyorum,arayaca,bakaca,bakıyorum,bagaj
+7  | araçtan indir        | araçtan,arabadan,aşağı in
+10 | araca bindir         | bin,biner
+17 | alkol sorusu         | alkol,içki + aldın,içtin,kullandın
+12 | alkolmetre           | alkol,cihaz,metreye
+18 | yasadışı eşya sorusu | yasadışı,yasa dışı,silah var,uyuşturucu var,üstünde ne var,üzerinde ne var
+13 | uyuşturucu testi     | uyuşturucu,ağzını aç
+14 | denge testi          | denge,düz yürü,çizgi
+4  | üstünü ara           | üstünü,üzerini,cebini,boşalt,seni arayaca
+16 | nereden geliyorsun   | nereden,nereye,nerden
+19 | ceza yaz             | ceza,makbuz
+1  | kimlik iste          | kimli,ehliyet,ruhsat,belge,adın ne
+8  | beni takip et        | takip,benimle gel,gel,peşimden,yürü
+15 | anlat                | anlat,ne oldu,neler oluyor,sorun ne,ne gördün,konuş,derdin ne
+9  | bekle                | dur,bekle,gitme,kaçma,burada kal,bir dakika,bakar mısın,merhaba,iyi günler,affedersin,kenara çek,sağa çek
+
+# Tanınacak cümleler (kelimeler serbestçe birleşebilir). Konuşma modeli bazı kelimeleri bilmez;
+# onların yerine aynı sesi veren parçalar yazılıdır: "tutukluyorum" = "tutuklu yorum".
+> polis / hemen / lütfen / şimdi / hey / sen / tamam / bana / beni / seni / burada / şuraya
+> kimlik göster / kimliğini göster / kimliğini ver / kimliğini görebilir miyim / kimlik lütfen / kimliğin nerede / kimlik / ehliyeti göster / ehliyet ve ruhsat / ehliyet / belgelerini göster / adın ne
+> seni tutuklu yorum / tutuklu yorum / tutuklu sun / tutuklu olsun / tutuklandı / tutuklama / seni gözaltına alıyorum / gözaltında sın / gözaltında / arkanı dön / ellerini arkada birleştir / kelepçe / kelepçeli yorum
+> ellerini kaldır / eller yukarı / ellerini göreyim / ellerini göster / ellerini havaya kaldır / teslim ol / silahını yere at / silahı yere at / kıpırdama
+> üstünü arayacağım / üstünü arıyorum / üzerini arayacağım / cebini boşalt / boşalt / seni arayacağım
+> aracını arayacağım / arabayı arayacağım / aracını arıyorum / bagaj / bagajı arayacağım / bagajı aç
+> aracını arayabilir miyim / arabayı arayabilir miyim / bagajı arayabilir miyim / bakabilir miyim / aracına bakabilir miyim
+> araçtan in / arabadan in / aşağı in / araçtan inin
+> beni takip et / benimle gel / gel / peşimden gel / yürü
+> burada bekle / bekle / dur / dur polis / olduğun yerde dur / gitme / kaçma / burada kal / bir dakika / bir dakika bakar mısın / merhaba / iyi günler / affedersin / kenara çek / sağa çek
+> araca bin / arabaya bin / devriye aracına bin
+> gidebilirsin / serbest sin / serbestsiniz / seni serbest bırakıyorum / çözüyorum / yolun açık olsun
+> alkol metreye / cihaz / cihazı / alkol testi / alkol testi yapacağım
+> uyuşturucu testi / uyuşturucu testi yapacağım / ağzını aç
+> denge testi / düz yürü / çizgide yürü / düz çizgide yürü
+> neler oluyor / ne oldu / ne oldu burada / anlat / anlat bakalım / sorun ne / ne gördün / konuş
+> nereden geliyorsun / nereye gidiyorsun
+> alkol aldın mı / içki içtin mi / alkol kullandın mı
+> yasadışı bir şey var mı / üstünde ne var / silah var mı / üstünde silah var mı / uyuşturucu var mı
+> ceza yazıyorum / sana ceza yazıyorum / ceza kesiyorum / ceza yazacağım

@@ -1,14 +1,20 @@
+<p align="center">
+  <img src="docs/quetra-fr-banner.gif" alt="Quetra FR" width="100%">
+</p>
+
 # Quetra FR
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **2.6.3** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+Sürüm / Version: **2.7.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
 
 [Türkçe](#türkçe) · [English](#english)
 
 ---
 
 ## Türkçe
+
+<img src="docs/quetra-fr-logo.gif" alt="Quetra FR logosu" width="200" align="right">
 
 Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala, kelepçele ve karakola götür. Tek oyunculu mod içindir. Menüler ve konuşmalar Türkçedir.
 
@@ -20,6 +26,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **Takip:** yola kurulan çivili şerit ve barikat, hava desteği
 - **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı
 - **Kendi sesinle telsiz:** **T** tuşunu basılı tut, "destek istiyorum" de; merkez isteğini yerine getirsin
+- **Kendi sesinle komut:** **N** tuşunu basılı tut, karşındakine "kimliğini göster" ya da "seni tutukluyorum" de; söyleneni yapsın ve sesli cevap versin
 - **Sesli konuşmalar:** sen, şüpheliler, tanıklar ve merkez konuşur (sesler kendi bilgisayarında üretilir)
 - **Ortaklar:** aynı anda 6 kişiye kadar; devriye, şerif, motorize, plaj, havalimanı polisi, dedektif, SWAT ya da yanındaki normal polis
 - **Araç radarı ve plaka okuyucu:** ayrı bir cihaz, üç radar görünümü, hız kilidi, çalıntı ve aranan araçlar
@@ -35,7 +42,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 ### Kurulum
 
-1. [Releases](../../releases) sayfasından `Quetra-FR-v2.6.3.zip` dosyasını indir.
+1. [Releases](../../releases) sayfasından `Quetra-FR-v2.7.0.zip` dosyasını indir.
 2. İçindekilerin hepsini oyunun klasörüne kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -44,7 +51,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 3. Sesli konuşmalar için `QUETRA_SES_KUR.cmd` dosyasını bir kez çalıştır.
 4. Oyunu başlat ve bir kayıt yükle.
 
-**Sesler:** Pakette ses dosyası yoktur. `QUETRA_SES_KUR.cmd`, Windows'un kendi Türkçe sesiyle yaklaşık 660 kısa ses üretir (35 MB). Türkçe ses yüklü değilse Ayarlar > Zaman ve dil > Konuşma bölümünden ekleyebilirsin. Bunu yapmazsan mod yalnızca yazıyla çalışır.
+**Sesler:** Pakette ses dosyası yoktur. `QUETRA_SES_KUR.cmd`, Windows'un kendi Türkçe sesiyle yaklaşık 700 kısa ses üretir (36 MB). Eski sürümden geçiyorsan yeniden çalıştır; yalnızca eksik sesleri ekler. Türkçe ses yüklü değilse Ayarlar > Zaman ve dil > Konuşma bölümünden ekleyebilirsin. Bunu yapmazsan mod yalnızca yazıyla çalışır.
 
 Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json` dosyasındadır.
 
@@ -60,19 +67,22 @@ Kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.data/quetra_fr.json
 | **E** iki kez | Önündeki kişiyle konuş |
 | **E** basılı + nişan | Sesli ikaz: teslim olmasını iste |
 | **T** basılı | Telsize kendi sesinle konuş |
+| **N** basılı | Karşındaki kişiye kendi sesinle komut ver |
 
-### Kendi sesinle telsiz
+### Kendi sesinle telsiz ve komut
 
 1. `QUETRA_TELSIZ.cmd` dosyasını aç ve pencereyi açık bırak (küçültebilirsin). İlk açılışta Türkçe konuşma tanıma dosyalarını indirir (yaklaşık 50 MB).
-2. Oyunda göreve başla, **T** tuşunu basılı tut, isteğini söyle ve tuşu bırak.
+2. Oyunda göreve başla. Telsiz için **T**, karşındaki kişi için **N** tuşunu basılı tut, sözünü söyle ve tuşu bırak.
 
-Örnekler: "destek istiyorum", "yaya destek gönderin", "özel harekat istiyorum", "helikopter gönderin", "ambulans gönderin", "çekici istiyorum", "şüpheliyi alın" (nakil), "çivili şerit istiyorum", "barikat kurun", "takibi sonlandır", "yeni çağrı var mı", "çağrıyı kabul ediyorum", "kod dört", "kimlik sorgula", "plaka sorgula", "en yakın karakol". Tam liste: `quetra_fr_telsiz/komutlar.txt`.
+**Kişiye komut (N):** "kimliğini göster", "ellerini kaldır", "seni tutukluyorum", "dur polis", "üstünü arayacağım", "aracını arayabilir miyim", "araçtan in", "beni takip et", "araca bin", "alkol testi", "nereden geliyorsun", "ne oldu burada", "ceza yazıyorum", "gidebilirsin". Kişi en fazla 9 metre uzağında ve önünde olmalı; kaçan birine daha uzaktan da "dur" diyebilirsin. Tam liste: `quetra_fr_telsiz/komutlar_kisi.txt`.
 
-Tanıma bilgisayarında, internetsiz yapılır; sesin kaydedilmez ve hiçbir yere gönderilmez. Mikrofon yalnızca oyun açıkken dinlenir ve ses yalnızca **T** basılıyken yazıya çevrilir. Program oyuna isteği klavyelerde bulunmayan F13-F18 tuşlarıyla bildirir; bu tuşları başka bir programda kullanıyorsan çakışabilir.
+**Telsiz (T):** "destek istiyorum", "yaya destek gönderin", "özel harekat istiyorum", "helikopter gönderin", "ambulans gönderin", "çekici istiyorum", "şüpheliyi alın" (nakil), "çivili şerit istiyorum", "barikat kurun", "takibi sonlandır", "yeni çağrı var mı", "çağrıyı kabul ediyorum", "kod dört", "kimlik sorgula", "plaka sorgula", "en yakın karakol". Tam liste: `quetra_fr_telsiz/komutlar.txt`.
+
+Tanıma bilgisayarında, internetsiz yapılır; sesin kaydedilmez ve hiçbir yere gönderilmez. Mikrofon yalnızca oyun açıkken dinlenir ve ses yalnızca **T** ya da **N** basılıyken yazıya çevrilir. Program oyuna isteği klavyelerde bulunmayan F13-F19 tuşlarıyla bildirir; bu tuşları başka bir programda kullanıyorsan çakışabilir.
 
 ### Bilinen sorunlar
 
-- Sesle telsiz yenidir. Gürültülü ortamda bazı istekler anlaşılmayabilir; tekrar söyle ya da **Alt + B** menüsünü kullan.
+- Gürültülü ortamda bazı sözler anlaşılmayabilir; tekrar söyle ya da menüleri kullan (telsiz için **Alt + B**, kişi için iki kez **E**).
 - "Nakil" sözcüğü konuşma modelinde yok; nakil aracı için "şüpheliyi alın" de.
 - Baskın yerleri yaklaşıktır; bir şüpheli ulaşılmaz bir yerde kalırsa ihbarı **Y** tuşuna iki kez basarak bitir.
 - Bazı araç parçaları ve renkler her polis kaplamasında görünmeyebilir.
@@ -96,6 +106,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **Pursuits:** spike strips and roadblocks set up on the road, air support
 - **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport
 - **Talk on the radio yourself:** hold **T** and ask for backup in Turkish; dispatch carries it out
+- **Give orders yourself:** hold **N** and tell the person in front of you, in Turkish, to show ID or that they are under arrest; they do it and answer out loud
 - **Spoken dialogue:** you, suspects, witnesses and dispatch all speak (voices are generated on your own PC)
 - **Partners:** up to 6 at once; patrol, sheriff, motor, beach or airport officers, a detective, SWAT, or a regular officer standing nearby
 - **In-car radar and plate reader:** its own unit with three radar looks, speed lock, stolen and wanted vehicles
@@ -111,7 +122,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 
 ### Installation
 
-1. Download `Quetra-FR-v2.6.3.zip` from [Releases](../../releases).
+1. Download `Quetra-FR-v2.7.0.zip` from [Releases](../../releases).
 2. Copy everything inside it into the game folder and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -120,7 +131,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 3. For spoken dialogue, run `QUETRA_SES_KUR.cmd` once.
 4. Start the game and load a save.
 
-**Voices:** The package contains no sound files. `QUETRA_SES_KUR.cmd` generates about 660 short clips (35 MB) with the Turkish voice that comes with Windows. If you do not have it, add it in Settings > Time & language > Speech. Without this step the mod works with text only.
+**Voices:** The package contains no sound files. `QUETRA_SES_KUR.cmd` generates about 700 short clips (36 MB) with the Turkish voice that comes with Windows. If you are updating, run it again; it only adds the missing ones. If you do not have it, add it in Settings > Time & language > Speech. Without this step the mod works with text only.
 
 To uninstall, delete those files. Career progress is stored in `scripts/.data/quetra_fr.json`.
 
@@ -136,19 +147,22 @@ To uninstall, delete those files. Career progress is stored in `scripts/.data/qu
 | **E** twice | Talk to the person in front of you |
 | Hold **E** while aiming | Shout a warning: order them to surrender |
 | Hold **T** | Talk on the radio with your own voice |
+| Hold **N** | Give orders to the person in front of you with your own voice |
 
-### Talking on the radio
+### Talking on the radio and to people
 
 1. Open `QUETRA_TELSIZ.cmd` and leave its window open (you can minimise it). The first time, it downloads the Turkish speech recognition files (about 50 MB).
-2. Go on duty, hold **T**, say your request in Turkish and release the key.
+2. Go on duty, hold **T** for the radio or **N** for the person in front of you, speak in Turkish and release the key.
 
-Examples: "destek istiyorum" (backup), "ambulans gönderin" (ambulance), "barikat kurun" (roadblock), "plaka sorgula" (plate check), "kod dört" (end the callout). The full list is in `quetra_fr_telsiz/komutlar.txt`.
+**Orders to a person (N):** "kimliğini göster" (show ID), "ellerini kaldır" (hands up), "seni tutukluyorum" (you are under arrest), "dur polis" (stop, police), "üstünü arayacağım" (I will search you), "araçtan in" (get out of the car), "beni takip et" (follow me), "araca bin" (get in the car), "alkol testi" (breath test), "ceza yazıyorum" (I am writing a ticket), "gidebilirsin" (you can go). The person must be in front of you and within 9 metres; you can shout "dur" (stop) at someone running away from further off. The full list is in `quetra_fr_telsiz/komutlar_kisi.txt`.
 
-Recognition runs offline on your PC; your voice is not recorded or sent anywhere. The microphone is only open while the game is running, and speech is only turned into text while **T** is held. The program passes requests to the game with the F13-F18 keys, which keyboards do not have; it may clash with another program that uses them.
+**Radio (T):** "destek istiyorum" (backup), "ambulans gönderin" (ambulance), "barikat kurun" (roadblock), "plaka sorgula" (plate check), "kod dört" (end the callout). The full list is in `quetra_fr_telsiz/komutlar.txt`.
+
+Recognition runs offline on your PC; your voice is not recorded or sent anywhere. The microphone is only open while the game is running, and speech is only turned into text while **T** or **N** is held. The program passes requests to the game with the F13-F19 keys, which keyboards do not have; it may clash with another program that uses them.
 
 ### Known issues
 
-- Voice radio is new. Some requests may be missed in a noisy room; repeat them or use the **Alt + B** menu.
+- Some words may be missed in a noisy room; repeat them or use the menus (**Alt + B** for the radio, **E** twice for a person).
 - The speech model does not know the word "nakil"; say "şüpheliyi alın" for prisoner transport.
 - Raid locations are approximate; if a suspect ends up somewhere unreachable, press **Y** twice to end the callout.
 - Some vehicle parts and paints may not show on every police livery.

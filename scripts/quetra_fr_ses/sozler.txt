@@ -38,6 +38,18 @@ edk	7ff71fb3	Saklayacak bir şeyim yok, arayın.
 edk	0d6d14a2	Hayır, izin vermiyorum.	
 edk	e765528a	Arama emriniz var mı?	
 edk	8ac815f9	Avukatımla konuşmadan olmaz.	
+edk	3be37d2c	Tamam, sakin ol.	
+edk	9acee7ff	Peki, dediğini yapıyorum.	
+edk	4c2fd9b2	Tamam tamam, sorun yok.	
+edk	238b08b5	Ne? Ben ne yaptım ki?	
+edk	60ce443b	Avukatımı istiyorum.	
+edk	ba83d257	Tamam, direnmiyorum.	
+edk	cd5e8e80	Sağ olun, iyi günler.	
+edk	c201c190	Teşekkürler, bir daha olmaz.	
+edk	65ef6fc1	Anlatacak başka bir şeyim yok.	
+edk	9caea29a	Bildiğim her şeyi söyledim.	
+edk	a1f30e40	Ne dediniz? Anlamadım.	
+edk	8c827d03	Efendim? Tekrar söyler misiniz?	
 mn	14ed3eeb	Polis! Sağa çek!	
 mn	038cc9fe	Aracı durdur ve kontağı kapat!	
 mn	6338dc4f	Kenara çek lütfen!	
@@ -109,6 +121,7 @@ t	d0103e64	araç hırsızlığı
 t	fd8d980e	dolandırıcılık	
 t	51da5392	şartlı tahliye ihlali	
 t	f6046fab	vur-kaç	
+edk	5c24b44b	Cevabımı verdim.	
 t	8ec5a152	Silah var! Destek isteyebilirsin.	
 mn	f843b10a	Arkanı dön, ellerini arkada birleştir.	
 t	7b5127f8	Araç bölgeden ayrıldı, ihbar düştü.	
@@ -132,7 +145,6 @@ t	835899fb	Yakında çekilecek araç yok. Önce sürücüyü tutukla.
 t	139b1a74	Çekici yola çıktı.	
 edk	7791c3a3	Araç bende, sürücüyü de bırakırım.	
 t	a8837eea	Nakil aracı yolda, şüpheliyle bekle.	
-t	eeb6809c	Boşta nakil aracı yok, biraz sonra tekrar çağır.	
 edk	b45529d5	Hazırım ortak, gidelim.	
 t	4f6d29cf	Ortağın düştü! Ambulans çağır!	
 t	9c2f2296	Anlaşıldı, konum haritanda.	
@@ -175,6 +187,7 @@ mn	5d862b67	Sakin ol ve anlat, ne oldu?
 mn	6a6710cb	Neler oluyor burada?	
 mn	5ba8b170	Bu seferlik uyarıyorum. Dikkatli ol.	
 mn	0fc940b7	Ceza makbuzun burada. İyi günler.	
+mn	184a8489	Kelepçeni çözüyorum, gidebilirsin.	
 mn	09d89f73	Araca bin.	
 t	306b6a4e	Plaka isabeti.	
 t	ab687e11	Bu araç aranıyor.	
@@ -183,13 +196,11 @@ mn	76353ff4	Merkez, göreve başlıyorum.
 t	df1e7c45	Anlaşıldı. İyi görevler.	
 mn	e2db7d52	Merkez, mesaim bitti.	
 t	9c07aff7	Anlaşıldı. İyi dinlenmeler.	
-edk	5c24b44b	Cevabımı verdim.	
 mn	dbb94cf2	Araçtan in, ellerini göreyim.	
 mn	05d5351a	Beni takip et.	
 mn	9b1a5d63	Teşekkürler, gidebilirsin.	
 mn	333a116d	Burada bekle.	
 mn	2e443b11	Merkez, nakil aracı istiyorum.	
-mn	184a8489	Kelepçeni çözüyorum, gidebilirsin.	
 mn	eb6702b5	Araçtan in.	
 mn	a93c6c6c	Burada dur.	
 t	912c8a58	Önce elindeki çağrıyı bitir.	
