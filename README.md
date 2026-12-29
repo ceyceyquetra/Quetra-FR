@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/quetra-fr-banner.gif" alt="Quetra FR" width="100%">
+  <img src="docs/quetra-fr-banner-saydam.gif" alt="Quetra FR" width="100%">
 </p>
 
 # Quetra FR
