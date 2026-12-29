@@ -284,7 +284,7 @@ return function(K: any): { any }
 
         { name = "Trafik kazası", text = "İki araç çarpışmış. Yaralı olabilir.", kind = "trafik", xp = 45, spawn = function(c)
             local drunk = math.random(3) -- 3: ikisi de ayik
-            local hurt = chance(0.5)
+            local hurt = if chance(0.5) then (if drunk == 1 then 2 else 1) else nil -- yaralanan surucu
             local function wrap(s: any): { any }
                 if (c.heard or 0) < 2 then
                     return {}
@@ -300,9 +300,10 @@ return function(K: any): { any }
             end
             for i = 1, 2 do
                 K.driver(c, D.CIVIL_CARS[i], { parked = true, force_id = { alcohol = if drunk == i then 1.4 else 0 }, force_car = { stolen = false },
-                    valid = { reckless = drunk == i },
+                    valid = { reckless = drunk == i }, hurt = hurt == i,
                     talk = if drunk == i then { "Birden önüme çıktı... galiba.", "Ben iyiyim, siz ona bakın." }
-                        elseif hurt then { "Kırmızıda geçti ve bana çarptı!", "Boynum çok ağrıyor, ambulans lazım." }
+                        elseif hurt == i then { "Kırmızıda geçti ve bana çarptı!", "Boynum çok ağrıyor, ambulans lazım." }
+                        elseif hurt then { "Bir anda fren yaptı, duramadım.", "Ben iyiyim, siz ona bakın." }
                         else { "Bir anda fren yaptı, duramadım.", "Kimsede bir şey yok, sadece tampon." },
                     on_talk = function()
                         c.heard = (c.heard or 0) + 1

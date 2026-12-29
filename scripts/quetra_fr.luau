@@ -611,7 +611,7 @@ local function is_ours(ped: any): boolean
         end
     end
     for _, u in ipairs(S.units) do
-        if u.driver == ped or u.mate == ped or u.cargo == ped or u.walker == ped then
+        if u.driver == ped or u.mate == ped or u.cargo == ped or u.walker == ped or u.patient == ped then
             return true
         end
     end
@@ -1628,6 +1628,9 @@ end
 
 function Unit.drop(u: any)
     u.gone = true
+    if u.kind == "ems" then
+        Unit.medic.drop(u)
+    end
     local i = table.find(S.units, u)
     if i ~= nil then
         table.remove(S.units, i)
@@ -1720,11 +1723,17 @@ ROLE.leave = function(u)
     if now >= u.act then
         u.act = now + 15
         if vehicle_of(u.driver) == u.veh then
-            Task.drive(u.driver, u.veh, 14.0, DRIVE_NORMAL)
+            if u.patient ~= nil then -- yaraliyla: isiklar acik, hizli
+                siren(u.veh, true)
+                Task.drive(u.driver, u.veh, 18.0, DRIVE_WILD)
+            else
+                Task.drive(u.driver, u.veh, 14.0, DRIVE_NORMAL)
+            end
         end
     end
-    -- icinde tutuklu varsa gozden kaybolana kadar birakilmaz
-    if now - u.since > (if u.cargo ~= nil then 150 else 45) or (now - u.since > 5 and dist_to(u.veh) > (if u.cargo ~= nil then 180 else 120)) then
+    -- icinde tutuklu ya da yarali varsa gozden kaybolana kadar birakilmaz
+    local full = u.cargo ~= nil or u.patient ~= nil
+    if now - u.since > (if full then 150 else 45) or (now - u.since > 5 and dist_to(u.veh) > (if full then 180 else 120)) then
         Unit.drop(u)
     end
 end
@@ -1904,7 +1913,240 @@ ROLE.transport = function(u)
         end
     end
 end
--- Ambulans ve cekici: gelir, bir kisi iner, isini yapar, gider.
+-- Yerde yatan biri mi (olu ya da agir yarali)?
+function Unit.down(ped: any): boolean
+    return Unit.state(ped) ~= nil
+end
+-- Oyun yaralilari ayri ayri tutuyor: can cekisen, bayilan, yere dusen (nisangahta sari) ve olen (kirmizi).
+function Unit.state(ped: any): string?
+    if dead(ped) then
+        return "olu"
+    end
+    for _, q in ipairs({
+        { "PED::IS_PED_FATALLY_INJURED", "agir" }, { "PED::IS_PED_INCAPACITATED", "yerde" }, { "PED::_IS_PED_DYING", "can cekisiyor" },
+        { "PED::WAS_PED_KNOCKED_OUT", "baygin" },
+    }) do
+        if nat(q[1], "h->b", ped) == true then
+            return q[2]
+        end
+    end
+    return nil -- TASK::IS_PED_IN_WRITHE ve gorev agacina bakan benzerleri oyunu cokertiyor: kullanilmaz
+end
+-- Cevredeki herkes, olenler dahil. Oyunun "yakindakiler" listesinde yalniz yasayanlar var.
+function Unit.everyone(): { any }
+    local n = nat("VISE::_POOL_SNAPSHOT", "i32->i32", 0)
+    if type(n) ~= "number" or n <= 0 then
+        return peds_around()
+    end
+    local out = {}
+    for i = 0, math.min(n, 512) - 1 do
+        local h = nat("VISE::_POOL_SNAPSHOT_AT", "i32,i32->h", 0, i)
+        if h ~= P.ped and dist_to(h) < 45 then
+            table.insert(out, h)
+        end
+    end
+    return out
+end
+-- Kalan canin orani; okunamazsa 1.
+function Unit.health(ped: any): number
+    local h, m = nat("ENTITY::GET_ENTITY_HEALTH", "h->i32", ped), nat("PED::GET_PED_MAX_HEALTH", "h->i32", ped)
+    return if type(h) == "number" and type(m) == "number" and h > 0 and m > 0 and h <= m and m < 100000 then h / m else 1
+end
+-- Ambulansin alacagi en yakin kisi: olen supheliler, cagridaki yarali ya da yakinda yatan herhangi biri.
+function Unit.find_hurt(quiet: boolean?): any
+    local best, best_d = nil, 80.0
+    local function try(ped: any, range: number)
+        for _, u in ipairs(S.units) do -- baska bir ambulans zaten onun icin geliyor
+            if u.role == "medic" and u.goal_ent == ped then
+                return
+            end
+        end
+        local d = dist_to(ped)
+        if d < best_d and d < range then
+            best, best_d = ped, d
+        end
+    end
+    for _, b in ipairs(S.bodies) do
+        if not b.busy then
+            try(b.ped, 80)
+        end
+    end
+    for _, s in ipairs(S.subs) do
+        if s.result == nil and ((s.hurt and (s.state == "idle" or s.state == "stopped")) or (alive(s.ped) and Unit.down(s.ped))) then
+            try(s.ped, 80)
+        end
+    end
+    local seen, walking = {}, nil
+    for _, h in ipairs(Unit.everyone()) do
+        local taken = is_ours(h) or Sub.find(h) ~= nil
+        for _, b in ipairs(S.bodies) do
+            taken = taken or b.ped == h
+        end
+        local d = dist_to(h)
+        if not taken and d < 45 and nat("PED::IS_PED_HUMAN", "h->b", h) == true then
+            local state, left = Unit.state(h), Unit.health(h)
+            if state ~= nil then
+                try(h, 45)
+            elseif left < 0.75 and d < (if left < 0.5 then 45 else 30) and vehicle_of(h) == nil and (walking == nil or d < dist_to(walking)) then
+                walking = h
+            end
+            if #seen < 6 or state ~= nil then
+                table.insert(seen, string.format("%.0f m %s can %.2f", d, state or "saglam", left))
+            end
+        end
+    end
+    if best == nil and walking ~= nil then -- ayakta ama yarali
+        try(walking, 45)
+    end
+    if not quiet then
+        vise.log("quetra_fr: yarali aramasi: " .. (if best == nil then "bulunamadi; " elseif best == walking then "ayakta yarali; " else "bulundu; ") .. table.concat(seen, ", "))
+    end
+    return best
+end
+-- Yaraliya yakin bir yol; olabiliyorsa oyuncunun bakmadigi tarafta. Ambulans uzaktan gelmesin.
+function Unit.near_road(x: number, y: number, z: number): (number?, number, number, number)
+    local best, best_dot = nil, 3.0
+    for _ = 1, 6 do
+        local nx, ny, nz, h = road_point(34, 62, x, y, z)
+        if nx ~= nil then
+            local d = WorldNav.dist2d(P.x, P.y, nx, ny)
+            local dot = ((nx - P.x) * P.fx + (ny - P.y) * P.fy) / math.max(1, d)
+            if d > 26 and dot < best_dot then
+                best, best_dot = { nx, ny, nz, h }, dot
+            end
+        end
+    end
+    if best == nil then
+        return road_point(45, 95, nil, nil, P.z)
+    end
+    return best[1], best[2], best[3], best[4]
+end
+-- Bu nokta su an ekranda mi?
+function Unit.in_view(x: number, y: number, z: number): boolean
+    local on = nat("GRAPHICS::GET_SCREEN_COORD_FROM_WORLD_COORD", "v3,buf,buf->b", x, y, z + 1.2, buffer.create(8), buffer.create(8))
+    if type(on) == "boolean" then
+        return on
+    end
+    return (x - P.x) * P.fx + (y - P.y) * P.fy > 0
+end
+-- Yaralinin yanindaki serit: arac nerede durmali (x, y, z) ve ayni seritte, trafigin geldigi yonde
+-- nereden baslamali (from). Boylece bolunmus yolda karsi seritten gelip takilmaz. least: en az uzaklik.
+function Unit.lane(x: number, y: number, z: number, least: number): any
+    local nx, ny, nz, hd = road_node(x, y, z)
+    if nx == nil or WorldNav.dist2d(x, y, nx, ny) > 60 or math.abs(nz - z) > 6 then
+        return nil
+    end
+    local dx, dy = -math.sin(hd), math.cos(hd)
+    local along, side = (x - nx) * dx + (y - ny) * dy, math.abs((x - nx) * dy - (y - ny) * dx)
+    -- yarali yolun kenarindaysa arka kapilar hizasina gelsin, yolun ustundeyse onunde dursun
+    along = math.clamp(along, -20, 20) + (if side >= 3.5 then 4 else -9)
+    local L: { [string]: any } = { x = nx + dx * along, y = ny + dy * along, z = nz, dx = dx, dy = dy, px = x, py = y }
+    local cx, cy, cz, ux, uy, step = nx, ny, nz, dx, dy, 12
+    for _ = 1, 16 do
+        local mx, my, mz, mh = road_node(cx - ux * step, cy - uy * step, cz)
+        if mx == nil then
+            break
+        end
+        local sx, sy = cx - mx, cy - my
+        local len = math.sqrt(sx * sx + sy * sy)
+        if len < 4 then -- noktalar seyrek: daha uzaga bakilir
+            step += 12
+            if step > 50 then
+                break
+            end
+            continue
+        end
+        sx, sy = sx / len, sy / len
+        -- yan yola ya da karsi seride sapmasin
+        if len > step + 16 or sx * ux + sy * uy < 0.8 or math.abs(sy * math.cos(mh) - sx * math.sin(mh)) < 0.7 or math.abs(mz - cz) > 2 + len * 0.2 then
+            break
+        end
+        cx, cy, cz, ux, uy, step = mx, my, mz, sx, sy, 12
+        local d = WorldNav.dist2d(x, y, cx, cy)
+        if d > 105 then
+            break
+        elseif d >= least and WorldNav.dist2d(P.x, P.y, cx, cy) > 18 then
+            L.from, L.hidden = { cx, cy, cz, math.atan2(-ux, uy) }, not Unit.in_view(cx, cy, cz)
+            if L.hidden then
+                break
+            end
+        end
+    end
+    return L
+end
+-- Takilan ambulansi yaralinin seridine, daha yakina alir. Gorunuyorsa almaz (force: yine de alir).
+function Unit.closer(u: any, x: number, y: number, z: number, force: boolean): boolean
+    if not force and nat("ENTITY::IS_ENTITY_ON_SCREEN", "h->b", u.veh) == true then
+        return false
+    end
+    local L = Unit.lane(x, y, z, 20)
+    if L == nil or L.from == nil then
+        u.lane = nil
+        bring_closer(u, x, y, z)
+        return true
+    elseif not L.hidden and not force then
+        return false
+    end
+    local f = L.from
+    u.lane = L
+    nat("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", u.veh, f[1], f[2], f[3] + 0.7, false, false, false, 0.0)
+    nat("ENTITY::SET_ENTITY_HEADING", "h,f32->", u.veh, f[4])
+    nat("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "h,b,i32,b->b", u.veh, true, 0, true)
+    return true
+end
+Unit.medic = require("vd_medic")({
+    nat = nat, exists = exists, alive = alive, dead = dead, pos = pos, gap = gap, vehicle_of = vehicle_of, speed = speed, P = P,
+    Task = Task, Props = Props, Motion = Motion, WILD = DRIVE_WILD, ground_at = ground_at, lane = Unit.lane, closer = Unit.closer, state = Unit.state,
+    hold = function(ped)
+        if alive(ped) and ped ~= P.ped and Sub.find(ped) == nil and vehicle_of(ped) == nil and not Unit.down(ped) then
+            Task.block(ped, true)
+            Task.stand(ped, 7000)
+        end
+    end,
+    say = say, note = note, now = function() return now end, leave = Unit.leave, find = function() return Unit.find_hurt(true) end,
+    -- ekip gelene kadar beden ortadan kaybolmasin
+    reserve = function(ped)
+        for _, b in ipairs(S.bodies) do
+            if b.ped == ped then
+                b.busy = true
+                return true
+            end
+        end
+        if Sub.find(ped) == nil then
+            claim(ped)
+            table.insert(S.bodies, { ped = ped, since = now, busy = true })
+            return false
+        end
+        return true
+    end,
+    -- kisi artik saglik ekibinin
+    take = function(u, ped)
+        for i = #S.bodies, 1, -1 do
+            if S.bodies[i].ped == ped then
+                table.remove(S.bodies, i)
+            end
+        end
+        local s = Sub.find(ped)
+        if s ~= nil then
+            log_report(s.id.name .. " hastaneye kaldırıldı")
+            Sub.finish(s, "hospital", true)
+        end
+        u.patient = ped
+    end,
+    delete = function(ped) cast:delete(ped) end,
+    release = function(ped)
+        if not dead(ped) then
+            Task.block(ped, false)
+            if vehicle_of(ped) == nil then
+                Task.wander(ped)
+            end
+        end
+        cast:release(ped)
+    end,
+})
+ROLE.medic = Unit.medic.tick
+
+-- Cekici: gelir, bir kisi iner, isini yapar, gider.
 ROLE.service = function(u)
     local worker = if alive(u.mate) then u.mate else u.driver
     local age = now - u.since
@@ -1915,13 +2157,13 @@ ROLE.service = function(u)
             Task.brake(u.driver, u.veh, 60000)
             Task.leave_car(worker)
             u.worker, u.stage, u.since, u.act = worker, "walk", now, now + 1.5
-            local inside = if u.kind == "tow" and exists(goal) then seat_ped(goal, -1) else nil
+            local inside = if exists(goal) then seat_ped(goal, -1) else nil
             if inside ~= nil then
                 Task.leave_car(inside)
             end
         elseif now >= u.act then
             u.act = now + 1.5
-            Task.drive_to(u.driver, u.veh, u.gx, u.gy, u.gz, 17.0, if u.kind == "ems" then DRIVE_WILD else DRIVE_NORMAL, 9.0)
+            Task.drive_to(u.driver, u.veh, u.gx, u.gy, u.gz, 17.0, DRIVE_NORMAL, 9.0)
         end
         return
     end
@@ -1937,10 +2179,10 @@ ROLE.service = function(u)
             u.act = now + 3
             Task.go_to(u.worker, goal, 1.3, 2.0)
         end
-    elseif u.stage == "work" and age > (if u.kind == "ems" then 9 else 4) then
+    elseif u.stage == "work" and age > 4 then
         u.stage, u.since = "back", now
         local ride, seat = u.veh, if u.worker == u.driver then -1 else 0
-        if u.kind == "tow" and exists(goal) then
+        if exists(goal) then
             ride, seat = goal, -1
         end
         u.back_ride, u.back_seat = ride, seat
@@ -2087,56 +2329,70 @@ function Radio.end_pursuit()
     end
 end
 
-local function call_service(kind: string, car: any, crew: { string }, goal: any, done: (any) -> ())
+local function call_service(car: any, crew: { string }, goal: any, done: (any) -> ())
     local x, y, z = pos(goal)
     if x == nil then
         x, y, z = P.x, P.y, P.z
     end
-    Unit.spawn({ car = car, role = "service", crew = crew, mate = true, siren = kind == "ems", near = 70, far = 150 }, function(u)
+    Unit.spawn({ car = car, role = "service", crew = crew, mate = true, near = 70, far = 150 }, function(u)
         if u == nil then -- arac gelemedi: is uzaktan halledilmis sayilir
             done(nil)
             return
         end
-        u.kind, u.goal_ent, u.gx, u.gy, u.gz, u.done = kind, goal, x, y, z, done
+        u.kind, u.goal_ent, u.gx, u.gy, u.gz, u.done = "tow", goal, x, y, z, done
     end)
 end
 
 function Radio.ambulance()
-    local body = nil
-    for _, b in ipairs(S.bodies) do
-        if not b.busy and dist_to(b.ped) < 80 then
-            body = b
-            break
+    local goal = Unit.find_hurt()
+    if goal == nil then -- yarali zaten alinmis: bos yere ikinci ambulans gelmesin
+        for _, u in ipairs(S.units) do
+            if u.role == "medic" then
+                note("Ambulans zaten görevde", "Sağlık ekibi", "radio")
+                return
+            end
         end
     end
     if not ready("ems", 30) then
         return
     end
-    local goal = if body ~= nil then body.ped else P.ped
-    if body ~= nil then
-        body.busy = true
-    elseif S.callout ~= nil and #S.callout.subs > 0 then
-        for _, s in ipairs(S.callout.subs) do
-            if s.result == nil then
-                goal = s.ped
-            end
-        end
+    if S.callout ~= nil then
+        S.callout.medic = true
     end
-    local c = S.callout
-    if c ~= nil then
-        c.medic = true
+    local known = goal ~= nil and Unit.medic.reserve(goal)
+    local gx, gy, gz = pos(goal)
+    if gx == nil then
+        gx, gy, gz = P.x, P.y, P.z
     end
     say("Merkez", "Ambulans yönlendirildi.")
-    call_service("ems", { "Ambulans", vise.mm3_64("ambulance2"), { 0xFA358EC9 } }, D.PEDS.medic, goal, function()
-        if body ~= nil then
-            body.busy, body.since = false, now - 175 -- ekip isini bitirdi
-            award(5, "Sağlık ekibi olay yerini devraldı")
-        else
-            say("Sağlık ekibi", "Yaralıyla ilgileniyoruz, buradan sonrası bizde.")
+    local L = Unit.lane(gx, gy, gz, 36)
+    local x, y, z, h
+    if L ~= nil and L.from ~= nil then
+        x, y, z, h = L.from[1], L.from[2], L.from[3], L.from[4]
+    else
+        x, y, z, h = Unit.near_road(gx, gy, gz)
+    end
+    Unit.spawn({ car = { "Ambulans", vise.mm3_64("ambulance2"), { 0xFA358EC9 } }, role = "medic", crew = D.PEDS.medic, mate = true, siren = true, near = 70, far = 150, x = x, y = y, z = z, heading = h }, function(u)
+        local function over(_: any, ok: boolean)
+            if ok and known then
+                award(5, "Sağlık ekibi olay yerini devraldı")
+            end
+            for _, b in ipairs(S.bodies) do -- alinamadi: baska bir ambulans cagrilabilsin
+                if u == nil and b.ped == goal or u ~= nil and b.ped == u.goal_ent then
+                    b.busy, b.since = false, now
+                end
+            end
         end
+        if u == nil then
+            S.ready.ems = now + 4
+            over(nil, false)
+            return
+        end
+        u.kind, u.goal_ent, u.gx, u.gy, u.gz, u.done = "ems", goal, gx, gy, gz, over
+        u.lane = L
+        vise.log(string.format("quetra_fr: ambulans yola cikti, %s, yaraliya %.0f m, yarali %s", if L == nil or L.from == nil then "serit bulunamadi" elseif L.hidden then "ayni serit, gorunmeden" else "ayni serit, gorunur", if x ~= nil then WorldNav.dist2d(x, y, gx, gy) else -1, if goal ~= nil then "bulundu" else "yok"))
     end)
 end
-
 function Radio.tow()
     local goal, entry = nil, nil
     for _, v in ipairs(S.impound) do
@@ -2159,7 +2415,7 @@ function Radio.tow()
         entry.busy = true
     end
     say("Merkez", "Çekici yola çıktı.")
-    call_service("tow", { "Çekici", vise.mm3_64("towtruck"), {} }, D.PEDS.civil, goal, function(u)
+    call_service({ "Çekici", vise.mm3_64("towtruck"), {} }, D.PEDS.civil, goal, function(u)
         if entry ~= nil then
             local i = table.find(S.impound, entry)
             if i ~= nil then
@@ -2704,7 +2960,7 @@ local function drop_callout(text: string, voice: string?)
     say("Merkez", text, nil, { v = voice })
 end
 
-local GOOD = { arrested = true, dead = true, released = true, ticketed = true }
+local GOOD = { arrested = true, dead = true, released = true, ticketed = true, hospital = true }
 
 local function close_callout(c: any, good: boolean)
     end_callout()
@@ -4340,6 +4596,7 @@ local function on_tick(dt: number)
         Pace.run("araclar", tick_cars)
         Pace.run("hareket", Motion.tick)
         Props.tick()
+        Unit.medic.frame()
         Cuffs.tick()
         Motion.card.tick()
         Hand.tick(d)
@@ -4445,4 +4702,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 3.1.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.2.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

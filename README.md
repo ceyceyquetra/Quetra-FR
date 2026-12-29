@@ -6,7 +6,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **3.1.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
+Sürüm / Version: **3.2.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -26,7 +26,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **Kimlik gösterme:** kimlik istediğinde kişi ehliyetini eline alıp sana uzatır
 - **SWAT baskınları:** çete sığınağı, imalathane, kaçak sevkiyat, araç atölyesi, rehine krizi, banka soygunu; 50'den fazla gerçek mekân
 - **Takip:** yola kurulan çivili şerit ve barikat, hava desteği
-- **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans, çekici, nakil aracı
+- **Destek:** devriye ekibi, yaya destek, özel harekat, ambulans (iki sağlıkçı yaralıyı sedyeyle alıp götürür), çekici, nakil aracı
 - **Kendi sesinle telsiz:** **T** tuşunu basılı tut, "destek istiyorum" de; merkez isteğini yerine getirsin
 - **Kendi sesinle komut:** **N** tuşunu basılı tut, karşındakine "kimliğini göster", "burayı terk et" ya da "seni tutukluyorum" de; söyleneni yapsın ve sesli cevap versin
 - **Sesli konuşmalar:** sen, şüpheliler, tanıklar ve merkez doğal seslerle konuşur; sesler pakette hazır gelir
@@ -59,12 +59,12 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 | Dosya | Kimler için |
 | --- | --- |
-| `Quetra-FR-v3.1.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
-| `Quetra-FR-v3.1.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
+| `Quetra-FR-v3.2.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
+| `Quetra-FR-v3.2.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
 
 **Exe ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.1.0-Setup.exe` dosyasını aç.
+1. Oyunu kapat ve `Quetra-FR-v3.2.0-Setup.exe` dosyasını aç.
 2. Bulunan portu ve oyun klasörünü kontrol et. Yanlışsa **Değiştir** ile listeden ya da kendin seç. Oyunun ya da launcher'ının klasörünü göstermen yeterli, doğru alt klasörü program bulur. VISE eksik ya da eskiyse söyler.
 3. **Kur** düğmesine bas (eski sürüm varsa **Güncelle**), sonra oyunu başlat.
 
@@ -83,7 +83,7 @@ Kurulumdan sonra aynı pencerede ayarlar açılır. Mod kuruluyken exe'yi yenide
 
 **Zip ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.1.0.zip` dosyasını indir.
+1. Oyunu kapat ve `Quetra-FR-v3.2.0.zip` dosyasını indir.
 2. İçindekilerin hepsini `vise_core.dll` dosyasının bulunduğu klasöre kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -153,7 +153,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **Showing ID:** when you ask for ID, the person takes out a licence and holds it out to you
 - **SWAT raids:** gang hideouts, drug labs, smuggling, chop shops, hostage situations, bank robberies, at more than 50 real places
 - **Pursuits:** spike strips and roadblocks set up on the road, air support
-- **Backup:** patrol units, officers on foot, SWAT, ambulance, tow truck, prisoner transport
+- **Backup:** patrol units, officers on foot, SWAT, ambulance (two paramedics take the patient away on a stretcher), tow truck, prisoner transport
 - **Talk on the radio yourself:** hold **T** and say "I need backup"; dispatch carries it out
 - **Give orders yourself:** hold **N** and tell the person in front of you "show me your ID", "you need to leave" or "you're under arrest"; they do it and answer out loud
 - **Spoken dialogue:** you, suspects, witnesses and dispatch all speak with natural voices, included in the download
@@ -186,12 +186,12 @@ The [Releases](../../releases/latest) page has two files. Both install the same 
 
 | File | For |
 | --- | --- |
-| `Quetra-FR-v3.1.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
-| `Quetra-FR-v3.1.0.zip` | If you prefer to copy the files yourself |
+| `Quetra-FR-v3.2.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
+| `Quetra-FR-v3.2.0.zip` | If you prefer to copy the files yourself |
 
 **With the exe**
 
-1. Close the game and open `Quetra-FR-v3.1.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
+1. Close the game and open `Quetra-FR-v3.2.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
 2. Check the port and game folder it found. If it is wrong, press **Change** and pick one from the list or choose a folder yourself. The folder of the game or its launcher is enough; the program finds the right subfolder. It tells you if VISE is missing or too old.
 3. Press **Install** (or **Update** if you have an older version), then start the game.
 
@@ -210,7 +210,7 @@ After installing, the same window opens the settings. If you open the exe again 
 
 **With the zip**
 
-1. Close the game and download `Quetra-FR-v3.1.0.zip`.
+1. Close the game and download `Quetra-FR-v3.2.0.zip`.
 2. Copy everything inside it into the folder that contains `vise_core.dll` and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`

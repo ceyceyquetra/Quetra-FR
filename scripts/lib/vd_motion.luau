@@ -100,6 +100,14 @@ return function(K: any): any
         })
     end
 
+    -- Hareketi onceden yukletir; sirasi gelince beklemeden baslar.
+    function M.load(list: any)
+        local c = choose(list)
+        if c ~= nil then
+            pcall(function() anim().request_dict(c[1]) end)
+        end
+    end
+
     function M.stop(ped: any)
         for i = #M.jobs, 1, -1 do
             if M.jobs[i].ped == ped then

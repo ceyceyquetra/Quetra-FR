@@ -1,5 +1,13 @@
 # Sürümler / Changelog
 
+## 3.2.0 - 2026-12-30
+
+- Sedyeli ambulans: iki sağlıkçı iner, sedyeyi arkadan çıkarır, yaralıyı yatırıp ambulansa yükler ve götürür. / Ambulance with a stretcher: two paramedics get out, take the stretcher from the back, load the patient and drive away.
+- Ambulans artık çağrılarla ilgisi olmayan yaralı ve ölüleri de alıyor. / The ambulance now also takes wounded and dead people who are not part of a callout.
+- Ambulans daha yakından ve yaralının şeridinden geliyor, yanında duruyor. / The ambulance starts closer, in the patient's own lane, and stops beside them.
+- Yakında yaralı yoksa ekip inmeden dönüyor; bir ekip görevdeyken boş yere ikincisi gelmiyor. / With nobody injured nearby the crew turns back; no second empty ambulance comes while one is working.
+- "Trafik kazası" çağrısında yaralanan sürücü sedyeyle götürülüyor. / In the traffic accident callout the injured driver is taken away on the stretcher.
+
 ## 3.1.0 - 2026-12-29
 
 - Mülkten ayrılmayan kişiye sesinle "burayı terk et" ya da "buradan git" diyebilirsin (N). / You can tell a trespasser "you need to leave" or "get out of here" with your own voice (N).
