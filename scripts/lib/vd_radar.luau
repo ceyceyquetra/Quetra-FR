@@ -113,7 +113,7 @@ return function(UI: any, Hud: any, limit: number): any
     -- Plaka satiri; y ust kenari
     local function plate_line(x: number, y: number, w: number)
         Draw.rect(x + 14, y, w - 28, 1, { 255, 255, 255, 0.14 })
-        text("PLAKA", x + 16, y + 13, 8, SOFT)
+        text(R.T("PLAKA"), x + 16, y + 13, 8, SOFT)
         text(R.plate or "---", x + w - 16, y + 11, 11, if R.hot then AMBER else LABEL, "right")
     end
 
@@ -150,7 +150,7 @@ return function(UI: any, Hud: any, limit: number): any
             window("ARKA", rear.speed, x + 14, y + 102, 40, AMBER, GLASS)
             window("KILIT", rear.lock, x + 130, y + 102, 40, RED, GLASS)
             window("DEVRIYE", R.patrol, x + 266, y + 64, 40, GREEN, GLASS)
-            text("km/s", x + 312, y + 130, 8, SOFT, "center", "plain")
+            text(R.T("km/s"), x + 312, y + 130, 8, SOFT, "center", "plain")
             if strip then
                 plate_line(x, y + 170, w)
             end

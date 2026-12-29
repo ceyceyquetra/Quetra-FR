@@ -1,0 +1,53 @@
+# Quetra FR radio requests (used when the mod's language is English).
+# number | name | words          comma: any of them     +: all needed     first matching line wins
+# The start of a word is enough: "terminat" matches both "terminate" and "terminating".
+
+10 | end pursuit          | pursuit,chase + end,terminat,stop,cancel,call off,drop
+24 | go off duty          | off duty,shift,end of watch,ending my watch
+8  | spike strip          | spike
+9  | roadblock            | road block,roadblock,block the road,cut them off,cut him off,cut her off
+4  | air support          | air support,helicopter,chopper,air unit
+3  | SWAT                 | swat,squat,tactical
+2  | officers on foot     | on foot,foot patrol,foot unit
+7  | prisoner transport   | transport,prisoner,pick up the suspect,take the suspect,collect the suspect
+5  | ambulance            | ambulance,medic,paramedic,injured,doctor
+6  | tow truck            | tow
+20 | plate check          | plate,license plate
+12 | raid                 | raid
+21 | nearest station      | station
+22 | partner              | partner
+14 | decline the call     | decline,reject,not available,unavailable,unit instead,can't take
+13 | accept the call      | accept,my way,en route,responding,take the call,take it,taking the call,show me
+23 | repeat               | repeat,say again,say that
+15 | code four            | code four,under control,close the call,all clear,scene is clear,scene is secure
+19 | person check         | person,identity,warrant,criminal record,background,suspect check,run a name,wanted
+17 | 10-6 busy            | busy,ten six
+18 | 10-7 break           | break,ten seven
+16 | 10-8 available       | available,ten eight,back in service
+11 | new call             | call,job
+1  | patrol unit          | backup,back up,patrol,unit,assistance,help,officer needs
+
+# Sentences to recognise (words combine freely)
+> dispatch / copy / okay / please / now / urgent / i need / i want / send / send me / requesting / request / can i get / to my location / here / for me
+> backup / i need backup / send backup / requesting backup / back up / patrol unit / send a patrol unit / patrol car / send another unit / send more units / i need assistance / requesting assistance / i need help / officer needs assistance / officer needs help
+> officers on foot / send officers on foot / foot patrol / send a foot patrol / foot unit
+> swat / i need swat / send swat / requesting swat / i need squat / send squat / requesting squat / swat team / send the swat team / tactical unit / tactical team
+> air support / requesting air support / i need air support / helicopter / send a helicopter / chopper / air unit
+> ambulance / i need an ambulance / send an ambulance / call an ambulance / requesting an ambulance / send a medic / paramedics / send paramedics / someone is injured / we have an injured person
+> tow truck / i need a tow truck / send a tow truck / call a tow truck / tow this vehicle / tow the car
+> prisoner transport / i need prisoner transport / send a transport / send transport / requesting transport / transport the suspect / pick up the suspect / take the suspect / collect the suspect
+> spike strip / spike strips / i need a spike strip / deploy a spike strip / deploy spikes / put down spikes / requesting spike strips
+> road block / i need a road block / set up a road block / requesting a road block / block the road / cut them off
+> end the pursuit / terminate the pursuit / terminating the pursuit / cancel the pursuit / call off the pursuit / stop the pursuit / end the chase / call off the chase
+> new call / i need a new call / give me a call / any new calls / any calls for me / any calls / give me a job
+> raid / i want a raid / give me a raid / ready for a raid / requesting a raid
+> accept the call / i accept / i accept the call / copy on my way / on my way / en route / i'm en route / responding / i'm responding / i'll take the call / i'll take it / show me responding
+> decline the call / i decline / reject the call / i'm not available / unavailable / send another unit instead / can't take it
+> code four / situation under control / everything is under control / under control / close the call / the scene is clear / scene is secure / all clear
+> i'm available / available / available again / ten eight / back in service / i'm busy / busy / ten six / taking a break / i'm on a break / ten seven
+> person check / i need a person check / run a person check / check this person / check for warrants / any warrants / run a warrant check / is this person wanted / criminal record / run a background check / check their identity
+> plate check / i need a plate check / run a plate check / run the plate / run this plate / check this plate / check the license plate
+> nearest station / where is the nearest station / nearest police station / show me the nearest station / route to the station
+> i need a partner / send me a partner / requesting a partner / call a partner
+> say again / repeat / repeat the call / repeat that / say that again
+> going off duty / i'm going off duty / end my shift / ending my shift / my shift is over / end of watch

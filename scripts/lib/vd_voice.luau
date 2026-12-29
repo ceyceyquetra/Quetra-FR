@@ -1,7 +1,8 @@
 -- Quetra FR: konusma sirasi
 --
 -- Butun sozler buradan gecer: sirayla yazilir ve ses dosyasi varsa seslendirilir. Dosyalar
--- quetra_fr_ses klasorundedir: <ses>_<metnin numarasi>.wav. Dosya yoksa yalnizca yazi gorunur.
+-- quetra_fr_ses klasorundedir: <ses>_<metnin numarasi>.wav; Ingilizceleri en klasorunde ayni adla
+-- (numara hep Turkce metnindir). Dosya yoksa yalnizca yazi gorunur.
 --   m / n  sen (erkek / kadin)    e / d / f  erkekler    k / l / p  kadinlar    t  telsiz
 
 return function(K: any): any
@@ -58,7 +59,8 @@ return function(K: any): any
                 volume *= math.clamp(1.1 - d / 60, 0.3, 1)
             end
             local piece = c.voice[c.n]
-            local file = DIR .. c.kind .. "_" .. (if string.sub(piece, 1, 1) == "#" then string.sub(piece, 2) else M.id(piece)) .. ".wav"
+            local own = string.sub(piece, 1, 1) == "#" -- telsiz tiki: iki dilde ayni
+            local file = DIR .. (if M.lang == "en" and not own then "en/" else "") .. c.kind .. "_" .. (if string.sub(piece, 1, 1) == "#" then string.sub(piece, 2) else M.id(piece)) .. ".wav"
             local ok, id = pcall(a.play_at, file, x, y, z, { volume = volume, near = 12, far = 80 })
             if ok and type(id) == "number" then
                 c.id, c.spoke = id, true

@@ -1,0 +1,45 @@
+# Quetra FR: what you say to the person in front of you (N key, when the mod's language is English).
+# number | name | words          comma: any of them     +: all needed     first matching line wins
+# The start of a word is enough: "arrest" matches both "arrest" and "arrested".
+
+11 | release              | free to go,you can go,you may go,can leave,let you go,letting you,releasing you,have a nice day,have a good day
+2  | arrest               | arrest,you're under,you are under,cuff,handcuff,turn around,hands behind,custody
+3  | hands up             | hands,surrender,give up,drop the,drop your,freeze,don't move,on the ground
+6  | ask to search car    | can i,may i,mind if + car,vehicle,trunk
+5  | search the car       | search,check,look,open + car,vehicle,trunk
+7  | out of the car       | out of,step out,get out
+17 | drinking question    | drinking,had anything to drink,been drinking,any alcohol,drunk
+12 | breath test          | breath,alcohol test,blow,sobriety
+18 | illegal items        | illegal,weapons,anything on you,any drugs,carrying
+10 | into the car         | in the car,into the car,get in,in the back
+13 | drug test            | drug,open your mouth
+14 | balance test         | balance,walk the line,walk in a straight,straight line
+4  | search them          | search you,pat you,empty your,search,your pockets
+16 | where from           | coming from,where are you,where were you,are you going,are you headed
+19 | write a ticket       | ticket,citation,fine you
+1  | ask for ID           | i d,identification,license,licence,registration,papers,your name,documents
+8  | follow me            | follow,come with,come here,walk with
+15 | what happened        | happened,going on,tell me,explain,problem,what did you see,talk to me
+9  | wait                 | stop,wait,stay,don't run,police,excuse me,hello,hold on,one moment,pull over,good evening,good morning,hey
+
+# Sentences to recognise (words combine freely)
+> police / please / now / hey / sir / ma'am / okay / you / me / right now
+> show me your i d / show me some i d / can i see your i d / may i see your i d / i need to see your i d / give me your i d / i d please / your i d / show me your identification / identification please / driver's license / show me your license / license and registration / license and registration please / show me your papers / show me your documents / what's your name / what is your name
+> you're under arrest / you are under arrest / i'm arresting you / under arrest / turn around / put your hands behind your back / hands behind your back / i'm going to cuff you / you're in custody
+> hands up / put your hands up / show me your hands / let me see your hands / hands in the air / surrender / give up / drop the weapon / drop the gun / drop your weapon / freeze / don't move / get on the ground
+> i'm going to search you / i'll search you / i need to search you / let me search you / i'm going to pat you down / empty your pockets / what's in your pockets
+> i'm going to search your car / i'm going to search your vehicle / i'm searching your car / i'll search the vehicle / search the car / search the vehicle / open the trunk / i'm going to check the trunk
+> can i search your car / can i search your vehicle / may i search your car / may i search your vehicle / can i look in your car / can i check your trunk / do you mind if i search your car / mind if i look in your vehicle
+> get out of the car / get out of the vehicle / step out of the car / step out of the vehicle / out of the car / step out
+> follow me / come with me / come here / walk with me
+> wait here / wait / stop / stop police / stay here / stay right there / stay there / don't run / hold on / one moment / excuse me / hello / hello police / good evening / good morning / pull over
+> get in the car / get into the car / get in the vehicle / get in / get in the back
+> you're free to go / you are free to go / you can go / you may go / you can leave / i'm letting you go / have a nice day / have a good day
+> breath test / i need a breath test / i'm going to do a breath test / blow into this / blow into the device / alcohol test / sobriety test
+> drug test / i'm going to do a drug test / open your mouth
+> balance test / walk the line / walk in a straight line
+> what happened / what happened here / what's going on / what's going on here / tell me what happened / explain / what's the problem / what did you see / talk to me
+> where are you coming from / where are you going / where were you / where are you headed
+> have you been drinking / have you had anything to drink / did you drink any alcohol / are you drunk
+> do you have anything illegal / anything illegal on you / do you have any weapons / do you have any drugs / are you carrying anything / anything illegal in the car
+> i'm writing you a ticket / i'm giving you a ticket / you're getting a ticket / here's your ticket / i'm issuing a citation

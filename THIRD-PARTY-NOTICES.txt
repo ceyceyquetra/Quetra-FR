@@ -43,9 +43,9 @@ https://creativecommons.org/licenses/by/4.0/
 
 quetra_fr_telsiz/telsiz.ps1
 
-Konuşma tanıma için Vosk 0.3.45 ve vosk-model-small-tr-0.3 kullanılır. Bu dosyalar pakette yoktur;
+Konuşma tanıma için Vosk 0.3.45, vosk-model-small-tr-0.3 ve vosk-model-small-en-us-0.15 kullanılır. Bu dosyalar pakette yoktur;
 ilk çalıştırmada resmi adreslerinden indirilir.
-Speech recognition uses Vosk 0.3.45 and vosk-model-small-tr-0.3. They are not part of this package;
+Speech recognition uses Vosk 0.3.45, vosk-model-small-tr-0.3 and vosk-model-small-en-us-0.15. They are not part of this package;
 they are downloaded from their official locations on first use.
 
 Source: https://github.com/alphacep/vosk-api, https://alphacephei.com/vosk/models

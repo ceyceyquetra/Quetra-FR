@@ -39,11 +39,12 @@ local FOLD = {
     ["ğ"] = "g", ["ş"] = "s", ["ı"] = "i", ["İ"] = "I", ["Ğ"] = "G", ["Ş"] = "S",
     ["Ç"] = "C", ["Ö"] = "O", ["Ü"] = "U", ["â"] = "a",
 }
+D.lang = require("vd_lang") -- ekrana cikan her yazi T'den gecer; ceviri de orada
 local function T(s: any): string
-    return (string.gsub(tostring(s), "[\194-\244][\128-\191]*", FOLD))
+    return (string.gsub(D.lang.tr(tostring(s)), "[\194-\244][\128-\191]*", FOLD))
 end
 local function TT(s: any): string
-    local t = string.gsub(tostring(s), "[\194-\244][\128-\191]*", { ["ç"] = "c", ["ö"] = "o", ["ü"] = "u" })
+    local t = string.gsub(D.lang.tr(tostring(s)), "[\194-\244][\128-\191]*", { ["ç"] = "c", ["ö"] = "o", ["ü"] = "u" })
     return string.upper(T(t))
 end
 
@@ -230,6 +231,7 @@ local function route_off(owner: string)
 end
 local Hud = require("vd_hud")(UI)
 local Radar = require("vd_radar")(UI, Hud, CFG.speed_limit)
+Hud.T, Radar.T = T, T
 local Menu: { [string]: any } = { pages = {}, sel = 1, top = 1, is_open = false }
 
 local ON_AIR = { Merkez = true, Telsiz = true, ["Hava-1"] = true, ["Ekip lideri"] = true, ["Plaka okuyucu"] = true }
@@ -329,7 +331,12 @@ local function store(key: string, value: any)
 end
 
 local stats: { [string]: number } = {}
-local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, voice = true, dept = 1, division = 1 }
+local OPT: { [string]: any } = { auto = true, rate = 2, level = 2, hud = true, alpr = true, radar = 1, ambient = true, voice = true, dept = 1, division = 1, lang = require("vd_dil").lang }
+function D.lang.use(lang: string)
+    OPT.lang = if lang == "en" then "en" else "tr"
+    D.lang.set(OPT.lang == "en")
+    Voice.lang = OPT.lang
+end
 local reports: { string } = {}
 local cases: { any } = {}
 local medals: { [string]: boolean } = {}
@@ -343,6 +350,7 @@ do
             OPT[k] = v
         end
     end
+    D.lang.use(OPT.lang)
     OPT.dept = math.clamp(OPT.dept, 1, #D.DEPARTMENTS)
     OPT.division = math.clamp(OPT.division, 1, #D.DIVISIONS)
     OPT.radar = math.clamp(OPT.radar, 1, #Radar.MODELS)
@@ -3949,6 +3957,10 @@ local function settings_page(): (string, { any })
         return v.name
     end
     return "Ayarlar", {
+        row("Dil / Language", function()
+            D.lang.use(if OPT.lang == "en" then "tr" else "en")
+            store("ayar", OPT)
+        end, if OPT.lang == "en" then "English" else "Türkçe", true),
         cycle("Teşkilat", "dept", D.DEPARTMENTS, named), cycle("Birim", "division", D.DIVISIONS, named),
         flip("Otomatik çağrılar", "auto"), cycle("Çağrı sıklığı", "rate", RATE, first), cycle("Zorluk", "level", LEVEL, first),
         cycle("Radar modeli", "radar", Radar.MODELS, function(v) return v end), flip("Plaka okuyucu", "alpr"), flip("Trafik olayları", "ambient"), flip("Ekran paneli", "hud"),
@@ -3962,7 +3974,7 @@ local function main_page(): (string, { any })
     if not S.duty then
         table.insert(rows, row("Göreve başla", go_on_duty, dept().short))
         table.insert(rows, page_row("Kıyafet", outfit_page))
-        table.insert(rows, page_row("Teşkilat ve ayarlar", settings_page))
+        table.insert(rows, page_row("Teşkilat ve ayarlar", settings_page, "Dil / Language"))
         table.insert(rows, row("Bilgisayar ve sicil", open_computer))
         return "Quetra FR", rows
     end
@@ -4414,4 +4426,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 2.9.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.0.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

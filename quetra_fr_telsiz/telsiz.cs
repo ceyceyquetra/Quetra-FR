@@ -38,6 +38,7 @@ public static class QuetraTelsiz
     [DllImport("libvosk", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_recognizer_set_words(IntPtr rec, int on);
     [DllImport("libvosk", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_recognizer_reset(IntPtr rec);
     [DllImport("libvosk", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_recognizer_free(IntPtr rec);
+    [DllImport("libvosk", CallingConvention = CallingConvention.Cdecl)] static extern void vosk_model_free(IntPtr model);
     [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string path, IntPtr zero, uint flags);
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -79,6 +80,31 @@ public static class QuetraTelsiz
             if (conf >= SURE) o.Append(w.Groups[2].Value).Append(' '); // emin olunmayan kelime sayilmaz
         }
         return o.ToString().Trim();
+    }
+
+    // Oyundaki dil ayari. Modun kayit dosyasindan okunur; pencerede L tusu da degistirir.
+    public static bool English;
+    public static string SettingsFile = "";
+    static int inFile = -1; // dosyada en son gorulen: 0 tr, 1 en
+    static string L(string tr, string en) { return English ? en : tr; }
+    // Dil degistiyse true.
+    public static bool LanguageChanged()
+    {
+        bool old = English;
+        try
+        {
+            if (File.Exists(SettingsFile))
+            {
+                string s;
+                using (StreamReader r = new StreamReader(new FileStream(SettingsFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete), Encoding.UTF8)) s = r.ReadToEnd();
+                Match m = Regex.Match(s, "\"lang\"\\s*:\\s*\"(tr|en)\"");
+                int now = m.Success ? (m.Groups[1].Value == "en" ? 1 : 0) : inFile;
+                if (now != inFile) { inFile = now; English = now == 1; }
+            }
+        }
+        catch (IOException) { } catch (UnauthorizedAccessException) { } // mod o an yaziyor olabilir
+        try { while (Console.KeyAvailable) if (Console.ReadKey(true).Key == ConsoleKey.L) English = !English; } catch (InvalidOperationException) { }
+        return English != old;
     }
 
     public static double SURE = 0.57;
@@ -123,6 +149,8 @@ public static class QuetraTelsiz
         // bagimli DLL'ler de ayni klasorden yuklensin
         if (LoadLibraryEx(Path.Combine(dll, "libvosk.dll"), IntPtr.Zero, 8) == IntPtr.Zero) throw new Exception("libvosk.dll yuklenemedi (" + Marshal.GetLastWin32Error() + ")");
         vosk_set_log_level(log ? 0 : -1);
+        for (int i = 0; i < 2; i++) { if (Recs[i] != IntPtr.Zero) vosk_recognizer_free(Recs[i]); Recs[i] = IntPtr.Zero; Books[i].Clear(); }
+        if (model != IntPtr.Zero) { vosk_model_free(model); model = IntPtr.Zero; }
         // Vosk yolu ANSI okur; Turkce harfli klasorler sorun olmasin diye goreli yol verilir
         Directory.SetCurrentDirectory(Path.GetDirectoryName(modelDir));
         model = vosk_model_new(Utf8(Path.GetFileName(modelDir)));
@@ -241,13 +269,14 @@ public static class QuetraTelsiz
     }
 
     // people: karsidaki kisiyle konusma tusu (0: yok)
-    public static void Run(int key, string keyName, int people, string peopleName)
+    // true: dil degisti, yeni dille yeniden yuklenmeli. false: oyun kapandi.
+    public static bool Run(int key, string keyName, int people, string peopleName)
     {
         int side = 0; int[] keys = { key, people };
         bool seen = false; DateTime check = DateTime.MinValue, gone = DateTime.MaxValue;
         Queue<byte[]> before = new Queue<byte[]>(); // tusa basmadan onceki ceyrek saniye: ilk hece kaybolmasin
         bool talking = false; int tail = 0, sent = 0; double top = 0;
-        Console.WriteLine("Oyun bekleniyor...");
+        if (!Runs()) Console.WriteLine(L("Oyun bekleniyor...", "Waiting for the game..."));
         try
         {
             while (true)
@@ -255,17 +284,20 @@ public static class QuetraTelsiz
                 if ((DateTime.Now - check).TotalSeconds > 2 && !talking)
                 {
                     check = DateTime.Now; bool on = Runs();
+                    if (LanguageChanged()) return true;
                     if (on && mic == IntPtr.Zero)
                     {
-                        if (OpenMic()) Console.WriteLine("Hazır. Oyunda, görevdeyken basılı tut ve konuş: " + keyName + " telsiz" + (people != 0 ? ", " + peopleName + " karşındaki kişi." : "."));
-                        else if (!seen) Console.WriteLine("Mikrofon açılamadı. Windows Ayarlar > Gizlilik > Mikrofon bölümünden masaüstü uygulamalarına izin ver.");
+                        if (OpenMic()) Console.WriteLine(L("Hazır. Oyunda, görevdeyken basılı tut ve konuş: " + keyName + " telsiz" + (people != 0 ? ", " + peopleName + " karşındaki kişi." : "."),
+                            "Ready. On duty, hold and speak: " + keyName + " radio" + (people != 0 ? ", " + peopleName + " person in front of you." : ".")));
+                        else if (!seen) Console.WriteLine(L("Mikrofon açılamadı. Windows Ayarlar > Gizlilik > Mikrofon bölümünden masaüstü uygulamalarına izin ver.",
+                            "Could not open the microphone. Allow desktop apps in Windows Settings > Privacy > Microphone."));
                         seen = true; gone = DateTime.MaxValue;
                     }
                     else if (!on && seen)
                     {
                         CloseMic(); before.Clear();
                         if (gone == DateTime.MaxValue) gone = DateTime.Now;
-                        if ((DateTime.Now - gone).TotalSeconds > 20) { Console.WriteLine("Oyun kapandı."); return; }
+                        if ((DateTime.Now - gone).TotalSeconds > 20) { Console.WriteLine(L("Oyun kapandı.", "The game was closed.")); return false; }
                     }
                 }
                 if (mic == IntPtr.Zero) { Thread.Sleep(200); continue; }
@@ -286,8 +318,8 @@ public static class QuetraTelsiz
                     if (sent < 10) continue; // yanlislikla dokunma
                     QuetraKural k = Understand(text, side);
                     string words = text.Replace("[unk]", "...").Trim();
-                    if (top < 0.01) Console.WriteLine("Mikrofondan ses gelmedi. Windows'ta doğru mikrofonun seçili olduğuna bak.");
-                    else Console.WriteLine((side == 1 ? "  kişiye: \"" : "  telsize: \"") + words + "\"  ->  " + (k != null ? k.Name : "anlaşılmadı"));
+                    if (top < 0.01) Console.WriteLine(L("Mikrofondan ses gelmedi. Windows'ta doğru mikrofonun seçili olduğuna bak.", "No sound from the microphone. Check that the right one is selected in Windows."));
+                    else Console.WriteLine((side == 1 ? L("  kişiye: \"", "  person: \"") : L("  telsize: \"", "  radio: \"")) + words + "\"  ->  " + (k != null ? k.Name : L("anlaşılmadı", "not understood")));
                     if (InFront()) Report(k != null ? k.Code : 31, side);
                 }
             }

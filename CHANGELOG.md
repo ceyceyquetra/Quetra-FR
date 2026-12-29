@@ -1,5 +1,13 @@
 # Sürümler / Changelog
 
+## 3.0.0 - 2026-12-29
+
+- İngilizce dil desteği: menüler, bildirimler, alt yazılar ve çağrılar; oyundaki ayarlardan anında değişir. / English language support: menus, notifications, subtitles and callouts; switch at once from the in-game settings.
+- 1039 yeni İngilizce ses. / 1039 new English voice clips.
+- Telsize (T) ve kişilere (N) İngilizce sesli komut verilebiliyor; telsiz programı oyunun dilini izliyor. / English voice commands for the radio (T) and for people (N); the radio program follows the game's language.
+- Kurulum programına ayarlar ekranı eklendi: dil ve oyun ayarları, dosya onarımı, kariyer yedeği, güncelleme denetimi, kısayollar ve kaldırma. / The setup program now has a settings screen: language and game settings, file repair, career backup, update check, shortcuts and uninstall.
+- Kaldırma artık masaüstündeki telsiz kısayolunu da siliyor. / Uninstalling now also removes the radio shortcut from the desktop.
+
 ## 2.9.0 - 2026-12-29
 
 2.8.0 yayınlanmadı, değişiklikleri bu sürümdedir. / 2.8.0 was not published; its changes are included here.

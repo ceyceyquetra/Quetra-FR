@@ -217,15 +217,15 @@ return function(UI: any): any
         Draw.set_alpha(show)
         card(x, y, w, h)
         badge(x + 18, y + 18, 42, "warn")
-        text("YENI CAGRI", x + 74, y + 20, 9, { face = "bold", color = KIND.warn })
+        text(H.T("YENI CAGRI"), x + 74, y + 20, 9, { face = "bold", color = KIND.warn })
         text(o.place, x + w - 20, y + 20, 10, { align = "right", color = MUTED })
         text(o.name, x + 74, y + 40, 15, { face = "bold", max_width = w - 96 })
         for i, l in ipairs(o.lines) do
             text(l, x + 74, y + 66 + (i - 1) * 20, 11, { color = { 200, 205, 220 } })
         end
         local ky = y + h - 56
-        local nx = keycap(x + 74, ky, o.key, "Kabul et")
-        keycap(nx, ky, o.menu_key, "Menü")
+        local nx = keycap(x + 74, ky, o.key, H.T("Kabul et"))
+        keycap(nx, ky, o.menu_key, H.T("Menü"))
         Draw.round_rect(x + 20, y + h - 16, w - 40, 5, 2, { 255, 255, 255, 0.12 })
         if o.left > 0.02 then
             Draw.round_rect(x + 20, y + h - 16, px((w - 40) * o.left), 5, 2, KIND.warn)
