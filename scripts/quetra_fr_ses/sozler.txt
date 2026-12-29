@@ -400,3 +400,5 @@ t	0000073d	6	altı
 t	0000073e	7	yedi
 t	0000073f	8	sekiz
 t	00000740	9	dokuz
+edfklp	8902f7a5	Tamam, burada bekliyorum.
+edfklp	1b76d37c	Tamam, arkandayım.

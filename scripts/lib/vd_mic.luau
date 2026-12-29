@@ -4,13 +4,14 @@
 -- basiliyken soyleneni bilgisayarda (internetsiz) yaziya cevirir ve anladigi istegin
 -- numarasini klavyelerde bulunmayan F13-F19 tuslariyla buraya bildirir.
 --   F13..F17: numaranin bitleri   F18: numara hazir   F19: soz telsize degil, kisiye
--- 31: soylenen anlasilmadi.
+-- 31: soylenen anlasilmadi. Kisiyle konusurken 30: cevap hazirlaniyor (bekle), 29: cevap hazir (vd_chat).
 
 return function(K: any): any
     local M: { [string]: any } = { warned = -999, warnings = 0 }
     local BITS, READY, PEOPLE = { "F13", "F14", "F15", "F16", "F17" }, "F18", "F19"
     local UNKNOWN = 31
     local ANSWER = 5 -- saniye: tusu birakinca program bu surede cevap verir
+    local THINKING, PATIENCE = 30, 25
 
     -- Telsize konusurken el yakaya gider; kisiyle konusurken gitmez.
     local radio: any = { key = K.key, air = true, log = "sesli telsiz istegi ", down = 0, to = K }
@@ -46,7 +47,9 @@ return function(K: any): any
                 code += if is_down(key) then 2 ^ (i - 1) else 0
             end
             if code > 0 and c.until_at ~= nil and K.now() < c.until_at then
-                c.until_at, M.works = nil, true
+                M.works = true
+                c.until_at = if c == M.people and code == THINKING then K.now() + PATIENCE else nil
+                c.wait = c.until_at -- cevap gelene kadar yeni soz alinmaz, yoksa beklenen cevap kaybolur
                 if M.on_air == c then
                     release()
                 end
@@ -62,7 +65,7 @@ return function(K: any): any
 
     local function hold(c: any, dt: number, ready: boolean)
         local now = K.now()
-        if ready and c.to ~= nil and is_down(c.key) and (M.on_air == nil or M.on_air == c) then
+        if ready and c.to ~= nil and is_down(c.key) and (M.on_air == nil or M.on_air == c) and (c.wait == nil or now >= c.wait) then
             c.down += dt
             if c.down > 0.12 and M.on_air == nil then
                 M.on_air = c
@@ -70,6 +73,8 @@ return function(K: any): any
                 K.Voice.hold = true
                 if c.air then
                     K.Hand.talk(true)
+                elseif c.to.begin ~= nil then
+                    c.to.begin()
                 end
             end
             if M.on_air == c then
@@ -102,7 +107,7 @@ return function(K: any): any
 
     function M.stop()
         release()
-        radio.until_at, M.people.until_at = nil, nil
+        radio.until_at, M.people.until_at, M.people.wait = nil, nil, nil
     end
     return M
 end

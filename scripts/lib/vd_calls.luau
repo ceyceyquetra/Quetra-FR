@@ -128,7 +128,7 @@ return function(K: any): { any }
                         say("Sen", "Bu akşam ayrı kalın, sakinleşince konuşursunuz.")
                         c.done = true
                     end
-                end } }
+                end, 21 } }
             end
             local function heard()
                 c.heard = (c.heard or 0) + 1
@@ -162,7 +162,7 @@ return function(K: any): { any }
                             Sub.offence(s, "ayrılmayı reddetme", true)
                             say(s.id.name, "Zorla çıkar o zaman!")
                         end
-                    end } }
+                    end, 20 } }
                 end, trigger = stay }, 0, 0)
             witness(c, { "Üç saattir burada, müşterileri rahatsız ediyor.", "Defalarca çıkmasını söyledim." }, 5, 2)
         end },
@@ -296,7 +296,7 @@ return function(K: any): { any }
                     end
                     say("Sen", "Tutanak tamam, sigortalarınıza iletilecek.")
                     c.done = true
-                end } }
+                end, 22 } }
             end
             for i = 1, 2 do
                 K.driver(c, D.CIVIL_CARS[i], { parked = true, force_id = { alcohol = if drunk == i then 1.4 else 0 }, force_car = { stolen = false },
@@ -326,7 +326,7 @@ return function(K: any): { any }
                         else
                             note("Olmadı. Telsizden çekici çağır.")
                         end
-                    end } }
+                    end, 23 } }
                 end }, 0, 0)
         end },
 
@@ -340,7 +340,7 @@ return function(K: any): { any }
                         say("Sen", "Merkez, kayıp yaşlıyı buldum. Ailesine haber verin.")
                         say("Merkez", "Ailesi yolda, birkaç dakikaya orada olur.")
                         c.done = true
-                    end } }
+                    end, 24 } }
                 end, trigger = stroll })
         end },
 

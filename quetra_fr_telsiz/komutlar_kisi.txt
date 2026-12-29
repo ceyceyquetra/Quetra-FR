@@ -3,6 +3,12 @@
 # Kelimenin başı yeter: "kimli" hem "kimlik" hem "kimliğini" ile uyar.
 
 11 | serbest bırak        | serbest,gidebilir,gidebil,çözüyorum,iyi günler dilerim,yolun açık
+20 | mekandan uzaklaştır  | terk,ayrı,uzaklaş,defol,dağıl
+20 | mekandan uzaklaştır  | buradan,burdan,burayı,mekandan,dükkandan,dışarı + git,gid,çık,boşalt
+21 | sakinleştir          | sakin,uzlaş,kavga etmeyi
+22 | kaza tutanağı        | tutanak,tutanağ
+23 | aracı çalıştır       | çevir,kontak,motoru,çalıştır
+24 | ailesine haber ver   | aile,yakınların
 2  | tutukla              | tutukl,gözaltı,kelepçe,arkanı dön,ellerini arkada
 3  | ellerini kaldırt     | eller,ellerin,teslim,yukarı,yere at,silahını yere,kıpırdama
 6  | araç arama izni      | arayabilir,bakabilir
@@ -36,6 +42,11 @@
 > burada bekle / bekle / dur / dur polis / olduğun yerde dur / gitme / kaçma / burada kal / bir dakika / bir dakika bakar mısın / merhaba / iyi günler / affedersin / kenara çek / sağa çek
 > araca bin / arabaya bin / devriye aracına bin
 > gidebilirsin / serbest sin / serbestsiniz / seni serbest bırakıyorum / çözüyorum / yolun açık olsun
+> burayı terk et / burayı hemen terk et / burayı terk etmeni istiyorum / buradan ayrı / ayrı buradan / buradan git / git buradan / buradan çık / çık buradan / buradan gitmen gerekiyor / burayı boşalt / dışarı çık / uzaklaş / uzaklaş buradan / hemen uzaklaş / terk et
+> sakin ol / sakin olun / lütfen sakin olun
+> tutanak tamam / tutanak tuttum / kaza tutanağı
+> çevir / kontak / anahtarı çevir / motoru çalıştır / aracı çalıştır / arabayı çalıştır
+> ailene haber veriyorum / ailene haber vereceğim / ailen geliyor / aileni arıyorum
 > alkol metreye / cihaz / cihazı / alkol testi / alkol testi yapacağım
 > uyuşturucu testi / uyuşturucu testi yapacağım / ağzını aç
 > denge testi / düz yürü / çizgide yürü / düz çizgide yürü

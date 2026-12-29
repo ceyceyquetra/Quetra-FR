@@ -12,6 +12,8 @@ return function(K: any): any
     local DIR = "quetra_fr_ses/"
     local MOST, OLD = 6, 16 -- siradaki soz sayisi; bu kadar saniye bekleyen soz atlanir
 
+    M.who, M.show = K.voice_of, K.show
+
     local told: { [string]: boolean } = {}
     local function tell(text: string)
         if not told[text] then
@@ -61,11 +63,22 @@ return function(K: any): any
             local piece = c.voice[c.n]
             local own = string.sub(piece, 1, 1) == "#" -- telsiz tiki: iki dilde ayni
             local file = DIR .. (if M.lang == "en" and not own then "en/" else "") .. c.kind .. "_" .. (if string.sub(piece, 1, 1) == "#" then string.sub(piece, 2) else M.id(piece)) .. ".wav"
+            if string.sub(piece, 1, 1) == "@" then -- sohbet: o an uretilen ses
+                file = DIR .. "canli/" .. string.sub(piece, 2) .. ".wav"
+            end
             local ok, id = pcall(a.play_at, file, x, y, z, { volume = volume, near = 12, far = 80 })
             if ok and type(id) == "number" then
                 c.id, c.spoke = id, true
                 tell("caliyor")
                 return true
+            end
+            if string.sub(piece, 1, 1) == "@" and c.n > 1 then -- ikinci parca hala uretiliyor olabilir
+                c.late = c.late or c.age
+                if c.age - c.late < 5 then
+                    c.n -= 1
+                    c.again = c.age + 0.2
+                    return true
+                end
             end
             tell("dosyasi calinamadi: " .. file .. " (" .. piece .. ")")
         end
@@ -143,7 +156,8 @@ return function(K: any): any
         local c, now = M.cur, K.now()
         if c ~= nil then
             c.age += dt
-            if c.id ~= nil then
+            if c.id ~= nil and (c.again == nil or c.age >= c.again) then
+                c.again = nil
                 local a = audio()
                 local ok, on = pcall(function() return a.playing(c.id) end)
                 if ok and on == true and c.age < 25 then

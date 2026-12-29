@@ -3363,6 +3363,9 @@ end
 local function clear_scene()
     S.epoch += 1
     Voice.cut(true)
+    if S.end_chat ~= nil then
+        S.end_chat()
+    end
     Map.unhint(nil)
     end_callout()
     clear_station()
@@ -4228,11 +4231,18 @@ local Contact = require("vd_contact")({
     end,
     show_partners = function() Menu:show(Partner.page) end,
 })
-Mic.people.to = require("vd_orders")({
+local Orders = require("vd_orders")({
     S = S, P = P, Sub = Sub, Act = Act, Motion = Motion, Task = Task, Voice = Voice, D = D, Contact = Contact, ASK = ASK,
     say = say, note = note, pick = pick, dist_to = dist_to, vehicle_of = vehicle_of, cite_hint = cite_hint, press_stop = press_stop,
 })
-local slow, police_at, second, was_dead = 0.0, 0.0, 0.0, false
+Mic.people.to = require("vd_chat")({
+    nat = nat, S = S, P = P, Sub = Sub, Task = Task, Voice = Voice, D = D, Contact = Contact, Partner = Partner, Orders = Orders, after = Motion.after,
+    say = say, note = note, pick = pick, pos = pos, dist_to = dist_to, vehicle_of = vehicle_of, alive = alive, is_ours = is_ours, is_cop = Partner.is_cop,
+    ped_ahead = ped_ahead, claim = claim, let_go = let_go, identity = identity, area_name = area_name, clock = clock, now = function() return now end,
+    voice_of = Voice.who, show = Voice.show, ai = false, -- yapay zeka sohbeti simdilik kapali
+})
+S.end_chat = Mic.people.to.stop
+local police_at, second, was_dead = 0.0, 0.0, false
 
 local function refresh_player(): boolean
     local ped = nat("PLAYER::PLAYER_PED_ID", "->h")
@@ -4261,20 +4271,8 @@ local function refresh_player(): boolean
     return true
 end
 
-local function slow_tick(dt: number)
-    tick_subs(dt)
-    for _, s in ipairs(S.subs) do -- kirmizi: supheli, beyaz: yakalandi, sari: tanik ve yolcu
-        Map.paint(s.mark, if s.extra or s.rider then Map.YELLOW elseif HELD[s.state] then Map.WHITE else Map.RED)
-    end
-    tick_leaving()
-    tick_officers()
-    Partner.tick_home()
-    tick_units()
-    Traps.tick()
-    tick_callout()
-    tick_ambient()
-    scan_traffic(dt)
-    Partner.calm()
+local Pace = require("vd_pace")({})
+local function tidy(dt: number)
     second += dt
     if second >= 1 then
         stats.seconds += second
@@ -4298,6 +4296,30 @@ local function slow_tick(dt: number)
     end
 end
 
+-- Her karede biri: hepsi ayni karede olunca takiliyordu.
+local slow_tick = Pace.turns(0.2, {
+    { "kisiler", function(dt)
+        tick_subs(dt)
+        for _, s in ipairs(S.subs) do -- kirmizi: supheli, beyaz: yakalandi, sari: tanik ve yolcu
+            Map.paint(s.mark, if s.extra or s.rider then Map.YELLOW elseif HELD[s.state] then Map.WHITE else Map.RED)
+        end
+        tick_leaving()
+    end },
+    { "ekipler", function()
+        tick_officers()
+        Partner.tick_home()
+        tick_units()
+    end },
+    { "cagri", function()
+        Traps.tick()
+        tick_callout()
+        tick_ambient()
+    end },
+    { "trafik", function(dt) scan_traffic(dt) end },
+    { "polisler", function() Partner.calm() end },
+    { "kayitlar", tidy },
+})
+
 local function on_tick(dt: number)
     local d = math.clamp(dt or (1 / 30), 0, 0.25)
     now += d
@@ -4314,15 +4336,15 @@ local function on_tick(dt: number)
             S.resumed = true
             Outfit.resume(load_table("kiyafet"))
         end
-        Outfit.tick(d)
-        tick_cars()
-        Motion.tick()
+        Pace.run("kiyafet", Outfit.tick, d)
+        Pace.run("araclar", tick_cars)
+        Pace.run("hareket", Motion.tick)
         Props.tick()
         Cuffs.tick()
         Motion.card.tick()
         Hand.tick(d)
         Voice.on = OPT.voice
-        Voice.tick(d)
+        Pace.run("ses", Voice.tick, d)
         Mic.tick(d, S.duty and not was_dead and not UI.busy())
         if S.duty then
             local is_dead = nat("PLAYER::IS_PLAYER_DEAD", "i32->b", P.index) == true
@@ -4337,7 +4359,8 @@ local function on_tick(dt: number)
                 police_mode(true)
             end
             if not is_dead then
-                Contact.tick(d, UI.busy())
+                Mic.people.to.tick()
+                Pace.run("temas", Contact.tick, d, UI.busy())
                 if not UI.busy() then
                     if vise.input.just_pressed(CFG.key_stop) then
                         press_stop()
@@ -4349,19 +4372,15 @@ local function on_tick(dt: number)
                         toggle_siren()
                     end
                 end
-                slow += d
-                if slow >= 0.2 then
-                    slow_tick(slow)
-                    slow = 0
-                end
+                slow_tick(d)
             end
         end
         Garage.tick(d)
-        Map.tick(d)
+        Pace.run("harita", Map.tick, d)
         blips:tick()
-        refresh_panel()
+        Pace.run("panel", refresh_panel)
     end
-    UI.tick(d)
+    Pace.run("ekran", UI.tick, d)
 end
 
 local function toggle_menu()
@@ -4426,4 +4445,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 3.0.1 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.1.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

@@ -3,6 +3,11 @@
 # The start of a word is enough: "arrest" matches both "arrest" and "arrested".
 
 11 | release              | free to go,you can go,you may go,can leave,let you go,letting you,releasing you,have a nice day,have a good day
+20 | leave the place      | leave,out of here,move along,go away,go home,walk away,get lost,off the property,off this property,have to go,need to go
+21 | calm down            | calm,relax,settle down,break it up
+22 | accident report      | report,insurance
+23 | start the car        | start the,start your,start it,the engine,the key
+24 | call the family      | family,your daughter,relatives
 2  | arrest               | arrest,you're under,you are under,cuff,handcuff,turn around,hands behind,custody
 3  | hands up             | hands,surrender,give up,drop the,drop your,freeze,don't move,on the ground
 6  | ask to search car    | can i,may i,mind if + car,vehicle,trunk
@@ -35,6 +40,11 @@
 > wait here / wait / stop / stop police / stay here / stay right there / stay there / don't run / hold on / one moment / excuse me / hello / hello police / good evening / good morning / pull over
 > get in the car / get into the car / get in the vehicle / get in / get in the back
 > you're free to go / you are free to go / you can go / you may go / you can leave / i'm letting you go / have a nice day / have a good day
+> leave / leave now / leave this place / you need to leave / you have to leave / i need you to leave / i want you to leave / please leave / get out of here / move along / go away / go home / walk away / you have to go / you need to go / get off the property / leave the property
+> calm down / everybody calm down / relax / settle down / break it up
+> the report is done / accident report / i'll file the report
+> start the car / start the engine / start your car / turn the key / try to start it
+> i'm calling your family / your family is coming / i'll call your family
 > breath test / i need a breath test / i'm going to do a breath test / blow into this / blow into the device / alcohol test / sobriety test
 > drug test / i'm going to do a drug test / open your mouth
 > balance test / walk the line / walk in a straight line

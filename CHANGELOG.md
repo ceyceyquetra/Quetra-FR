@@ -1,5 +1,12 @@
 # Sürümler / Changelog
 
+## 3.1.0 - 2026-12-29
+
+- Mülkten ayrılmayan kişiye sesinle "burayı terk et" ya da "buradan git" diyebilirsin (N). / You can tell a trespasser "you need to leave" or "get out of here" with your own voice (N).
+- İhbarlarda yeni sesli emirler: "sakin ol", "kaza tutanağı", "aracı çalıştır", "ailene haber veriyorum". / New voice orders in callouts: "calm down", "accident report", "start the car", "I'm calling your family".
+- Ortağına sesinle "burada bekle", "beni takip et" ya da "gidebilirsin" diyebilirsin. / You can tell your partner "wait here", "follow me" or "you're free to go".
+- Kısa takılmaları azaltmak için modun ağır işleri karelere yayıldı. / Heavy work is now spread over several frames to reduce short hitches.
+
 ## 3.0.1 - 2026-12-29
 
 - Kurulum programı artık Vodka Continued, Larp More Better, Suspect ve Darner'ı da tanıyor ve modu doğru klasöre kuruyor (deneysel). / The setup program now also knows Vodka Continued, Larp More Better, Suspect and Darner and installs to the right folder (experimental).

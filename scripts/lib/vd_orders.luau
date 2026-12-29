@@ -106,6 +106,57 @@ return function(K: any): any
         end
     end
 
+    -- Cagriya ozel satirlar (vd_calls): { ad, islem, numara }
+    local function option(s: any, code: number): (() -> ())?
+        if s.options ~= nil and (calm(s) or s.state == "exiting") then
+            for _, o in ipairs(s.options(s)) do
+                if o[3] == code then
+                    return o[2]
+                end
+            end
+        end
+        return nil
+    end
+    local function special(code: number): (any) -> ()
+        return function(s)
+            local fn = option(s, code)
+            if fn ~= nil then
+                fn()
+            elseif WILD[s.state] then
+                no("Önce kişiyi durdur")
+            else
+                no(if s.options ~= nil then "Önce herkesi dinle" else "Bu kişi için buna gerek yok")
+            end
+        end
+    end
+    local function leave(s: any)
+        local fn = option(s, 20)
+        if fn ~= nil then
+            fn()
+        elseif calm(s) then
+            answer(s, D.SAY.obey)
+            if s.extra then
+                Sub.finish(s, "released")
+            else
+                Act.warn(s)
+            end
+        else
+            no(if WILD[s.state] then "Önce kişiyi durdur" else "Bu kişiyi şimdi bırakamazsın")
+        end
+    end
+    local function calm_down(s: any)
+        local fn = option(s, 21)
+        if fn ~= nil then
+            fn()
+        elseif WILD[s.state] then
+            K.Contact.warn(s.ped, true)
+        elseif s.options ~= nil then
+            no("Önce herkesi dinle")
+        else
+            answer(s, D.SAY.obey)
+        end
+    end
+
     local ORDERS: { (any) -> () } = {
         function(s) if_calm(s, Act.papers) end, -- 1: kimlik
         arrest, -- 2
@@ -210,8 +261,13 @@ return function(K: any): any
                 Act.ticket(s)
             end
         end,
+        leave, -- 20: burayi terk et
+        calm_down, -- 21: sakin olun
+        special(22), -- kaza tutanagi
+        special(23), -- kontagi cevir
+        special(24), -- ailesine haber ver
     }
-    local STOP = { [2] = true, [3] = true, [9] = true } -- uzaktaki kacana da soylenebilir
+    local STOP = { [2] = true, [3] = true, [9] = true, [21] = true } -- uzaktaki kacana da soylenebilir
 
     -- Konusulan kisi: kacana seslenis, yoksa oyuncunun onundeki.
     local function listener(code: number): any
