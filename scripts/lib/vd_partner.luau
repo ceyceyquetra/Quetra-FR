@@ -2,7 +2,7 @@
 
 return function(K: any): any
     local nat, S, P, row, note, Task = K.nat, K.S, K.P, K.row, K.note, K.Task
-    local M: { [string]: any } = { MOST = 6 }
+    local M: { [string]: any } = { MOST = 6, tamed = {} }
 
     -- { ad, modeller, uzun namlulu mu }
     M.TYPES = {
@@ -66,8 +66,7 @@ return function(K: any): any
     end
 
     local function part(o: any)
-        o.partner = nil
-        o.since = K.now() - 61 -- siradaki turda serbest kalir
+        o.partner, o.off = nil, true -- siradaki turda yola cikar
     end
     function M.dismiss(o: any)
         K.say("Sen", "Teşekkürler ortak, gidebilirsin.")
@@ -103,6 +102,7 @@ return function(K: any): any
     end
 
     local function join(ped: any, kind: string)
+        Task.friend(ped)
         table.insert(S.officers, { ped = ped, since = K.now(), act = 0, partner = true, kind = kind })
         K.greet(ped)
         if #M.list() == 4 then
@@ -243,7 +243,6 @@ return function(K: any): any
             return
         end
         K.claim(ped)
-        Task.block(ped, true)
         Task.clear(ped)
         K.say("Sen", "Benimle gel, yardımın lazım.")
         join(ped, "Bölge polisi")
@@ -303,6 +302,36 @@ return function(K: any): any
         return "Ortaklar", list
     end
 
+    -- Isi biten ekip ------------------------------------------------------------------------
+
+    -- Memur yuruyup gider. Oyuna ancak uzaklasinca geri birakilir: yakinda birakilan silahli memur
+    -- oyunun kendi polisine donusup oyuncuya silah dogrultuyordu.
+    function M.send_off(ped: any)
+        if K.exists(ped) then
+            table.insert(S.homebound, { ped = ped, since = K.now(), act = 0 })
+        end
+    end
+    function M.tick_home()
+        local now = K.now()
+        for i = #S.homebound, 1, -1 do
+            local h = S.homebound[i]
+            local d = K.dist_to(h.ped)
+            if not K.alive(h.ped) or d > 90 or (d > 40 and now - h.since > 240) then
+                table.remove(S.homebound, i)
+                K.release(h.ped)
+            elseif now >= h.act then
+                local ride = K.vehicle_of(h.ped)
+                h.act = now + (if ride ~= nil then 4 else 20)
+                if ride == nil then
+                    Task.clear(h.ped)
+                    Task.wander(h.ped)
+                elseif K.speed(ride) < 2 then
+                    Task.leave_car(h.ped)
+                end
+            end
+        end
+    end
+
     -- Oyunun polisi oyuncuya cephe almasin ---------------------------------------------------
 
     local PED_FLAGS = { "LAW::_SET_ALL_POLICE_IGNORE_PED", "LAW::_SET_LAW_IGNORE_PED", "LAW::_SET_AMBIENT_LAW_IGNORE_PED", "LAW::_SUPPRESS_LAW_REACTIONS_TO_PED",
@@ -312,25 +341,58 @@ return function(K: any): any
         for _, name in ipairs(PED_FLAGS) do
             nat(name, "h,b->", P.ped, on)
         end
+        if not on then -- sakinlestirilen polisler eski haline doner
+            for h, group in pairs(M.tamed) do
+                if K.exists(h) then
+                    if group ~= 0 then
+                        nat("PED::SET_PED_RELATIONSHIP_GROUP_HASH", "h,u32->", h, group)
+                    end
+                    Task.block(h, false)
+                end
+            end
+            table.clear(M.tamed)
+        end
     end
 
-    -- Yine de silah dogrultan yaya polisin gorevini siler. Aractakilere dokunulmaz.
+    local function tame(h: any, ours: boolean)
+        if ours then
+            for _, o in ipairs(S.officers) do
+                if o.ped == h then
+                    o.act, o.fighting = 0, nil
+                end
+            end
+        elseif M.tamed[h] == nil then
+            M.tamed[h] = nat("PED::GET_PED_RELATIONSHIP_GROUP_HASH", "h->u32", h) or 0
+        end
+        S.calmed = (S.calmed or 0) + 1
+        if S.calmed <= 3 then
+            vise.log(string.format("quetra_fr: silah dogrultan polis sakinlestirildi (%s, grup %X)", if ours then "ekipten" else "bolgeden", M.tamed[h] or 0))
+        end
+        Task.friend(h)
+        Task.clear(h)
+        if not ours then
+            Task.wander(h)
+        end
+    end
+
+    -- Yine de silah dogrultan ya da saldiran yaya polisi dost yapip yoluna gonderir. Aractakilere dokunulmaz.
     function M.calm()
+        local fighting: { [any]: boolean } = {} -- supheliyle catisan memura karisilmaz
+        for _, o in ipairs(S.officers) do
+            fighting[o.ped] = o.fighting ~= nil
+        end
         for _, h in ipairs(K.peds_around()) do
             local d = K.dist_to(h)
-            if d < 45 and cop_on_foot(h) then
+            local ours = d < 45 and not fighting[h] and K.is_ours(h) and K.alive(h) and K.vehicle_of(h) == nil
+            if ours or (d < 45 and cop_on_foot(h)) then
                 local mad = nat("PED::IS_PED_IN_COMBAT", "h,h->b", h, P.ped) == true
-                if not mad and nat("PED::_IS_PED_AIMING", "h->b", h) == true then
+                if not mad and not ours and nat("PED::_IS_PED_AIMING", "h->b", h) == true then
                     local x, y = nat("ENTITY::GET_ENTITY_COORDS", "h,b->v3", h, true)
                     local fx, fy = nat("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", h)
                     mad = type(x) == "number" and type(fx) == "number" and ((P.x - x) * fx + (P.y - y) * fy) > 0.85 * d
                 end
                 if mad then
-                    Task.clear(h)
-                    S.calmed = (S.calmed or 0) + 1
-                    if S.calmed == 1 then
-                        vise.log("quetra_fr: silah dogrultan polis sakinlestirildi")
-                    end
+                    tame(h, ours)
                 end
             end
         end

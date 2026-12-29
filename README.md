@@ -2,7 +2,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **2.6.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
+Sürüm / Version: **2.6.3** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -35,7 +35,7 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 ### Kurulum
 
-1. [Releases](../../releases) sayfasından `Quetra-FR-v2.6.0.zip` dosyasını indir.
+1. [Releases](../../releases) sayfasından `Quetra-FR-v2.6.3.zip` dosyasını indir.
 2. İçindekilerin hepsini oyunun klasörüne kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -111,7 +111,7 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 
 ### Installation
 
-1. Download `Quetra-FR-v2.6.0.zip` from [Releases](../../releases).
+1. Download `Quetra-FR-v2.6.3.zip` from [Releases](../../releases).
 2. Copy everything inside it into the game folder and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`

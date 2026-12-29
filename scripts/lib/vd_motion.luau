@@ -7,7 +7,8 @@ return function(K: any): any
     local nat, exists, vehicle_of, pos = K.nat, K.exists, K.vehicle_of, K.pos
     local M: { [string]: any } = { jobs = {}, timers = {}, told = {} }
 
-    -- phase: klibin neresinden baslasin (0..1); once: dongusuz.
+    -- phase: klibin neresinden baslasin (0..1); once: dongusuz; filter: hareketin oynayacagi vucut bolumu;
+    -- free: yurumeyi kesmeden, ikinci katmanda oynar.
     local STAND, COPS = "ambient@scenarios@stand@", "gameplay@gestures@common@gender@cops@standing"
     local PULLED = "scripted@non_interactive_events@vehicle@police_pulled_over@"
     -- iki el bel hizasinda, basi egik: onundekinin bileklerine takiyor
@@ -19,9 +20,16 @@ return function(K: any): any
     M.CAR = { { PULLED .. "window_flashlight@2_g", "loop_ped_01" } } -- camdan iceri egilip bakar
     M.TICKET = { { PULLED .. "ticket_sedan@1f_1m", "loop_ped_01" }, { STAND .. "write@notebook@male_a@average@base", "base" } }
     M.BREATH = { { PULLED .. "sobriety_test@breathalyzer_sober_g", "action_ped_00", phase = 0.33, once = true } }
-    M.RADIO = { { COPS, { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true } }
+    M.RADIO = { { COPS, { "po_radio_ang_stern_frontlow_r_001", "po_radio_ang_punct_frontlow_r_001" }, once = true, free = true } }
+    -- Oyunun ikinci bayrak alani: 1 = ikinci katman (SECONDARY), 16 = yurumeyi bastirma (DONT_SUPPRESS_LOCO).
+    -- VISE'in upper_body secenegi bu surumde "klibin ilk yonune cevir" bitidir; burada kullanilmaz.
+    local FREE = 1 + 16
     M.ORDER = { { COPS, "po_ann_point_fronthigh_r_001", once = true } } -- "araca" diye gosterir
     M.HALT = { { COPS, "special_surp_stop_fronthigh_r_001", once = true } } -- elini kaldirip durdurur
+    -- iki el havada ayakta bekler: oyunun kendi tutuklama durusu (erkek, kadin)
+    local GIVE_UP = { "gameplay@interaction_ped@surrender@idle", "idle" }
+    M.HANDS = { { "gameplay@locomotion@male_type@arrest@handsup@unarmed@normal", "loop" }, GIVE_UP }
+    M.HANDS_F = { { "gameplay@locomotion@female_type@arrest@handsup@unarmed@normal", "loop" }, GIVE_UP }
 
     local function anim(): any
         return (vise :: any).anim
@@ -50,6 +58,11 @@ return function(K: any): any
 
     local function start(j: any): boolean
         local ok, res = pcall(function()
+            if j.free then
+                return anim().play(j.ped, j.dict, j.clip, {
+                    blend_in = 0.25, blend_out = 0.25, secondary_flags = FREE, loop = not j.once, start_phase = j.phase, filter = j.filter,
+                })
+            end
             return anim().play(j.ped, j.dict, j.clip, {
                 blend_in = 0.25, blend_out = 0.25, upper_body = true, secondary = true, loop = not j.once, start_phase = j.phase,
             })
@@ -83,7 +96,7 @@ return function(K: any): any
         pcall(function() anim().request_dict(c[1]) end)
         local clip = if type(c[2]) == "table" then c[2][math.random(#c[2])] else c[2]
         table.insert(M.jobs, {
-            ped = ped, dict = c[1], clip = clip, once = c.once, phase = c.phase, secs = secs, since = K.now(), on = false,
+            ped = ped, dict = c[1], clip = clip, once = c.once, phase = c.phase, filter = c.filter, free = c.free, secs = secs, since = K.now(), on = false,
         })
     end
 
@@ -94,6 +107,16 @@ return function(K: any): any
                 table.remove(M.jobs, i)
             end
         end
+    end
+
+    -- Kisinin hareketi gercekten oynuyor mu?
+    function M.active(ped: any): boolean
+        for _, j in ipairs(M.jobs) do
+            if j.ped == ped then
+                return j.on and playing(j)
+            end
+        end
+        return false
     end
 
     -- fn'i secs saniye sonra calistirir (sahne temizlenirse calismaz).
@@ -127,8 +150,9 @@ return function(K: any): any
         for i = #M.jobs, 1, -1 do
             local j = M.jobs[i]
             local age = now - j.since
-            if not exists(j.ped) or vehicle_of(j.ped) ~= nil or (j.on and j.secs ~= nil and age > j.secs) or (not j.on and age > 3) then
-                if not j.on and age > 3 then
+            local wait = if j.secs == nil then 8 else 3 -- klibin yuklenmesi icin
+            if not exists(j.ped) or vehicle_of(j.ped) ~= nil or (j.on and j.secs ~= nil and age > j.secs) or (not j.on and age > wait) then
+                if not j.on and age > wait then
                     tell("yuk" .. j.dict, "yuklenmedi: " .. j.dict)
                 end
                 halt(j)

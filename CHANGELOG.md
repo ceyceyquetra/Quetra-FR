@@ -1,5 +1,14 @@
 # Sürümler / Changelog
 
+## 2.6.3 - 2026-12-29
+
+- Telsizle konuşurken yürüyüp koşabilirsin; elde telsiz modeli yok, el yakadaki telsize gider. / You can walk and run while talking on the radio; the hand goes to the collar radio, with no radio model in it.
+- Şüpheliler ikazda ellerini gerçekten kaldırıyor, kelepçe bileklerinde görünüyor. / Suspects now raise their hands when ordered, and the cuffs are visible.
+- Teslim olan biri hemen yeniden kaçmıyor. / A suspect who surrenders no longer runs again right away.
+- Nakil aracı köprü altı gibi yerlere de geliyor; yol yoksa memur yaya geliyor. / Prisoner transport also reaches places such as under a bridge; without a road, an officer comes on foot.
+- Özel harekat ekibi işini bitirince oyuncuya silah doğrultmuyor. / The SWAT team no longer aims at the player after its job is done.
+- Trafikte çalıntı ve aranan araçlar çok daha seyrek. / Stolen and wanted cars are much rarer in traffic.
+
 ## 2.6.0 - 2026-12-28
 
 2.5.0 yayınlanmadı, değişiklikleri bu sürümdedir. / 2.5.0 was not published; its changes are included here.

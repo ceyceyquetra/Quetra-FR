@@ -1,4 +1,4 @@
--- Quetra FR: nesne olusturma (eldeki telsiz, civili serit, barikat)
+-- Quetra FR: nesne olusturma (kelepce, civili serit, barikat)
 --
 -- VISE nesneyi yalnizca siraya alir ve tutamagini vermez; bu yuzden nesne once bos havada
 -- olusturulur, sonraki karelerde ayni yerde aranip bulunur ve sahibine verilir.
@@ -77,6 +77,7 @@ return function(K: any): any
                     local h = look(j)
                     if h ~= nil then
                         M.mine[h], over = true, true
+                        nat("ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, true)
                         tell("olustu")
                         if j.cancelled then
                             M.drop(h)
