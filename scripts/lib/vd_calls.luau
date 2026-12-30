@@ -65,6 +65,8 @@ return function(K: any): { any }
         K.ped(c, models or CIVIL, { extra = true, role = "Tanık", talk = lines, on_talk = done, trigger = stay }, dx, dy)
     end
 
+    K.tools = { every = every, stay = stay, stroll = stroll, driving = driving, gunman = gunman, witness = witness } -- vd_calls2
+
     return {
         { name = "Silahlı şüpheli", text = "Görgü tanıkları silah gördü. Dikkatli yaklaş.", kind = "siddet", xp = 45, spawn = function(c)
             for i = 1, (if chance(0.4) then 2 else 1) do

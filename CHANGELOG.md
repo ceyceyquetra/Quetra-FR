@@ -1,5 +1,15 @@
 # Sürümler / Changelog
 
+## 3.4.0 - 2026-12-30
+
+- 22 yeni ihbar, toplam 49: çete çatışması, adam kaçırma, araç gaspı, firari mahkum, vur-kaç, çalıntı polis aracı, cinayet soruşturması, gürültülü parti, sağlık kontrolü ve diğerleri; Türkçe ve İngilizce sesleriyle. / 22 new callouts, 49 in total: gang fight, kidnapping, carjacking, escaped prisoner, hit and run, stolen police car, murder investigation, loud party, welfare check and more, with Turkish and English voices.
+- "İhbar seç" menüsü: beş türden istediğin ihbarı seç. / "Choose a callout" menu: pick any callout from five categories.
+- Şüpheliyi yaralayıp etkisiz hale getirmek de ihbarı tamamlıyor; öldürmek gerekmiyor. Ayağa kalkan ya da ilk yardım gören şüpheli teslim oluyor. / Wounding a suspect so they are out of action now completes the callout too; killing is not required. A suspect who gets up or receives first aid surrenders.
+- Destek polisleri silahını çekiyor, saldırgana karşılık veriyor, teslim olanı çevreliyor. / Backup officers draw their guns, fire back at attackers and surround a suspect who gives up.
+- Altyazıları açıp kapatma ayarı. / Setting to turn subtitles on or off.
+- Son giydiğin üniforma göreve başlarken kendiliğinden giyiliyor (ayarlardan kapatılabilir). / Your last uniform is put on when you go on duty (can be turned off in the settings).
+- Aynı ihbarlar art arda gelmiyor. / The same callouts no longer come up in a row.
+
 ## 3.3.0 - 2026-12-30
 
 - K-9 köpeği: koklama, kaçanı yakalama; otur, yat, bekle, takip et, yakala, havla komutları (menü ve ses). / K-9 dog: sniffing, catching runners; sit, lie down, stay, follow, catch and bark orders (menu and voice).

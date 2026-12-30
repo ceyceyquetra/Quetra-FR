@@ -48,6 +48,16 @@ return function(K: any): any
         { "Sahil güvenlik taktik (ağır)", "s_m_x_aa_coastguardtacticalheavy_00", swat = true },
         { "Sahil güvenlik taktik (hafif)", "s_m_x_aa_coastguardtacticallight_00", swat = true },
     }
+    function O.find(name: string): any
+        for _, list in ipairs({ O.LIST, O.SWAT }) do
+            for _, u in ipairs(list) do
+                if u[1] == name then
+                    return u
+                end
+            end
+        end
+        return nil
+    end
     -- Kopyalanan kisinin bedenini degil yalnizca giysilerini almak icin.
     local BODY = { "head", "heads", "hair", "hairstyles", "eyes", "eyebrows", "skin", "teeth", "stubble", "beard", "beards", "makeup", "body", "hands" }
 
@@ -262,13 +272,14 @@ return function(K: any): any
     end
 
     -- Betik yeniden yuklenince ustteki uniforma "kendi kiyafetin" sanilmasin.
-    function O.resume(saved: { [string]: any })
+    -- name: en son giyilen uniforma
+    function O.resume(saved: { [string]: any }, name: string)
         if type(saved.c) ~= "number" or type(saved.items) ~= "table" or #saved.items == 0 then
             return
         end
         local items = items_of(saved.c)
         if table.concat(items, ",") == table.concat(saved.items, ",") then
-            O.own, O.own_ped, O.wearing = saved.c, K.player(), O.LIST[1]
+            O.own, O.own_ped, O.wearing = saved.c, K.player(), O.find(name) or O.LIST[1]
         end
     end
 

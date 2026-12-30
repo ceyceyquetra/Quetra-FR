@@ -162,6 +162,35 @@ edfklp	f9386975	Sadece buradan gitmek istiyorum!
 edfklp	f9e9f575	Tamam... belki konuşabiliriz.	
 edfklp	d10eb5fd	Ateş etmeyeceğinize söz verin!	
 edfklp	a91fc8da	Yaklaşma demiştim!	
+mn	b5e4e8e7	Bu halde araç kullanma. Kenarda dinlen, sonra evine git.	
+mn	d2e92efc	Taksimetrede yazan ücret ödenecek, fazlası değil.	
+edfklp	ccf4f496	Tek kuruş bile vermem!	
+edfklp	0dd6d245	Peki, uzatmayalım artık.	
+mn	7df29faa	Burası çok tehlikeli, hemen kaldırıma geç.	
+edfklp	e079c3c9	Haklısınız, hemen çekiliyorum.	
+edfklp	4d080fb0	Kimse bana ne yapacağımı söyleyemez!	
+mn	ca15d196	Sopayı yere bırak ve benimle konuş.	
+edfklp	58f6991f	Geri çekil, seni uyarıyorum!	
+mn	f8c7ef2c	Komşular uyuyamıyor. Müziği kapat ve partiyi bitir.	
+edfklp	87b97e69	Kendi evimde istediğimi yaparım!	
+edfklp	879c06ca	Tamam, hemen kapatıyorum. Özür dilerim.	
+mn	483e9efc	Hesabı şimdi öde, bu iş burada kapansın.	
+edfklp	fab49426	Peki, ödüyorum. Büyütmeyelim.	
+edfklp	79910b8d	Hayır, o paraya değmezdi!	
+mn	7b035ab8	Merkez, olay yeri güvende. Ekiplere devrediyorum.	
+mn	f4b1199a	Merkez, kişi iyi durumda. Ailesine haber verin.	
+t	3f641ceb	Anlaşıldı, ailesine bilgi veriyoruz.	
+mn	76c4c911	Satış izin belgeni göster lütfen.	
+edfklp	9a10fd3d	Buyurun, belediyeden yeni aldım.	
+edfklp	fd2d70bb	Belge mi? Şey, evde unutmuşum.	
+mn	3c06529d	Ondan uzak duracaksın. Bir daha yaklaşma.	
+edfklp	3cfe6b23	Tamam, bir daha görmeyecek beni.	
+edfklp	4d11f376	Bizim aramıza giremezsin!	
+mn	d5e2d748	Merkez, bir adres kaydı doğrulatmak istiyorum.	
+t	3d814243	Kayıt doğru, ev o kişiye ait.	
+mn	a3711e1c	Merkez, bankada kayıtlı bir teknisyen var mı?	
+t	7a4b846e	Olumsuz, banka kimseyi göndermemiş.	
+t	ec3586f7	Olumlu, banka bir teknisyen göndermiş.	
 edfklp	e06c45de	Yaralıyla ilgileniyoruz, buradan sonrası bizde.	
 t	8ec5a152	Silah var! Destek isteyebilirsin.	
 mn	f843b10a	Arkanı dön, ellerini arkada birleştir.	
@@ -408,6 +437,136 @@ t	01e98b7a	Sarhoş şahıs.
 t	e8911e7b	Sarhoş biri çevreyi rahatsız ediyor.	
 edfklp	8719a6a7	Ben... ben gayet iyiyim memur bey.	
 edfklp	827ebdbb	Siz de bir tane için, benden!	
+t	e54ff06b	Vur-kaç.	
+t	1b8090fc	Bir araç yayaya çarpıp kaçtı. Yaralı olay yerinde.	
+edfklp	5eeda44f	Bacağım... bana çarptı ve hiç durmadı.	
+edfklp	e589e268	Ön farı kırıldı, çok hızlı gidiyordu.	
+edfklp	85719d3a	Yavaşlamadı bile, doğruca devam etti!	
+edfklp	7798eac9	Şu yöne kaçtı, yakalayın onu!	
+t	ce97d832	Direksiyonda uyuyan sürücü.	
+t	0fa0422b	Yolda duran bir araçta sürücü hareketsiz. Durumunu kontrol et.	
+edfklp	eeaac69b	Hı? Ne oldu? Neredeyim ben?	
+edfklp	e2febadd	Sadece gözlerimi dinlendiriyordum.	
+edfklp	5d96ce33	Başım dönüyor, sanırım şekerim düştü.	
+edfklp	4c06f3f0	Ellerim titriyor, hiç iyi değilim.	
+edfklp	67734b9f	Affedersiniz, iki vardiya üst üste çalıştım.	
+edfklp	bf297370	Bir an gözlerim kapanmış.	
+t	faf66afb	Çalıntı polis aracı.	
+t	a111549b	Bir devriye aracı çalındı. Tepe lambaları açık, hızla uzaklaşıyor.	
+edfklp	2c090392	Memur bana yardım ederken arabasına atladı!	
+edfklp	5f1ee713	Sireni bile açtı, inanamıyorum!	
+t	00a2995a	Taksi ücreti kavgası.	
+t	aa490e7d	Taksici ve yolcusu ücret yüzünden tartışıyor.	
+edfklp	8d4464db	Yirmi dakika sürdüm, parasını vermiyor!	
+edfklp	ba72f200	Taksimetre ortada, bakabilirsiniz.	
+edfklp	49ca8638	Yol uzundu, ben de biraz fazla istedim.	
+edfklp	8f97d5ca	Gece tarifesi diye bir şey var.	
+edfklp	d36386dd	Bilerek uzun yoldan gitti, ödemem!	
+edfklp	0be46b51	Cüzdanım da yanımda değil zaten.	
+edfklp	14fb49a9	Taksimetrede yazanın iki katını istiyor!	
+edfklp	5d646fd4	Doğru ücreti hemen öderim.	
+t	34a6c3be	Şüpheli park halindeki araç.	
+t	cd13dc14	Saatlerdir bekleyen bir araç var. İçindekini kontrol et.	
+edfklp	d4559f37	Arkadaşımı bekliyorum, bu da mı suç?	
+edfklp	df580421	Hayır, hangi arkadaş olduğunu söylemem.	
+edfklp	f0c164bb	Kayboldum memur bey, telefonumun şarjı bitti.	
+edfklp	4670e6f4	Otelimi bulmaya çalışıyorum.	
+t	67920903	Yolda yürüyen şahıs.	
+t	45887bdb	Bir kişi trafiğin ortasında yürüyor. Kaza olmadan müdahale et.	
+edfklp	7a5e8c31	Arabam ileride kaldı, benzin arıyorum.	
+edfklp	ca1e09ca	Kaldırım yoktu, mecbur kaldım.	
+edfklp	e3b351c5	Arabalar benimle konuşuyor, duyuyor musun?	
+edfklp	60db92b4	Onları ben durdurabilirim!	
+edfklp	ec3e6e3a	Yol benim yolum memur bey!	
+edfklp	ad62bbaf	Eve gidiyorum, ev... şu taraftaydı.	
+t	b0d3dc4b	Trafik durdurmaya destek.	
+t	27a32407	Bir memur durdurduğu araç için destek istiyor.	
+edfklp	d6e8b2ed	Neden ikinci bir ekip geldi?	
+edfklp	4de67bc0	Bakın, benim acilen gitmem lazım.	
+edfklp	b9b3987c	Memur bey, ben sadece işime gidiyordum.	
+edfklp	47a7f38f	Belgelerimin hepsi yanımda.	
+t	aaeacfe4	Sopalı şahıs.	
+t	1c4f5f7e	Bir kişi elinde sopayla çevredekileri tehdit ediyor.	
+edfklp	8f10719a	Kimse bana yaklaşmasın!	
+edfklp	e4cc6313	Hepiniz bana karşısınız, biliyorum!	
+edfklp	0ffc5b9b	Durup dururken bağırmaya başladı!	
+edfklp	9c3b7151	Sopayla bir arabanın camını kırdı!	
+t	470eb0d5	Çete çatışması.	
+t	cd2e2761	İki çete sokakta çatışıyor. Destek almadan yaklaşma.	
+t	6b3aabcb	Araç gaspı.	
+t	ed8540de	Silahlı bir kişi sürücüyü indirip aracı aldı.	
+edfklp	b38a1bc8	Silahı kafama dayadı ve arabamı aldı!	
+edfklp	64e8b7f6	Arabada telefonum da kaldı!	
+t	dc89685c	Adam kaçırma.	
+t	e24d86a3	Bir kişi zorla araca bindirildi. Araçtaki rehineye dikkat et.	
+edfklp	f505642b	Teşekkür ederim, beni öldüreceğini söyledi!	
+edfklp	ccc78559	Beni otoparkta zorla arabaya bindirdi.	
+edfklp	89c6c2f3	Kolundan tutup arabaya itti, çığlık atıyordu!	
+edfklp	70572b2f	Lütfen çabuk olun, uzaklaşmasınlar!	
+t	711b4acf	Firari mahkum.	
+t	1b595c98	Nakil sırasında bir mahkum kaçtı. Yakınlarda saklanıyor olabilir.	
+edfklp	76f5b007	Memuru itip kaçtı, şu tarafa gitti!	
+edfklp	69172700	Üstünü değiştirmeye çalışıyordu.	
+t	75056fbc	Gürültülü parti.	
+t	15135de7	Komşular yüksek müzikten şikayetçi. Ev sahibiyle konuş.	
+edfklp	fe4b3005	Bu gece doğum günüm, biraz eğleniyoruz.	
+edfklp	9d84abf1	Müzik o kadar da yüksek değil bence.	
+edfklp	7e8daadf	Parti yeni başladı, siz de katılın!	
+edfklp	8a2da600	Saat kaç oldu, çocuğum hâlâ uyuyamadı!	
+t	dc72f3a1	Hesabı ödemeyen müşteri.	
+t	ed88baf4	Restoran, hesabı ödemeyen bir müşteri bildirdi.	
+edfklp	847a0930	Yemek soğuktu, neden ödeyeyim?	
+edfklp	2fbe308b	Beni zorla tutamazsınız!	
+edfklp	f6e42b10	Kartım çalışmadı, nakit çekmeye gidiyordum.	
+edfklp	31d2d064	Ödemeyeceğim demedim ki!	
+edfklp	b8f5957c	Üç tabak yedi, sonra kapıya yürüdü!	
+edfklp	a1f0bd61	Hesabı götürdüğümde bana bağırdı.	
+t	6f98a864	Sağlık kontrolü.	
+t	8f7092a9	Birinden günlerdir haber alınamıyor. Yakınları endişeli.	
+edfklp	7dcb2e2e	Kapıyı açmayınca merak ettim, sonra onu gördüm.	
+edfklp	4bb5a295	Çok yaşlıydı, yalnız yaşıyordu.	
+edfklp	08ba2328	Göğsüm sıkışıyor, telefona uzanamadım.	
+edfklp	0440a6c2	İki gündür kimse gelmedi.	
+edfklp	1368b0eb	Telefonum bozuldu, hepsi bu evladım.	
+edfklp	b79f64d2	Oğlum hemen polisi mi aramış?	
+t	fc456e46	İzinsiz sokak satıcısı.	
+t	1c9b64fa	Esnaf, kaldırımda izinsiz satış yapıldığını bildirdi.	
+edfklp	a4544da9	Ekmek parası memur bey, kimseye zararım yok.	
+edfklp	97a83327	İstediğinizi seçin, size indirim yaparım.	
+t	39f3f750	Israrlı takip.	
+t	8dadea98	Bir kişi takip edildiğini söylüyor. Şüpheli hâlâ yakında.	
+edfklp	fe27d234	Sadece konuşmak istiyorum, hepsi bu.	
+edfklp	dd38c778	Sokakta yürümek yasak mı?	
+edfklp	1bd4df8c	Üç gündür her yerde karşıma çıkıyor.	
+edfklp	cafd00d1	Lütfen onu benden uzak tutun.	
+t	13fb024b	Ev hırsızlığı.	
+t	5dc30319	Birinin pencereden eve girmeye çalıştığı görüldü.	
+edfklp	5567d028	Burası benim evim, anahtarı içeride unuttum!	
+edfklp	56a6011b	İsterseniz adresimi kontrol edin.	
+edfklp	359d646a	Camın kırıldığını duydum, içeride biri vardı!	
+edfklp	c967e7cc	Ev sahipleri tatilde, orada kimse olmamalı.	
+t	0cb27d5a	ATM başında şüpheli.	
+t	37cb9c92	Bir kişi bankamatikle uzun süredir uğraşıyor.	
+edfklp	7fb53b7e	Kartım sıkıştı, onu çıkarmaya çalışıyorum.	
+edfklp	a5c54093	Hangi banka mı? Şey, hatırlamıyorum.	
+edfklp	dcc4248c	Ben teknisyenim, makineyi onarıyorum.	
+edfklp	a3103e0e	İş emrim burada, bakabilirsiniz.	
+t	a7dee3c7	Cinayet soruşturması.	
+t	70c88f72	Bir ceset bulundu. Çevredekileri dinle, çelişkiyi yakala.	
+edfklp	31fa7859	Ben yeni geldim, hiçbir şey görmedim.	
+edfklp	6dc11b8f	Bıçağı kim yapmıştır bilmiyorum. Yani, bıçaksa tabii.	
+edfklp	20f3331b	Bir bağırış duydum, geldiğimde yerdeydi.	
+edfklp	9ae0e13b	Yanımdaki kişi benden önce buradaydı.	
+t	232f1f0f	Yaşlı dolandırıcılığı.	
+t	98587a86	Yaşlı birinden para istendi. Dolandırıcı hâlâ orada.	
+edfklp	153c90dd	Ben sigorta temsilcisiyim, her şey yasal.	
+edfklp	ef86c51c	Kartvizitim mi? Az önce bitti.	
+edfklp	680acf14	Hesabım tehlikedeymiş, parayı ona vermeliymişim.	
+edfklp	4d0bd1a1	Oğlum olmasa az kalsın veriyordum.	
+t	2b86f22c	Muhbirle buluşma.	
+t	eb337fbb	Bir muhbir bilgi vermek istiyor. Onu dinle.	
+edfklp	07b466ab	Beni burada görmesinler, hızlı konuşacağım.	
+edfklp	5a1067fb	Aradığın satıcı hemen ileride, yanında mal var.	
 t	bb21bae9	Çete sığınağı baskını.	
 t	aa6a7a16	Çete üyeleri burada toplanmış. Lideri aranıyor, hepsi silahlı.	
 t	cbf5726b	Uyuşturucu imalathanesi.	
