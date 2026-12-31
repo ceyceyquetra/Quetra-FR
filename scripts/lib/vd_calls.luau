@@ -42,10 +42,10 @@ return function(K: any): { any }
         return function(s, d)
             if bolt_at ~= nil and d < bolt_at then
                 Sub.flee(s)
-            elseif every(s, 1) then
+            elseif every(s, 0.4) then -- onundeki araci zamaninda gorsun; surus emri yinelenmez
                 local v = K.vehicle_of(s.ped)
                 if v ~= nil then
-                    K.cruise(s, v, s.pace or 18.0, s.flags or K.DRIVE_WILD)
+                    K.cruise(s, v, s.pace or 22.0, s.flags or K.DRIVE_WILD)
                 end
             end
         end
@@ -119,9 +119,9 @@ return function(K: any): { any }
         { name = "Kavga ihbarı", text = "İki kişi sokakta kavga ediyor.", kind = "asayis", xp = 30, spawn = function(c)
             local function brawl(s: any, d: number)
                 local o = other(c, s)
-                if o ~= nil and o.state == "idle" and d < 80 then
-                    if every(s, 8) then
-                        Task.fight(s.ped, o.ped)
+                if o ~= nil and o.state == "idle" then
+                    if d < 140 then
+                        K.squad.brawl(s, o)
                     end
                 else -- kavga bitti: ofkeyle soylenir
                     stay(s, d, true)
@@ -296,7 +296,7 @@ return function(K: any): { any }
         { name = "Sokak yarışı", text = "İki araç trafikte yarışıyor. En az birini durdur.", kind = "trafik", xp = 60, spawn = function(c)
             for i = 0, 1 do
                 K.driver(c, D.FAST_CARS[i + 1], {
-                    guilty = true, crime = "yasadışı yarış", pace = 32.0, force_car = { stolen = false }, valid = { reckless = true, speed = true },
+                    guilty = true, crime = "yasadışı yarış", pace = 27.0, force_car = { stolen = false }, valid = { reckless = true, speed = true },
                     will_flee = chance(0.6), optional = true, trigger = driving(35),
                 }, i * 9, 0)
             end

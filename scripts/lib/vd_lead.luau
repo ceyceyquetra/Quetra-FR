@@ -419,6 +419,22 @@ return function(K: any): any
         end
         if out == 0 then
             Unit.leave(u)
+        elseif now - u.since > 40 then -- binemeyen kalir, arac onsuz gider
+            vise.log("quetra_fr: nakil memuru araca binemedi, yaya gidiyor")
+            local function inside(p: any): boolean
+                return K.alive(p) and K.vehicle_of(p) == u.veh
+            end
+            if not inside(u.driver) and inside(u.mate) then -- direksiyona arkadasi gecer
+                Task.put_in(u.mate, u.veh, -1)
+                u.driver, u.mate = u.mate, u.driver
+            end
+            if u.mate ~= nil and not inside(u.mate) then
+                if K.exists(u.mate) then
+                    K.send_off(u.mate)
+                end
+                u.mate = nil
+            end
+            Unit.leave(u)
         elseif now >= u.act then
             u.act = now + 5
         end
@@ -440,7 +456,7 @@ return function(K: any): any
     -- Arabayla kacan var mi?
     local function runaway(u: any): any
         for _, s in ipairs(S.subs) do
-            if s.state == "fleeing" and s.falling == nil and K.vehicle_of(s.ped) ~= nil and K.gap(u.veh, s.ped) < 600 then
+            if s.state == "fleeing" and s.falling == nil and K.vehicle_of(s.ped) ~= nil and K.speed(s.ped) > 5 and K.gap(u.veh, s.ped) < 600 then
                 return s
             end
         end
@@ -448,13 +464,14 @@ return function(K: any): any
     end
     -- Supheli yeniden arabayla kacti: inen memurlar kosarak aracina doner ve kovalar.
     local function recall(u: any, now: number)
-        if now < (u.recall_at or 0) or runaway(u) == nil then
+        local prey = if now < (u.recall_at or 0) then nil else runaway(u)
+        if prey == nil then
             return
         end
-        u.recall_at = now + 6
+        u.recall_at, u.prey = now + 6, prey
         for i = #S.officers, 1, -1 do
             local o = S.officers[i]
-            if o.unit == u and not o.partner and K.alive(o.ped) and K.gap(o.ped, u.veh) < 120 then
+            if o.unit == u and not o.partner and not o.off and K.alive(o.ped) and K.gap(o.ped, u.veh) < 120 then
                 table.remove(S.officers, i)
                 Task.block(o.ped, true)
                 u.back = u.back or {}
@@ -491,7 +508,12 @@ return function(K: any): any
                     m.limit = if u.again then 5 + math.min(d, 80) * 0.35 else 14 + math.min(d, 80) * 0.8
                     Task.clear(m.ped)
                 end
-                if now >= m.act then
+                if age > m.limit + 30 then -- hicbir yolla binemedi: yuruyup gider, arac onu beklemez
+                    vise.log("quetra_fr: memur araca binemedi, yaya gidiyor")
+                    table.remove(u.back, i)
+                    waiting -= 1
+                    K.send_off(m.ped)
+                elseif now >= m.act then
                     m.act = now + (if d <= 9 then (if u.again then 5 else 8) elseif u.again then 1.5 else 3)
                     if age > m.limit then
                         Task.put_in(m.ped, u.veh, m.seat)

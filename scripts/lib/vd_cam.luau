@@ -37,6 +37,15 @@ return function(K: any): any
         local ahead, right = dx * fx + dy * fy, dx * fy - dy * fx
         return ahead > 0.06 and math.abs(right) < 0.15, ahead, right
     end
+    -- Kosarken nesnenin yeri bir kare geriden okunuyor: olcum "yanlis" cikip kamerayi kemik yerine
+    -- govdeye bagliyordu, o da yururken ustte kayiyordu. Yalniz bir saniyedir duran kisi olculur.
+    local function settled(now: number): boolean
+        local v = nat("ENTITY::GET_ENTITY_SPEED", "h->f32", P.ped)
+        if type(v) == "number" and v > 0.15 then
+            M.moving_at = now
+        end
+        return now - (M.moving_at or 0) > 1
+    end
     local BEEP = 120 -- saniye
 
     local function take_off()
@@ -52,7 +61,7 @@ return function(K: any): any
             return
         end
         local ped = P.ped
-        M.ped, M.look, M.thick = ped, K.now() + 6, K.thick()
+        M.ped, M.look, M.thick, M.fit = ped, K.now() + 6, K.thick(), 1
         M.job = Props.make(model, P.x, P.y, P.z, function(h)
             M.job, M.obj = nil, h
             K.Attach.pin(h, ped, fit())
@@ -96,7 +105,7 @@ return function(K: any): any
         if M.ped ~= P.ped or M.thick ~= K.thick() then -- ilk kez ya da karakter / kiyafet degisti
             take_off()
             put_on()
-        elseif M.obj ~= nil and M.check_at ~= nil and now >= M.check_at and P.veh == nil then
+        elseif M.obj ~= nil and M.check_at ~= nil and now >= M.check_at and P.veh == nil and settled(now) then
             M.check_at = nil
             if K.exists(M.obj) then
                 local ok, ahead, right = measure()

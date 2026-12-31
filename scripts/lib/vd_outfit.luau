@@ -3,7 +3,11 @@
 -- Kiyafet, oyunun "outfit collection" kayitlariyla giyilir: oyuncunun kopyasi alinir,
 -- uzerine uniforma parcalari eklenir, oyun yukleyince oyuncuya giydirilir. Ilk
 -- uniformanin parcalari sabittir; digerleri o modelden kisa sureligine cagrilan bir
--- kisiden kopyalanir. Degisiklik kayda yazilmaz; eski kiyafet her zaman geri giyilebilir.
+-- kisiden kopyalanir. Eski kiyafet her zaman geri giyilebilir.
+--
+-- Beden oyuncunundur: oyun bedeni (bas, el, sac, vucut sekli) olusturan parcalari kendisi ayirir
+-- (_IS_KIT_MANAGED). Kopyalanan kisiden yalniz giysi alinir; yoksa oyuncu onun kilosunu da aliyordu.
+-- Uniforma eski giysinin yerine gecer: ustune eklenince SWAT yazisi devriye uniformasinda kaliyordu.
 
 return function(K: any): any
     local nat = K.nat
@@ -90,6 +94,48 @@ return function(K: any): any
         return out
     end
 
+    -- Parcanin alt 32 biti kit, ust 32 biti durumudur: "0x<durum><kit>"
+    local function kit_of(item: string): number
+        return tonumber(string.sub(item, -8), 16) or 0
+    end
+    local function category(item: string): number
+        local c = nat("MISC::_GET_KIT_CATEGORY", "u32->u32", kit_of(item))
+        return if type(c) == "number" then c else 0
+    end
+    local SHAPE = { [vise.joaat("bodyshapeoverride")] = true, [vise.joaat("bodyshape")] = true }
+    -- Beden ve giysi parcalari ayri ayri.
+    local function split(items: { string }): ({ string }, { string })
+        local body, clothes = {}, {}
+        for _, item in ipairs(items) do
+            local own = nat("MISC::_IS_KIT_MANAGED", "u32->b", kit_of(item)) == true or SHAPE[category(item)] == true
+            table.insert(if own then body else clothes, item)
+        end
+        return body, clothes
+    end
+    local function names(items: { string }): string
+        local out = {}
+        for i = 1, math.min(#items, 14) do
+            out[i] = string.format("%08X/%08X", kit_of(items[i]), category(items[i]))
+        end
+        return table.concat(out, " ")
+    end
+    -- Uniformada eksikse oyuncuda kalmasi gereken giysiler (ciplak bacak ya da ayak olmasin).
+    local NEED = {}
+    for i, list in ipairs({ { "pants", "trousers", "jeans", "shorts", "skirts", "leggings" }, { "shoes", "boots", "sneakers", "sandals", "heels" } }) do
+        NEED[i] = {}
+        for _, name in ipairs(list) do
+            NEED[i][vise.joaat(name)] = true
+        end
+    end
+    local function has(items: { string }, set: { [number]: boolean }): boolean
+        for _, item in ipairs(items) do
+            if set[category(item)] then
+                return true
+            end
+        end
+        return false
+    end
+
     local function finish(ok: boolean, text: string?)
         local j = O.job
         if j == nil then
@@ -117,7 +163,7 @@ return function(K: any): any
         return true
     end
 
-    -- Oyuncunun ustune parcalari ekler.
+    -- Oyuncunun bedenine parcalari giydirir; eski giysisi cikar.
     local function dress(j: any, pieces: { string }): boolean
         local c = copy_of(K.player())
         if c == nil then
@@ -125,10 +171,32 @@ return function(K: any): any
         end
         j.coll = c
         local put = 0
+        local body, clothes = split(items_of(c))
+        if #body >= 8 then -- azsa oyun ayrimi yapamadi: eskisi gibi yalniz ustune eklenir
+            for _, item in ipairs(clothes) do
+                nat("MISC::_REMOVE_OUTFIT_COLLECTION_ITEM", "i32,u32->b", c, kit_of(item))
+            end
+        else
+            vise.log("quetra_fr: kiyafet: beden parcalari ayrilamadi, " .. #body)
+        end
+        j.pieces = pieces
         for _, p in ipairs(pieces) do
             if nat("MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "i32,u64->b", c, p) == true then
                 put += 1
             end
+        end
+        if #body >= 8 then
+            local got, kept = items_of(c), 0
+            for _, set in ipairs(NEED) do
+                if not has(got, set) then
+                    for _, item in ipairs(clothes) do
+                        if set[category(item)] and nat("MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "i32,u64->b", c, item) == true then
+                            kept += 1
+                        end
+                    end
+                end
+            end
+            vise.log(string.format("quetra_fr: kiyafet %s: beden %d, cikan %d, kalan %d, giyilen %d/%d %s", j.uniform[1], #body, #clothes - kept, kept, put, #pieces, names(pieces)))
         end
         return put >= math.max(1, #pieces * 0.6) and load(j, c)
     end
@@ -163,6 +231,126 @@ return function(K: any): any
         end)
     end
 
+    -- Listeden koleksiyon kurar; tek parca bile eksik kalirsa nil (bedenin bir parcasi olabilir).
+    local function build(items: { string }): number?
+        local c = new_coll()
+        if c == nil then
+            return nil
+        end
+        for _, item in ipairs(items) do
+            nat("MISC::_INSERT_OUTFIT_COLLECTION_ITEM", "i32,u64->b", c, item)
+        end
+        local on = {}
+        for _, item in ipairs(items_of(c)) do
+            on[kit_of(item)] = true
+        end
+        for _, item in ipairs(items) do
+            if not on[kit_of(item)] then
+                vise.log(string.format("quetra_fr: kiyafet kurulamadi, eksik parca %08X", kit_of(item)))
+                free(c)
+                return nil
+            end
+        end
+        return c
+    end
+    -- Oyun uniformayla kapatildiysa: oyuncunun ustunde hala o uniforma var mi? Varsa kendi giysisi kayittan kurulur.
+    local function recover(ped: any)
+        local saved = O.saved
+        if saved == nil or type(saved.items) ~= "table" or type(saved.worn) ~= "table" or #saved.items == 0 or #saved.worn == 0
+            or saved.male ~= K.is_male(ped) then -- kayit obur karakterin
+            return
+        end
+        local now_c = copy_of(ped)
+        if now_c == nil then
+            return
+        end
+        local on, same = {}, 0
+        for _, item in ipairs(items_of(now_c)) do
+            on[kit_of(item)] = true
+        end
+        free(now_c)
+        for _, item in ipairs(saved.worn) do
+            same += if on[kit_of(item)] then 1 else 0
+        end
+        if same < #saved.worn * 0.6 then
+            return
+        end
+        local c = build(saved.items)
+        if c == nil then
+            return
+        end
+        O.own, O.own_ped, O.wearing = c, ped, O.find(saved.name or "") or O.LIST[1]
+        vise.log(string.format("quetra_fr: kiyafet: oyun %s ile acildi, kendi giysin kayittan kuruldu", O.wearing[1]))
+    end
+
+    -- Karakterin vucut sekli parcalari: once oyunun sakladigi, o da simdikiyle ayniysa ilk hali.
+    local function true_shape(ped: any, current: string): { string }
+        local who = vise.joaat(if K.is_male(ped) then "player_jason" else "player_lucia")
+        for _, how in ipairs({ "sakli", "ilk" }) do
+            local c = if how == "sakli" then nat("PERSCHAR::_GET_HANDLE_OF_PERSCHAR_OUTFIT", "u32,u32->i32", who, 0x3DB5F65A)
+                else nat("MISC::_GET_DEFAULT_OUTFIT_COLLECTION_FOR_PERSCHAR", "u32,u32,buf->i32", who, 0x3DB5F65A, buffer.create(16))
+            if type(c) == "number" and c % 65536 ~= 65535 then
+                local shape = {}
+                for _, item in ipairs(items_of(c)) do
+                    if SHAPE[category(item)] then
+                        table.insert(shape, item)
+                    end
+                end
+                if how == "ilk" then
+                    free(c)
+                end
+                vise.log(string.format("quetra_fr: vucut sekli %s: %s, ustteki: %s", how, names(shape), current))
+                if #shape > 0 and names(shape) ~= current then
+                    return shape
+                end
+            end
+        end
+        return {}
+    end
+    -- Eski surumde kopyalanan kisinin kilosu karakterde kalmis olabilir: asil vucut sekline doner.
+    function O.reset_body()
+        if O.job ~= nil or O.next ~= nil then
+            K.note("Kıyafet zaten değişiyor", "Kıyafet")
+            return
+        end
+        local ped = K.player()
+        if O.own == nil then
+            recover(ped)
+        end
+        local on = O.own ~= nil and O.own_ped == ped and O.wearing ~= nil
+        local c = if on then O.own else copy_of(ped)
+        if c == nil then
+            K.note("Kıyafetin kopyalanamadı", "Kıyafet", "bad")
+            return
+        end
+        local old, list = {}, {}
+        for _, item in ipairs(items_of(c)) do
+            table.insert(if SHAPE[category(item)] then old else list, item)
+        end
+        if not on then
+            free(c)
+        end
+        local shape = true_shape(ped, names(old))
+        if #shape == 0 then
+            K.note("Vücudun zaten asıl hâlinde", "Kıyafet")
+            return
+        end
+        table.move(shape, 1, #shape, #list + 1, list)
+        local fixed = build(list)
+        if fixed == nil then
+            K.note("Kıyafetin kopyalanamadı", "Kıyafet", "bad")
+            return
+        end
+        free(O.own)
+        O.own, O.own_ped = fixed, ped
+        if on then
+            O.wear(O.wearing) -- kendi kiyafetinden gecip uniformayi yeniden giyer
+        else
+            O.job = { ped = ped, male = K.is_male(ped), step = "begin", wait = 0 }
+            begin(O.job)
+        end
+    end
+
     -- uniform: O.LIST satiri; nil: kendi kiyafetine don.
     function O.wear(uniform: any)
         if O.job ~= nil then
@@ -173,6 +361,9 @@ return function(K: any): any
         if O.own ~= nil and O.own_ped ~= ped then -- karakter degisti
             free(O.own)
             O.own, O.wearing = nil, nil
+        end
+        if O.own == nil then
+            recover(ped)
         end
         if uniform == nil and (O.own == nil or O.wearing == nil) then
             K.note("Zaten kendi kıyafetindesin", "Kıyafet")
@@ -185,7 +376,6 @@ return function(K: any): any
                 K.note("Kıyafetin kopyalanamadı", "Kıyafet", "bad")
                 return
             end
-            K.save({ c = O.own, items = items_of(O.own) })
         end
         local male = K.is_male(ped)
         local model = if uniform ~= nil then (if male or uniform.swat then uniform[2] else uniform[3]) else nil
@@ -193,7 +383,7 @@ return function(K: any): any
             K.note("Bu kıyafet bu karaktere uymuyor", "Kıyafet", "bad")
             return
         end
-        local j = { uniform = uniform, male = male, model = model, step = "begin", wait = 0 }
+        local j = { ped = ped, uniform = uniform, male = male, model = model, step = "begin", wait = 0 }
         O.job = j
         if uniform ~= nil and O.wearing ~= nil then -- iki uniforma karismasin: once kendi kiyafeti
             j.then_wear = uniform
@@ -213,6 +403,10 @@ return function(K: any): any
                     O.wear(u)
                 end
             end
+            return
+        end
+        if K.player() ~= j.ped then -- karakter degisti: kiyafet yanlis kisiye gitmesin
+            finish(false, nil)
             return
         end
         j.wait += dt
@@ -237,8 +431,12 @@ return function(K: any): any
                             end
                         end
                     end
-                    pieces = items_of(c)
+                    local body
+                    body, pieces = split(items_of(c))
                     free(c)
+                    if #body > 0 then
+                        vise.log("quetra_fr: kiyafet: modelin bedeninden alinmayan " .. names(body))
+                    end
                 end
                 if #pieces == 0 or not dress(j, pieces) then
                     finish(false, "Üniformanın parçaları yüklenemedi")
@@ -247,7 +445,10 @@ return function(K: any): any
         elseif j.step == "loading" then
             local look = nat("MISC::_GET_APPEARANCE_OF_OUTFIT_COLLECTION", "i32->h", j.load)
             if type(look) == "string" and #look == 16 and nat("MISC::_HAS_OUTFIT_REQUEST_LOADED", "h->b", look) == true then
-                nat("INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED", "h,h,b->b", K.player(), look, false)
+                if nat("INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED", "h,h,b->b", K.player(), look, false) == false then
+                    finish(false, "Kıyafet giyilemedi, biraz sonra dene")
+                    return
+                end
                 if j.uniform == nil then
                     O.wearing = nil
                     local nxt = j.then_wear
@@ -260,10 +461,13 @@ return function(K: any): any
                     else
                         free(O.own) -- sonraki sefer guncel kiyafet kopyalanir
                         O.own = nil
+                        O.saved = nil
                         K.save({})
                     end
                 else
                     O.wearing = j.uniform
+                    O.saved = { c = O.own, items = items_of(O.own), worn = j.pieces, name = j.uniform[1], male = j.male }
+                    K.save(O.saved)
                     K.dressed(j.uniform)
                     finish(true, j.uniform[1] .. " giyildi")
                 end
@@ -272,14 +476,15 @@ return function(K: any): any
     end
 
     -- Betik yeniden yuklenince ustteki uniforma "kendi kiyafetin" sanilmasin.
-    -- name: en son giyilen uniforma
+    -- name: en son giyilen uniforma. Oyun yeniden acildiysa kopya yoktur; ilk kiyafet degisiminde recover bakar.
     function O.resume(saved: { [string]: any }, name: string)
         if type(saved.c) ~= "number" or type(saved.items) ~= "table" or #saved.items == 0 then
             return
         end
+        O.saved = if type(saved.worn) == "table" then saved else nil
         local items = items_of(saved.c)
         if table.concat(items, ",") == table.concat(saved.items, ",") then
-            O.own, O.own_ped, O.wearing = saved.c, K.player(), O.find(name) or O.LIST[1]
+            O.own, O.own_ped, O.wearing = saved.c, K.player(), O.find(saved.name or name) or O.LIST[1]
         end
     end
 

@@ -75,6 +75,26 @@ return function(K: any): any
         nat("PED::SET_PED_ACCURACY", "h,i32->", o.ped, 45)
         nat("WEAPON::_SET_PED_INFINITE_AMMO_ALL", "h,b->", o.ped, true)
     end
+    -- Yumruk yumruga kavga. Kendi saatini kullanir: bekleme hareketleri s.act'i 25 saniye tutuyordu.
+    function M.brawl(s: any, o: any)
+        local now = K.now()
+        if now < (s.brawl_at or 0) then
+            return
+        end
+        s.brawl_at = now + 2
+        if not s.brawler then
+            s.brawler = true
+            nat("PED::SET_PED_COMBAT_ATTRIBUTES", "h,i32,b->", s.ped, ALWAYS_FIGHT, true)
+            nat("PED::SET_PED_COMBAT_ATTRIBUTES", "h,i32,b->", s.ped, FIGHT_ARMED, true)
+            nat("PED::SET_PED_COMBAT_ABILITY", "h,i32->", s.ped, 1)
+            nat("PED::SET_PED_COMBAT_MOVEMENT", "h,i32->", s.ped, 2)
+        elseif nat("PED::IS_PED_IN_COMBAT", "h,h->b", s.ped, o.ped) == true and (K.gap(s.ped, o.ped) < 3 or now - (s.brawl_from or now) < 8) then
+            return
+        end
+        s.brawl_from = now
+        Task.clear(s.ped)
+        Task.fight(s.ped, o.ped)
+    end
     -- Sopali kisi: sopa eline gelir. Oyunda verilemeyen sopa yerine siradaki denenir.
     local CLUBS = { 0x29E48687, 0xA856495A, 0x2EDAFB4B, 0x304358ED } -- beyzbol sopasi, aluminyum sopa, boru, cop
     function M.club(s: any): boolean

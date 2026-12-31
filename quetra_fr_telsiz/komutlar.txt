@@ -1,5 +1,6 @@
 # Quetra FR telsiz istekleri.
 # numara | ad | kelimeler          virgül: biri yeter     +: hepsi gerekli     ilk uyan satır geçerli
+# "kovalamaca" konuşma modelinin sözlüğünde yok; sese en yakın kelimeler: kovalamayı, kova amaca, kovalar.
 # Kelimenin başı yeter: "takib" hem "takibi" hem "takibini" ile uyar.
 
 25 | K-9 ekibi            | köpek
@@ -8,8 +9,9 @@
 29 | trafiği yavaşlat     | trafi + yavaş
 30 | trafiği aç           | trafi + aç,serbest,normal
 28 | trafiği durdur       | trafi + durdur,kes,kapat
+10 | takibi sonlandır     | takip,takib,kova + bitir,sonlandır,bırak,iptal,kes
+32 | kovalamaca desteği   | kova,amaca + destek,desteğ,ekip,yardım,takviye,istiyorum,gönder
 32 | takip desteği        | takip,takib,kaçıyor + destek,desteğ,ekip,yardım,takviye
-10 | takibi sonlandır     | takip,takib + bitir,sonlandır,bırak,iptal,kes
 24 | mesaiyi bitir        | mesai,görevi,görevim + bitir,bitti,sonlandır,bitiyor
 8  | çivili şerit         | çivi,şerit
 9  | barikat              | barikat,önünü kes,yolu kes
@@ -27,6 +29,7 @@
 14 | çağrıyı reddet       | reddet,red,başka ekip,müsait değil,gidemem
 13 | çağrıyı kabul et     | kabul,yoldayım,yola çıktım,yola çıkıyorum,gidiyorum,çağrıyı al,ben alıyorum
 23 | çağrıyı tekrar et    | tekrar
+32 | kovalamaca desteği   | kod + destek,desteğ,ekip,yardım,takviye
 15 | kod dört             | dört,kontrol altında,kapat,olay bitti,durum temiz,bölge temiz
 11 | yeni çağrı iste      | çağrı,görev,ihbar
 19 | kişi sorgula         | kişi,kimlik,sorgu,şahıs,sabıka,aranıyor mu
@@ -47,6 +50,8 @@
 > çivili şerit / çivili şerit istiyorum / çivili şerit serin / çivili şerit atın / yola çivi atın
 > barikat / barikat kurun / barikat istiyorum / yola barikat kurun / önünü kesin / yolu kesin
 > takip desteği / takip desteği istiyorum / takip için destek istiyorum / takip için destek gönderin / takip için ekip gönderin / araç kaçıyor destek gönderin
+> kovalamayı desteği istiyorum / kova amaca desteği istiyorum / kovalar amaca desteği istiyorum / kovalamayı desteği / kovalamayı için destek istiyorum / kova amaca için destek gönderin / kovalamayı ekibi gönderin / kovalamayı ekip istiyorum
+> kovalamayı bitir / kovalamayı sonlandır / kovalamayı bırakıyorum
 > takibi sonlandır / takibi sonlandırıyorum / takibi bitir / takibi bitiriyorum / takibi bırakıyorum / takip iptal
 > yeni çağrı / yeni çağrı istiyorum / yeni çağrı var mı / yeni görev istiyorum / çağrı var mı / yeni ihbar var mı
 > baskın / baskın görevi istiyorum / baskın istiyorum / baskın görevi için hazırım

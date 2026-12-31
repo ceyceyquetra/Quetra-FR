@@ -1,5 +1,16 @@
 # Sürümler / Changelog
 
+## 3.6.0 - 2027-01-01
+
+- Kaçan sürücüler: kovalamaca baştan elden geçirildi. Sürücü sürekli gaz-fren yapmaz, boş yolda hızlanır, viraja göre yavaşlar. / Fleeing drivers: pursuits were reworked. Drivers no longer keep tapping gas and brake, speed up on open roads and slow down for bends.
+- Yeni ayar, Kaçan sürücü: Teşkilat ve ayarlar sayfasından seçilir. "Mod ayarları" hazır gelen seçenektir; "Oyunun kendisi" sürüşü oyunun yapay zekâsına bırakır ve boş yolda daha hızlı kaçar. / New setting, Fleeing driver: found under Department and settings. "Mod settings" is the default; "Game's own AI" leaves the driving to the game and flees faster on open roads.
+- Takip ekipleri: senin arkana takılmak yerine şüpheliyi kovalar; şüphelinin aracı durunca araçtan iner. / Pursuit units: chase the suspect instead of trailing behind you, and get out once the suspect's car has stopped.
+- Trafik durdurma: sürücü sağa çeker, motoru kapatıp bekler; bıraktığında arabasıyla gider. Tehlikeli sürücü ihbarında siren duyan sürücü ya kenara çeker ya da kaçar. / Traffic stops: the driver pulls over to the right, switches the engine off and waits, and drives away when you let them go. In reckless driver callouts, a driver who hears your siren either pulls over or runs.
+- Çivili şerit: lastiği patlayan şüpheli teslim olabilir, kaçabilir ya da silah çekebilir. Şeride sen basarsan senin lastiklerin de patlar. / Spike strip: a suspect with burst tyres may give up, run or pull a gun. Drive over the strip yourself and your own tyres burst too.
+- Sesli telsiz: "kovalamaca desteği istiyorum" artık anlaşılıyor. Kovalamaca sürerken kod 4 iki kez söylenince geçerli olur, böylece takip yanlışlıkla bitmez. / Voice radio: the Turkish phrase for pursuit backup is now understood. During a pursuit, code 4 has to be said twice, so a chase does not end by mistake.
+- Üniforma: giyince karakterinin vücut şekli değişmez. Önceden değiştiyse Kıyafet > Asıl vücut şeklime dön ile düzeltebilirsin. SWAT yazısı devriye üniformasında kalmaz. / Uniforms: no longer change your character's body shape. If yours changed earlier, use Outfit > Restore my own body shape. SWAT lettering no longer stays on patrol uniforms.
+- Diğer: vücut kamerası göğse düzgün oturur, kavga ihbarında kavga sen yaklaşınca başlar, geri gönderdiğin destek yeniden gelmez. / Also: the body camera sits properly on your chest, fights start as you get close, and backup you sent away no longer comes back.
+
 ## 3.5.0 - 2026-12-31
 
 - Kovalamaca: kovalamaca için ayrı destek çağırabilirsin (telsiz menüsü ya da "takip desteği istiyorum"). Kovalarken Sol Shift ile megafondan seslenirsin. Kaçan sürücüler daha hızlı ve daha düzgün sürer; şüpheli yeniden kaçarsa ekipler araçlarına dönüp kovalar. / Pursuits: call separate backup for a chase (radio menu, or say "I need backup for a pursuit"). Press Left Shift during a chase to use the loudspeaker. Fleeing drivers are faster and smoother; if the suspect runs again, units go back to their cars and chase.
