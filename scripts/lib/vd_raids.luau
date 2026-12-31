@@ -71,11 +71,8 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
         return if #near > 0 then near[math.random(math.min(3, #near))].s else nil
     end
 
-    local function stay(s: any)
-        if K.now() >= s.act then
-            s.act = K.now() + 25
-            Task.stand(s.ped, 30000)
-        end
+    local function stay(s: any, d: number)
+        K.life.stay(s, d)
     end
     local function models(c: any): { string }
         return K.usable(GANG[c.site[5]][2], D.PEDS.thug)
@@ -98,7 +95,7 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
                     Sub.hostile(s)
                 end
             else
-                stay(s)
+                stay(s, d)
             end
         end }
     end
@@ -118,7 +115,7 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
             if c.alarm or d < 45 then
                 Sub.flee(s)
             else
-                stay(s)
+                stay(s, d)
             end
         end }, 16, 0)
     end
@@ -167,7 +164,7 @@ return function(K: any): ({ any }, (string, number, number, any) -> any)
                         Sub.hostile(s)
                         return
                     end
-                    stay(s)
+                    stay(s, d)
                     if c.peace then
                         Sub.surrender(s)
                     elseif d < 45 and K.now() >= (c.talk_at or 0) then

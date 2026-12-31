@@ -9,10 +9,11 @@ return function(K: any): any
     M.RED, M.WHITE, M.YELLOW, M.PLACE = "kirmizi", "beyaz", "sari", "yer"
     local LOOK = {
         kirmizi = { 0xFF2A2A, 0.8 }, beyaz = { 0xF4F5FA, 0.7 }, sari = { 0xFFC83C, 0.7 }, yer = { 0xFF9A1F, 1.1 },
+        mavi = { 0x3B8CFF, 0.75 }, -- destek ekipleri
         halka_dur = { 0xFF2A2A, 0.5 }, halka_yavas = { 0xFFC83C, 0.5 }, -- trafik bolgesinin cevresi
     }
     local STOCK = vise.joaat("BLIP_STYLE_SAFEHOUSE") -- kendi turumuz kurulamazsa: yalnizca haritada cizilen hazir tur
-    local STOCK_COLOR = { kirmizi = K.colors.RED, beyaz = K.colors.WHITE, sari = K.colors.YELLOW, yer = K.colors.YELLOW, halka_dur = K.colors.RED, halka_yavas = K.colors.YELLOW }
+    local STOCK_COLOR = { mavi = K.colors.BLUE or K.colors.WHITE, kirmizi = K.colors.RED, beyaz = K.colors.WHITE, sari = K.colors.YELLOW, yer = K.colors.YELLOW, halka_dur = K.colors.RED, halka_yavas = K.colors.YELLOW }
     local ok_ui, GameUI = pcall(require, "game_ui")
     local styles: { [string]: number }? = nil
 

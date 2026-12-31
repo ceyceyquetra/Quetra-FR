@@ -75,6 +75,79 @@ return function(K: any): any
         nat("PED::SET_PED_ACCURACY", "h,i32->", o.ped, 45)
         nat("WEAPON::_SET_PED_INFINITE_AMMO_ALL", "h,b->", o.ped, true)
     end
+    -- Sopali kisi: sopa eline gelir. Oyunda verilemeyen sopa yerine siradaki denenir.
+    local CLUBS = { 0x29E48687, 0xA856495A, 0x2EDAFB4B, 0x304358ED } -- beyzbol sopasi, aluminyum sopa, boru, cop
+    function M.club(s: any): boolean
+        local now = K.now()
+        local o = s.arms
+        if o == nil or o.ped ~= s.ped then
+            o = { ped = s.ped, pick = 1 }
+            s.arms = o
+            for _, a in ipairs({ ALWAYS_FIGHT, FIGHT_ARMED }) do
+                nat("PED::SET_PED_COMBAT_ATTRIBUTES", "h,i32,b->", s.ped, a, true)
+            end
+            nat("PED::SET_PED_COMBAT_ABILITY", "h,i32->", s.ped, 1)
+            nat("PED::SET_PED_COMBAT_MOVEMENT", "h,i32->", s.ped, 2)
+        end
+        if now < (o.gun_at or 0) or K.vehicle_of(s.ped) ~= nil then
+            return o.ready == true
+        end
+        o.gun_at = now + 0.8
+        local want = CLUBS[o.pick]
+        o.ready = held(s.ped) == want
+        if o.ready then
+            o.tries = 0
+            if not M.told_club then
+                M.told_club = true
+                vise.log(string.format("quetra_fr: sopa elde: %08X", want))
+            end
+        elseif has(s.ped, want) then
+            hold(o, want)
+        else
+            o.asked = (o.asked or 0) + 1
+            if o.asked % 4 == 0 and o.pick < #CLUBS then
+                vise.log(string.format("quetra_fr: sopa verilemedi: %08X", want))
+                o.pick += 1
+                want = CLUBS[o.pick]
+            end
+            if o.asked <= 16 then
+                nat("VISE::_GIVE_ITEM_TO_PED", "h,u32,i32->i32", s.ped, want, 1)
+            end
+        end
+        return o.ready == true
+    end
+    -- Teslim olan sopayi birakir
+    function M.drop_club(s: any)
+        if s.arms ~= nil and s.club then
+            s.arms.drawn = true
+            lower(s.arms)
+            s.club_down = true
+        end
+    end
+    -- Silahli suphelinin silahi eline gelir ve onunla catisir. Silah eldeyse true.
+    local AIM = { 14, 22, 32 } -- isabet, zorluga gore
+    function M.suspect(s: any, level: number): boolean
+        local o = s.arms
+        if o == nil or o.ped ~= s.ped then
+            o = { ped = s.ped }
+            s.arms = o
+            for _, a in ipairs({ ALWAYS_FIGHT, FIGHT_ARMED, ENDLESS_CLIPS }) do
+                nat("PED::SET_PED_COMBAT_ATTRIBUTES", "h,i32,b->", s.ped, a, true)
+            end
+            nat("PED::SET_PED_COMBAT_ABILITY", "h,i32->", s.ped, 1)
+            nat("PED::SET_PED_COMBAT_MOVEMENT", "h,i32->", s.ped, 1)
+            nat("PED::SET_PED_ACCURACY", "h,i32->", s.ped, AIM[level] or 22)
+        end
+        if K.vehicle_of(s.ped) == nil then
+            draw(o, true)
+        end
+        if K.now() >= (o.look_at or 0) then
+            o.look_at = K.now() + 0.4
+            local w = held(s.ped)
+            o.ready = w ~= NAKED and w ~= TASER
+        end
+        return o.ready == true
+    end
     local function calm_down(o: any)
         if o.fighting ~= nil then
             o.fighting, o.orders = nil, 0
@@ -156,11 +229,19 @@ return function(K: any): any
 
     -- Her tur --------------------------------------------------------------------------------
 
+    -- Ayni yere giderken emir yinelenmez; her yeni emir memuru duraksatiyordu.
+    local function move(o: any, to: any, near: number, pace: number)
+        local now = K.now()
+        if o.to ~= to or o.pace ~= pace or now >= (o.to_at or 0) or K.speed(o.ped) < 0.5 then
+            o.to, o.pace, o.to_at = to, pace, now + 5
+            Task.go_to(o.ped, to, near, pace)
+        end
+    end
     local function idle(o: any, i: number, s: any)
-        if s ~= nil then -- supheliyi cevreler, yuzu ona donuk bekler
+        if s ~= nil then -- supheliye kosar, cevreler, yuzu ona donuk bekler
             local d = K.gap(o.ped, s.ped)
             if d > 6.5 + i % 3 * 0.8 then
-                Task.go_to(o.ped, s.ped, 3.6 + i % 3 * 0.8, if d > 14 then 3.0 else 1.5)
+                move(o, s.ped, 3.6 + i % 3 * 0.8, if d > 9 then 3.0 else 1.5)
                 o.faced = nil
             elseif o.faced ~= s or K.now() > (o.face_at or 0) then
                 o.faced, o.face_at = s, K.now() + 6
@@ -168,8 +249,10 @@ return function(K: any): any
             end
         elseif o.partner then
             K.Partner.follow(o)
+        elseif o.post ~= nil and S.callout == o.post and K.dist_to(o.ped) > 30 then
+            return -- olay yerindeki memur oyuncu gelene kadar yerinde kalir
         elseif K.dist_to(o.ped) > 11 then
-            Task.go_to(o.ped, P.ped, 4.5 + i % 4, if K.dist_to(o.ped) > 25 then 3.0 else 1.5)
+            move(o, P.ped, 4.5 + i % 4, if K.dist_to(o.ped) > 14 then 3.0 else 1.5)
         end
     end
 
@@ -178,6 +261,10 @@ return function(K: any): any
         for i = #S.officers, 1, -1 do
             local o = S.officers[i]
             local f = o.fighting
+            if o.safe and (K.dist_to(o.ped) < 45 or S.callout ~= o.post or now - o.since > 240) then
+                o.safe = nil
+                nat("ENTITY::SET_ENTITY_INVINCIBLE", "h,b->", o.ped, false)
+            end
             if f ~= nil and (f.result ~= nil or f.falling ~= nil or f.state ~= "hostile") then
                 o.act = 0 -- teslim oldu ya da dustu: ates hemen kesilir
             end
@@ -222,7 +309,9 @@ return function(K: any): any
                     calm_down(o)
                     lower(o)
                     table.remove(S.officers, i)
-                    K.Partner.send_off(o.ped)
+                    if not K.go_back(o) then -- geldigi araca biner; araci yoksa yuruyup gider
+                        K.Partner.send_off(o.ped)
+                    end
                     if not o.off and now >= (S.told_off or 0) then
                         S.told_off = now + 20
                         K.note("Destek ekibi işini bitirdi, bölgeden ayrılıyor", "Destek", "radio")
@@ -237,8 +326,8 @@ return function(K: any): any
                         end
                     end
                     if now >= (o.walk_at or 0) then
-                        o.walk_at = now + 2.5
-                        idle(o, i, if o.stay or P.veh ~= nil then nil else suspect_near(o))
+                        o.walk_at = now + 1
+                        idle(o, i, if o.stay or (o.partner and P.veh ~= nil) then nil else suspect_near(o))
                     end
                 end
             end

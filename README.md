@@ -6,7 +6,7 @@
 
 **Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
 
-Sürüm / Version: **3.4.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
+Sürüm / Version: **3.5.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -24,21 +24,22 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **49 ihbar türü:** silahlı soygun, çete çatışması, adam kaçırma, vur-kaç, firari mahkum, cinayet soruşturması, sokak yarışı, gürültülü parti ve diğerleri
 - **İhbar seçme:** istersen telsizden gelmesini bekle, istersen **İhbar seç** menüsünden istediğin ihbara git
 - **Trafik durdurma:** kimlik ve plaka sorgusu, alkolmetre, uyuşturucu ve denge testi, arama, ceza, gözaltı
-- **Kimlik gösterme:** kimlik istediğinde kişi ehliyetini eline alıp sana uzatır
+- **Kimlik gösterme:** kimlik istediğinde kişi ehliyetini eline alıp sana uzatır, kart ekranda resimli görünür
 - **SWAT baskınları:** çete sığınağı, imalathane, kaçak sevkiyat, araç atölyesi, rehine krizi, banka soygunu; 50'den fazla gerçek mekân
-- **Takip:** yola kurulan çivili şerit ve barikat, hava desteği
-- **Destek:** silahını çekip karşılık veren devriye ekibi, yaya destek ve özel harekat; ambulans (iki sağlıkçı yaralıyı sedyeyle alıp götürür), çekici, nakil aracı
+- **Takip:** kovalamaca desteği, megafon, yola kurulan çivili şerit ve barikat, hava desteği
+- **Destek:** silahını çekip karşılık veren devriye ekibi, yaya destek ve özel harekat; ambulans (iki sağlıkçı yaralıyı sedyeyle alıp götürür), çekici; şüpheliyi kolundan tutup araca bindiren iki memurlu nakil ekibi
 - **Kendi sesinle telsiz:** **T** tuşunu basılı tut, "destek istiyorum" de; merkez isteğini yerine getirsin
 - **Kendi sesinle komut:** **N** tuşunu basılı tut, karşındakine "kimliğini göster", "burayı terk et" ya da "seni tutukluyorum" de; söyleneni yapsın ve sesli cevap versin
 - **Sesli konuşmalar:** sen, şüpheliler, tanıklar ve merkez doğal seslerle konuşur; sesler pakette hazır gelir
 - **K-9 köpeği:** kişiyi ve aracı koklar, kaçanı yakalar; otur, yat, bekle, takip et, yakala ve havla komutlarını menüden ya da sesinle verirsin
 - **Olay yeri:** trafiği durdur ya da yavaşlat, koni, işaret fişeği ve bariyer koy; cesedi incele, ilk yardım ve kalp masajı yap
-- **El radarı:** aracın dışında hız ölç, hızlı gideni kilitle ve durdur
+- **El radarı:** aracın dışında sağ fareyle nişan alıp hız ölç, hızlı gideni kilitle ve durdur
+- **Vücut kamerası:** göğsünde kamera, ekranda tarih ve saat (ayarlardan açılır)
 - **Daha derin işlemler:** silah yoklaması, haklarını okuma, sorgu, silah ruhsatı, mahkeme celbi, kontak kapatma, şasi numarası, park cezası
 - **Acil yardım:** **P** tuşunu basılı tut; zırhlı SWAT ekibi ve bir devriye gelir
 - **Ortaklar:** aynı anda 6 kişiye kadar; devriye, şerif, motorize, plaj, havalimanı polisi, dedektif, SWAT ya da yanındaki normal polis
 - **Araç radarı ve plaka okuyucu:** ayrı bir cihaz, üç radar görünümü, hız kilidi, çalıntı ve aranan araçlar
-- **Haritada işaretler:** kırmızı şüpheli, beyaz yakalanan, sarı tanık ve yolcu
+- **Haritada işaretler:** kırmızı şüpheli, beyaz yakalanan, sarı tanık ve yolcu, mavi destek
 - **Araç düzenleme:** polis kaplamaları, renk, tepe lambası, siren, jant ve diğer parçalar; görünümü kaydetme
 - **Kıyafetler:** polis üniformaları ve 21 SWAT takımı; teçhizatı üniformayla gelir, uzun namlulu silahlar yalnızca SWAT'tadır; son üniforman göreve başlarken kendiliğinden giyilir
 - **Kariyer:** rütbe, puan, madalya, mahkeme sonuçları, 4 teşkilat, 4 birim
@@ -65,12 +66,12 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 | Dosya | Kimler için |
 | --- | --- |
-| `Quetra-FR-v3.4.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
-| `Quetra-FR-v3.4.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
+| `Quetra-FR-v3.5.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
+| `Quetra-FR-v3.5.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
 
 **Exe ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.4.0-Setup.exe` dosyasını aç.
+1. Oyunu kapat ve `Quetra-FR-v3.5.0-Setup.exe` dosyasını aç.
 2. Bulunan portu ve oyun klasörünü kontrol et. Yanlışsa **Değiştir** ile listeden ya da kendin seç. Oyunun ya da launcher'ının klasörünü göstermen yeterli, doğru alt klasörü program bulur. VISE eksik ya da eskiyse söyler.
 3. **Kur** düğmesine bas (eski sürüm varsa **Güncelle**), sonra oyunu başlat.
 
@@ -89,11 +90,11 @@ Kurulumdan sonra aynı pencerede ayarlar açılır. Mod kuruluyken exe'yi yenide
 
 **Zip ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.4.0.zip` dosyasını indir.
+1. Oyunu kapat ve `Quetra-FR-v3.5.0.zip` dosyasını indir.
 2. İçindekilerin hepsini `vise_core.dll` dosyasının bulunduğu klasöre kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
-   - `scripts/quetra_fr_ses` klasörü (sesler)
+   - `scripts/quetra_fr_ses` klasörü (sesler) ve `scripts/quetra_fr_resim` klasörü (resimler)
    - `quetra_fr_telsiz` ve `quetra_fr_lisans` klasörleri, `QUETRA_TELSIZ.cmd`
 3. Oyunu başlat ve bir kayıt yükle.
 
@@ -112,14 +113,15 @@ Exe kullanmadan kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.dat
 | **U** | Aracı durdur / şüpheliye teslim olmasını söyle |
 | **Y** | İhbarı kabul et; ihbardayken iki kez basınca ihbarı bitirir |
 | **O** | Siren |
-| **E** iki kez | Önündeki kişiyle konuş |
+| **E** iki kez | Önündeki kişiyle konuş (araçta oturan için **E** basılı) |
 | **E** basılı + nişan | Sesli ikaz: teslim olmasını iste |
 | **T** basılı | Telsize kendi sesinle konuş |
 | **N** basılı | Karşındaki kişiye ya da köpeğine kendi sesinle komut ver |
 | **M** | Olay yeri sayfası: trafik, koni, ilk yardım, K-9 |
 | **Alt + M** | Trafiği durdur / aç |
 | **P** basılı | Acil yardım çağrısı |
-| **Z** | El radarı |
+| **Z** | El radarını çıkar / kaldır; nişan için sağ fare ya da **Z** basılı |
+| **Sol Shift** | Kovalarken megafon |
 
 **M**, **P** ve **Z** tuşlarını **Teşkilat ve ayarlar** > **Tuşlar** sayfasından değiştirebilir ya da kapatabilirsin.
 
@@ -130,7 +132,7 @@ Exe kullanmadan kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.dat
 
 **Kişiye komut (N):** "kimliğini göster", "ellerini kaldır", "seni tutukluyorum", "dur polis", "üstünü arayacağım", "aracını arayabilir miyim", "araçtan in", "beni takip et", "araca bin", "alkol testi", "nereden geliyorsun", "ne oldu burada", "ceza yazıyorum", "gidebilirsin". İhbarlarda da işe yarar: "burayı terk et", "sakin ol", "kaza tutanağı", "aracı çalıştır", "ailene haber veriyorum". Ortağına "burada bekle", "beni takip et" ya da "gidebilirsin" diyebilirsin. Yeni komutlar: "silah yoklaması", "haklarını okuyorum", "bunu neden yaptın", "motoru kapat", "silah ruhsatını göster", "seni mahkemeye çağırıyorum". Köpeğine "otur", "yat", "köpek bekle", "köpek takip et" ya da "yakala" de. Kişi en fazla 9 metre uzağında ve önünde olmalı; kaçan birine daha uzaktan da "dur" diyebilirsin. Tam liste: `quetra_fr_telsiz/komutlar_kisi.txt`.
 
-**Telsiz (T):** "destek istiyorum", "yaya destek gönderin", "özel harekat istiyorum", "helikopter gönderin", "ambulans gönderin", "çekici istiyorum", "şüpheliyi alın" (nakil), "çivili şerit istiyorum", "barikat kurun", "takibi sonlandır", "yeni çağrı var mı", "çağrıyı kabul ediyorum", "kod dört", "kimlik sorgula", "plaka sorgula", "en yakın karakol", "köpek ekibi istiyorum", "trafiği durdur", "trafiği aç", "memur vuruldu" (acil yardım). Tam liste: `quetra_fr_telsiz/komutlar.txt`.
+**Telsiz (T):** "destek istiyorum", "yaya destek gönderin", "takip desteği istiyorum", "özel harekat istiyorum", "helikopter gönderin", "ambulans gönderin", "çekici istiyorum", "şüpheliyi alın" (nakil), "çivili şerit istiyorum", "barikat kurun", "takibi sonlandır", "yeni çağrı var mı", "çağrıyı kabul ediyorum", "kod dört", "kimlik sorgula", "plaka sorgula", "en yakın karakol", "köpek ekibi istiyorum", "trafiği durdur", "trafiği aç", "memur vuruldu" (acil yardım). Tam liste: `quetra_fr_telsiz/komutlar.txt`.
 
 Oyun dili İngilizceyken İngilizce konuş; cümleler `komutlar_en.txt` ve `komutlar_kisi_en.txt` dosyalarındadır.
 
@@ -165,21 +167,22 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **49 callout types:** armed robbery, gang fight, kidnapping, hit and run, escaped prisoner, murder investigation, street race, loud party and more
 - **Choose a callout:** wait for dispatch, or pick the one you want from the **Choose a callout** menu
 - **Traffic stops:** ID and plate checks, breathalyser, drug and balance tests, searches, tickets, arrests
-- **Showing ID:** when you ask for ID, the person takes out a licence and holds it out to you
+- **Showing ID:** when you ask for ID, the person takes out a licence and holds it out to you, and the card is shown on screen
 - **SWAT raids:** gang hideouts, drug labs, smuggling, chop shops, hostage situations, bank robberies, at more than 50 real places
-- **Pursuits:** spike strips and roadblocks set up on the road, air support
-- **Backup:** patrol units, officers on foot and SWAT who draw their guns and fire back; ambulance (two paramedics take the patient away on a stretcher), tow truck, prisoner transport
+- **Pursuits:** pursuit backup, a loudspeaker, spike strips and roadblocks set up on the road, air support
+- **Backup:** patrol units, officers on foot and SWAT who draw their guns and fire back; ambulance (two paramedics take the patient away on a stretcher), tow truck; a two-officer transport crew who take the suspect by the arm and put them in the car
 - **Talk on the radio yourself:** hold **T** and say "I need backup"; dispatch carries it out
 - **Give orders yourself:** hold **N** and tell the person in front of you "show me your ID", "you need to leave" or "you're under arrest"; they do it and answer out loud
 - **Spoken dialogue:** you, suspects, witnesses and dispatch all speak with natural voices, included in the download
 - **K-9 dog:** sniffs people and cars and catches runners; order it to sit, lie down, stay, follow, catch or bark from the menu or with your voice
 - **Scene tools:** stop or slow traffic, place cones, flares and barriers, examine a body, give first aid and CPR
-- **Hand radar:** measure speed on foot, lock a speeder and pull them over
+- **Hand radar:** aim with the right mouse button to measure speed on foot, lock a speeder and pull them over
+- **Body camera:** a camera on your chest, with date and time on screen (turn it on in the settings)
 - **More police work:** pat-downs, reading rights, interrogation, gun permits, court summons, engine off, VIN checks, parking tickets
 - **Panic button:** hold **P**; an armoured SWAT team and a patrol car come to you
 - **Partners:** up to 6 at once; patrol, sheriff, motor, beach or airport officers, a detective, SWAT, or a regular officer standing nearby
 - **In-car radar and plate reader:** its own unit with three radar looks, speed lock, stolen and wanted vehicles
-- **Map markers:** red for suspects, white for people in custody, yellow for witnesses and passengers
+- **Map markers:** red for suspects, white for people in custody, yellow for witnesses and passengers, blue for backup
 - **Vehicle editor:** police liveries, paint, light bars, sirens, rims and other parts, with saved looks
 - **Outfits:** police uniforms and 21 SWAT outfits; gear comes with the uniform, long guns only with SWAT; your last uniform is put on when you go on duty
 - **Career:** ranks, points, medals, court results, 4 departments, 4 divisions
@@ -206,12 +209,12 @@ The [Releases](../../releases/latest) page has two files. Both install the same 
 
 | File | For |
 | --- | --- |
-| `Quetra-FR-v3.4.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
-| `Quetra-FR-v3.4.0.zip` | If you prefer to copy the files yourself |
+| `Quetra-FR-v3.5.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
+| `Quetra-FR-v3.5.0.zip` | If you prefer to copy the files yourself |
 
 **With the exe**
 
-1. Close the game and open `Quetra-FR-v3.4.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
+1. Close the game and open `Quetra-FR-v3.5.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
 2. Check the port and game folder it found. If it is wrong, press **Change** and pick one from the list or choose a folder yourself. The folder of the game or its launcher is enough; the program finds the right subfolder. It tells you if VISE is missing or too old.
 3. Press **Install** (or **Update** if you have an older version), then start the game.
 
@@ -230,11 +233,11 @@ After installing, the same window opens the settings. If you open the exe again 
 
 **With the zip**
 
-1. Close the game and download `Quetra-FR-v3.4.0.zip`.
+1. Close the game and download `Quetra-FR-v3.5.0.zip`.
 2. Copy everything inside it into the folder that contains `vise_core.dll` and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
-   - the `scripts/quetra_fr_ses` folder (voices)
+   - the `scripts/quetra_fr_ses` folder (voices) and the `scripts/quetra_fr_resim` folder (pictures)
    - the `quetra_fr_telsiz` and `quetra_fr_lisans` folders, and `QUETRA_TELSIZ.cmd`
 3. Start the game and load a save.
 
@@ -253,14 +256,15 @@ To uninstall without the exe, delete those files. Career progress is stored in `
 | **U** | Pull a car over / order a suspect to surrender |
 | **Y** | Accept a callout; press twice during a callout to end it |
 | **O** | Siren |
-| **E** twice | Talk to the person in front of you |
+| **E** twice | Talk to the person in front of you (hold **E** for someone sitting in a car) |
 | Hold **E** while aiming | Shout a warning: order them to surrender |
 | Hold **T** | Talk on the radio with your own voice |
 | Hold **N** | Give orders to the person in front of you, or to your dog, with your own voice |
 | **M** | Scene page: traffic, cones, first aid, K-9 |
 | **Alt + M** | Stop / open traffic |
 | Hold **P** | Panic button |
-| **Z** | Hand radar |
+| **Z** | Take out / put away the hand radar; aim with the right mouse button or by holding **Z** |
+| **Left Shift** | Loudspeaker during a pursuit |
 
 You can change or turn off **M**, **P** and **Z** on the keys page of the in-game settings.
 
@@ -271,7 +275,7 @@ You can change or turn off **M**, **P** and **Z** on the keys page of the in-gam
 
 **Orders to a person (N):** "show me your ID", "hands up", "you're under arrest", "stop, police", "I'm going to search you", "can I search your car", "step out of the car", "follow me", "get in the car", "breath test", "where are you coming from", "what happened here", "I'm writing you a ticket", "you're free to go". They also work in callouts: "you need to leave", "calm down", "accident report", "start the car", "I'm calling your family". You can tell your partner "wait here", "follow me" or "you're free to go". New orders: "I'm going to pat you down", "I'm reading you your rights", "why did you do it", "turn off the engine", "show me your permit", "this is a court summons". Tell your dog "sit", "lie down", "stay boy", "heel", "get him" or "bark". The person must be in front of you and within 9 metres; you can shout "stop" at someone running away from further off. Full list: `quetra_fr_telsiz/komutlar_kisi_en.txt`.
 
-**Radio (T):** "I need backup", "send officers on foot", "I need SWAT", "send a helicopter", "send an ambulance", "I need a tow truck", "pick up the suspect" (transport), "I need a spike strip", "set up a road block", "end the pursuit", "any new calls", "I accept the call", "code four", "run a person check", "run a plate check", "nearest station", "send a canine unit", "stop traffic", "open traffic", "officer down" (panic). Full list: `quetra_fr_telsiz/komutlar_en.txt`.
+**Radio (T):** "I need backup", "send officers on foot", "I need backup for a pursuit", "I need SWAT", "send a helicopter", "send an ambulance", "I need a tow truck", "pick up the suspect" (transport), "I need a spike strip", "set up a road block", "end the pursuit", "any new calls", "I accept the call", "code four", "run a person check", "run a plate check", "nearest station", "send a canine unit", "stop traffic", "open traffic", "officer down" (panic). Full list: `quetra_fr_telsiz/komutlar_en.txt`.
 
 When the game language is Turkish, speak Turkish; those phrases are in `komutlar.txt` and `komutlar_kisi.txt`.
 

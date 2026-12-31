@@ -375,11 +375,16 @@ return function(K: any): any
 
     -- El radari -----------------------------------------------------------------------------------
 
-    -- Oyunda polis radari modeli yok; bicimi ona en cok benzeyen tabanca tutamakli alet kullanilir.
-    local DEVICE = { "prop_am_tool_heatgun_01a", "prop_am_hairdryer_01a" }
-    -- Yon durus klibinden hesaplandi, yer oyundaki goruntuden duzeltildi (4 cm geri, 5 cm yukari): tutamak avucun icinde,
-    -- namlu tam karsiya. Modelde namlu -x yonunde, tutamak (0.067, 0, -0.035) noktasinda.
+    -- Oyunda polis radari modeli yok. Tabanca tutamakli, ekranli el terminali modern lazer radarlara
+    -- (LTI TruCAM gibi) en cok benzeyendir; o yoksa eski alet kullanilir.
+    local MODERN, OLD = { "prop_am_rfidscanner_01a" }, { "prop_am_tool_heatgun_01a", "prop_am_hairdryer_01a" }
+    -- Yon durus klibinden hesaplandi, avuctaki yer eski aletin oyunda dogrulanan tutusundan alindi.
     local FIT = {
+        name = "radar",
+        { "SKEL_R_Hand", { 0.128, 0.043, -0.02 }, { -0.026, 1.27, 1.441 } },
+        body = { { 0.183, 0.499, 0.547 }, { 0.0, 0.0, 3.141 } },
+    }
+    local FIT_OLD = {
         name = "radar",
         { "SKEL_R_Hand", { 0.128, 0.094, -0.004 }, { 1.269, -0.053, 2.929 } },
         body = { { 0.183, 0.496, 0.586 }, { 0.0, 0.0, -1.571 } },
@@ -419,20 +424,97 @@ return function(K: any): any
         local g: { [string]: any } = { kmh = 0, left = 0, push = 0, pose_at = 0 }
         M.gun = g
         K.empty_hands()
-        local model = Props.model(DEVICE)
+        local model, fit = Props.model(MODERN), FIT
+        if model == nil then
+            model, fit = Props.model(OLD), FIT_OLD
+        end
         if model ~= nil then
             g.job = Props.make(model, P.x, P.y, P.z, function(h)
                 g.job, g.obj = nil, h
-                K.Attach.pin(h, P.ped, FIT)
+                K.Attach.pin(h, P.ped, fit)
             end)
         end
     end
-    -- Kol radari dogrultur; baska bir hareket (telsiz, ceza yazma) bitince yeniden.
+    -- Nisan: sag fare tusu (ya da radar tusunu basili tutmak) kolu kaldirir, radar kameranin baktigi yone olcer.
+    local AIM = vise.joaat("INPUT_AIM")
+    AIM = if AIM < 0 then AIM + 4294967296 else AIM
+    local mouse_ok = true
+    local function aim_input(held: boolean): string?
+        if held then
+            return "radar tusu"
+        elseif nat("PAD::IS_CONTROL_PRESSED", "i32,u32->b", 0, AIM) == true then
+            return "nisan tusu"
+        elseif mouse_ok then
+            local ok, on = pcall(vise.input.is_down, "MouseRight")
+            mouse_ok = ok
+            return if ok and on == true then "sag fare" else nil
+        end
+        return nil
+    end
+    -- Kameranin yonu (radyan) ve o yone bakan vektor. Oyun derece verirse deger pi'yi asar, oradan anlasilir.
+    local degrees = false
+    local function look(): (number?, number, number)
+        local rx, ry, rz = nat("CAMERA::GET_GAMEPLAY_CAM_ROT", "i32->v3", 2)
+        if type(rz) ~= "number" then
+            return nil, P.fx, P.fy
+        end
+        degrees = degrees or math.max(math.abs(rx), math.abs(ry), math.abs(rz)) > 6.4
+        local h = if degrees then math.rad(rz) else rz
+        return h, -math.sin(h), math.cos(h)
+    end
+    -- Her karede. down: radar tusu basili; blocked: menu acik
+    function M.aim(dt: number, down: boolean, blocked: boolean)
+        local g = M.gun
+        if g == nil then
+            return
+        end
+        if g.press ~= nil then
+            if down then
+                g.press += dt
+            elseif g.press < 0.35 then -- kisa basis: kaldir
+                put_away()
+                note("El radarı kapandı", "El radarı")
+                return
+            else
+                g.press = nil
+            end
+        end
+        local how = if blocked or P.veh ~= nil then nil else aim_input(g.press ~= nil and g.press >= 0.35)
+        if how ~= nil and not g.aim then
+            g.pose_at, g.turn_at = 0, 0
+            if not M.told_aim then
+                M.told_aim = true
+                local h = look()
+                vise.log("quetra_fr: radar nisani: " .. how .. ", kamera yonu " .. tostring(h))
+            end
+        end
+        g.aim = how ~= nil
+        if not g.aim then
+            return
+        end
+        local h, x, y = look()
+        g.x, g.y = x, y
+        if h ~= nil and K.speed(P.ped) < 0.5 then -- dururken govde de nisan alinan yere doner
+            nat("PED::SET_PED_DESIRED_HEADING", "h,f32->", P.ped, h)
+            if x * P.fx + y * P.fy < 0.88 and K.now() >= g.turn_at then
+                g.turn_at = K.now() + 0.9
+                Motion.turn(P.ped, math.atan2(-x, y))
+            end
+        end
+    end
+
+    -- Kol radari dogrultur; baska bir hareket (telsiz, ceza yazma) bitince yeniden. Nisan birakilinca iner.
     local function pose(g: any, dt: number)
         if MASKS[mask] == nil then
             return -- hicbir maske yurumeye izin vermedi: radar yalnizca elde durur
         end
         local j = posing()
+        if not g.aim then
+            if j ~= nil and j.dict == Motion.RADAR[1][1] then
+                Motion.stop(P.ped)
+            end
+            return
+        end
         if j == nil then
             if K.now() >= g.pose_at then
                 g.pose_at = K.now() + 1
@@ -454,27 +536,33 @@ return function(K: any): any
     M.put_away = put_away
     function M.toggle_gun()
         if M.gun ~= nil then
-            put_away()
-            note("El radarı kapandı", "El radarı")
+            M.gun.press = 0 -- kisa basis kaldirir, basili tutmak nisan alir (M.aim)
         elseif P.veh ~= nil then
             note("El radarı araç dışında kullanılır", "El radarı")
         else
             take_out()
-            note("Araçlara doğru dön. Hızlı gideni " .. K.key_stop .. " ile durdurabilirsin.", "El radarı")
+            note("Sağ fareyle nişan al. Hızlı gideni " .. K.key_stop .. " ile durdur.", "El radarı")
         end
     end
     local function tick_gun(dt: number)
         local g = M.gun
         if g == nil then
             return
-        elseif P.veh ~= nil or nat("PED::_IS_PED_AIMING", "h->b", P.ped) == true then
-            put_away() -- araca bindi ya da silahini cekti
+        end
+        -- Araca bindi ya da silahini cekti. Radar cikarken silah hemen inmez: once elin bosaldigi gorulmeli.
+        local armed = nat("WEAPON::IS_PED_ARMED", "h,i32->b", P.ped, 7) == true
+        g.bare = g.bare or not armed
+        if P.veh ~= nil or (g.bare and armed) then
+            put_away()
             return
         end
         pose(g, dt)
-        local v, drv = K.vehicle_ahead(120, 0.965)
+        local v, drv = nil, nil
+        if g.aim then
+            v, drv = K.vehicle_ahead(150, 0.985, 1, g.x, g.y)
+        end
         g.car, g.drv = v, drv
-        g.kmh = if v ~= nil then K.speed(v) * 3.6 else 0
+        g.kmh, g.far = if v ~= nil then K.speed(v) * 3.6 else 0, if v ~= nil then K.dist_to(v) else nil
         g.left = math.max(0, g.left - dt)
         if v ~= nil and g.kmh > K.limit and (g.lock == nil or g.locked == v or g.left <= 0) then
             if g.locked ~= v then
@@ -498,28 +586,46 @@ return function(K: any): any
     local UI, Hud = K.UI, K.Hud
     function M.draw()
         local Draw = UI.draw
+        if M.gun ~= nil and M.gun.aim then -- nisan isareti: dort cizgi, ortasi bos
+            local x, y = Draw.width() / 2, Draw.height() / 2
+            local c = if M.gun.car == nil then { 255, 255, 255, 0.75 } elseif M.gun.kmh > K.limit then { 255, 82, 74 } else { 126, 226, 255 }
+            Draw.rect(x - 17, y - 1, 10, 2, c)
+            Draw.rect(x + 7, y - 1, 10, 2, c)
+            Draw.rect(x - 1, y - 17, 2, 10, c)
+            Draw.rect(x - 1, y + 7, 2, 10, c)
+        end
         if M.gun ~= nil and Hud.room(80) then
             local g = M.gun
-            local w, h = 250, 118
+            -- lazer radar ekrani: nisan halkasi, buyuk hiz, mesafe, kilit
+            local w, h = 300, 186
             local x, y = Draw.width() - 40 - w, 1040 - h
-            Hud.card(x, y, w, h)
+            local pic = Draw.picture("quetra_fr_resim/el_radari.png")
+            if pic ~= nil then
+                Draw.image(pic, x, y, w, h)
+            else
+                Hud.card(x, y, w, h)
+            end
             local function text(s: string, tx: number, ty: number, cap: number, color: any, align: string?)
                 UI.text(s, tx, ty, { size = Draw.cap_size(cap, "bold"), face = "bold", capline = true, color = color, align = align })
             end
-            local C = Hud.colors
-            text(K.T("EL RADARI"), x + 18, y + 18, 9, C.muted)
-            text(tostring(math.floor(g.kmh + 0.5)), x + 104, y + 44, 24, if g.kmh > K.limit then C.kind.bad else C.text, "right")
-            text(K.T("km/s"), x + 112, y + 60, 9, C.muted)
-            text(K.T("KILIT"), x + w - 18, y + 18, 9, C.muted, "right")
-            text(if g.lock ~= nil then tostring(math.floor(g.lock + 0.5)) else "---", x + w - 18, y + 44, 17, if g.lock ~= nil then C.kind.warn else C.muted, "right")
-            text(g.plate or "---", x + 18, y + 90, 11, if g.plate ~= nil then C.text else C.muted)
+            local CYAN, DIM, RED, AMBER = { 126, 226, 255 }, { 92, 122, 138 }, { 255, 82, 74 }, { 255, 188, 66 }
+            local fast = g.kmh > K.limit
+            text(tostring(math.floor(g.kmh + 0.5)), x + 150, y + 62, 36, if fast then RED else CYAN, "center")
+            text(K.T("km/s"), x + 150, y + 108, 9, DIM, "center")
+            text(if g.far ~= nil then string.format("%d m", g.far) else "-- m", x + 28, y + 30, 11, CYAN)
+            text(K.T("KILIT"), x + w - 28, y + 60, 8, DIM, "right")
+            text(if g.lock ~= nil then tostring(math.floor(g.lock + 0.5)) else "---", x + w - 28, y + 78, 17, if g.lock ~= nil then AMBER else DIM, "right")
+            text(g.plate or "---", x + 28, y + 143, 12, if g.plate ~= nil then CYAN else DIM)
+            text("LIMIT " .. K.limit, x + w - 28, y + 143, 9, DIM, "right")
         end
-        if K.cam() and Hud.room(46) then
-            local on = math.floor(K.now() * 1.4) % 2 == 0
-            if on then
-                Draw.shape("circle", 42, 30, 12, 12, Hud.colors.kind.bad)
+        if K.cam() and Hud.room(64) then -- kayit damgasi: iki satir, sol ustte
+            local top, low = K.cam_text()
+            Draw.rect(36, 22, 372, 50, { 0, 0, 0, 0.32 })
+            UI.text(top, 46, 32, { size = Draw.cap_size(11, "plain"), face = "plain", capline = true, color = { 255, 255, 255 } })
+            UI.text(low, 46, 53, { size = Draw.cap_size(11, "plain"), face = "plain", capline = true, color = { 255, 255, 255 } })
+            if math.floor(K.now() * 1.4) % 2 == 0 then
+                Draw.shape("circle", 386, 33, 11, 11, { 255, 48, 40 })
             end
-            UI.text(K.cam_text(), 64, 31, { size = Draw.cap_size(10, "bold"), face = "bold", capline = true, color = Hud.colors.text })
         end
     end
 

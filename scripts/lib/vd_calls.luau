@@ -25,10 +25,9 @@ return function(K: any): { any }
             Task.wander(s.ped)
         end
     end
-    local function stay(s: any)
-        if every(s, 25) then
-            Task.stand(s.ped, 30000)
-        end
+    -- Bekler ama heykel gibi durmaz (vd_life). angry: ofkeli
+    local function stay(s: any, d: number?, angry: boolean?)
+        K.life.stay(s, d or 99, angry)
     end
     -- Ayni cagridaki baska biri.
     local function other(c: any, s: any): any
@@ -43,10 +42,10 @@ return function(K: any): { any }
         return function(s, d)
             if bolt_at ~= nil and d < bolt_at then
                 Sub.flee(s)
-            elseif every(s, 10) then
+            elseif every(s, 1) then
                 local v = K.vehicle_of(s.ped)
                 if v ~= nil then
-                    Task.drive(s.ped, v, s.pace or 18.0, s.flags or K.DRIVE_WILD)
+                    K.cruise(s, v, s.pace or 18.0, s.flags or K.DRIVE_WILD)
                 end
             end
         end
@@ -57,7 +56,7 @@ return function(K: any): { any }
             if d < range then
                 Sub.hostile(s)
             else
-                stay(s)
+                stay(s, d)
             end
         end }
     end
@@ -91,6 +90,14 @@ return function(K: any): { any }
             K.officer(c, -8, 3)
             for i = 1, math.random(2, 3) do
                 local o = gunman(60)
+                o.trigger = function(s, d) -- catisma oyuncu gelmeden baslamistir
+                    s.foe = if c.cops ~= nil then c.cops[(i - 1) % #c.cops + 1] else nil
+                    if s.foe ~= nil or d < 60 then
+                        Sub.hostile(s)
+                    else
+                        stay(s, d)
+                    end
+                end
                 K.ped(c, THUG, o, 10 + i, i * 3)
             end
         end },
@@ -98,15 +105,26 @@ return function(K: any): { any }
         { name = "Silahlı soygun", text = "Dükkan soyuldu, şüpheliler araçla kaçıyor. Silahlılar.", kind = "siddet", xp = 80, spawn = function(c)
             K.driver(c, pick(D.FAST_CARS), { guilty = true, armed = true, crime = "silahlı soygun", will_flee = true,
                 force_id = { illegal = "soygundan çalınan nakit" }, trigger = driving(70) }, 12, 0)
-            K.ped(c, THUG, gunman(45), 0, 4)
+            -- geride kalan soyguncu yaya kacar; ates edilir ya da sikistirilirsa silahina davranir
+            K.ped(c, THUG, { armed = true, guilty = true, grudge = true, crime = "silahlı soygun", trigger = function(s, d)
+                if d < 70 then
+                    Sub.flee(s)
+                else
+                    stay(s, d)
+                end
+            end }, 0, 4)
             witness(c, { "İçeri maskeyle girdiler, kasadaki her şeyi aldılar!", "Biri hâlâ buralarda, diğeri arabaya atladı!" }, -9, 0)
         end },
 
         { name = "Kavga ihbarı", text = "İki kişi sokakta kavga ediyor.", kind = "asayis", xp = 30, spawn = function(c)
             local function brawl(s: any, d: number)
                 local o = other(c, s)
-                if o ~= nil and o.state == "idle" and d < 80 and every(s, 8) then
-                    Task.fight(s.ped, o.ped)
+                if o ~= nil and o.state == "idle" and d < 80 then
+                    if every(s, 8) then
+                        Task.fight(s.ped, o.ped)
+                    end
+                else -- kavga bitti: ofkeyle soylenir
+                    stay(s, d, true)
                 end
             end
             for i = 0, 1 do
@@ -138,11 +156,11 @@ return function(K: any): { any }
             K.ped(c, CIVIL, { guilty = violent, crime = "aile içi şiddet", talk = if violent
                 then { "Bu bizim aramızda, karışmayın!", "Biraz ittim o kadar. Abartıyor." }
                 else { "Sadece yüksek sesle konuştuk, hepsi bu.", "Faturalar yüzünden tartışıyorduk." },
-                on_talk = heard, options = settle, trigger = stay }, 0, 0)
+                on_talk = heard, options = settle, trigger = function(s, d) stay(s, d, not s.talked) end }, 0, 0)
             K.ped(c, CIVIL, { talk = if violent
                 then { "Bana vurdu memur bey. İlk değil.", "Lütfen onu buradan götürün." }
                 else { "Kimse kimseye dokunmadı, gerçekten.", "Komşular her şeye polis çağırıyor." },
-                on_talk = heard, options = settle, trigger = stay }, 3, 0)
+                on_talk = heard, options = settle, trigger = function(s, d) stay(s, d, not s.talked) end }, 3, 0)
         end },
 
         { name = "Mülkten çıkmayan şahıs", text = "İşletme sahibi bir kişinin ayrılmayı reddettiğini bildirdi.", kind = "asayis", xp = 25, spawn = function(c)
@@ -181,7 +199,7 @@ return function(K: any): { any }
                             return
                         end
                     end
-                    stay(s)
+                    stay(s, d)
                 end }, 0, 0)
             witness(c, { "Kameradan izledim, cebine bir şey attı.", "Üstünü ararsanız bulursunuz." }, 3, 1)
         end },
@@ -213,7 +231,7 @@ return function(K: any): { any }
                         Sub.hostile(s)
                     end
                 else
-                    stay(s)
+                    stay(s, d)
                 end
             end }, 2, 0)
             witness(c, { "Arabama tekme atıyordu, aynayı kırdı!", "Onu hiç tanımıyorum, deli gibi bağırıyordu." }, 9, 3)
@@ -238,7 +256,7 @@ return function(K: any): { any }
                             Sub.flee(s)
                         end
                     else
-                        stay(s)
+                        stay(s, d)
                     end
                 end }, 0, 0)
             K.ped(c, D.PEDS.junkie, { crime = "uyuşturucu bulundurma", force_id = { illegal = if chance(0.7) then "küçük paket uyuşturucu" else false }, trigger = stay }, 1.5, 0)

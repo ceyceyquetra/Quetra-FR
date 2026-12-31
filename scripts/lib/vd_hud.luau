@@ -276,12 +276,19 @@ return function(UI: any): any
                 return
             end
             if H.menu_open then -- kare basina parca siniri: menuyle birlikte yalnizca bildirimler
+                if H.licence ~= nil then
+                    H.licence(dt)
+                end
                 draw_toasts(dt, 26)
                 return
             end
             draw_offer(dt)
             draw_speech(dt)
-            draw_toasts(dt, draw_status())
+            local top = draw_status()
+            if H.licence ~= nil then
+                H.licence(dt)
+            end
+            draw_toasts(dt, top)
             if H.extra ~= nil and H.status_on then -- radar: yer kalirsa
                 H.extra()
             end

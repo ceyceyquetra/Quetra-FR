@@ -9,6 +9,8 @@ return function(K: any): any
     local DOUBLE, HOLD = 0.45, 0.55 -- saniye
     local REACH, REACH_CAR, WARN_RANGE = 4.5, 6.5, 35 -- metre
     local OPEN = { idle = true, fleeing = true, hostile = true, talk = true }
+    -- aractaki kisiler: nisan alip E basili tutunca elleri havada iner
+    local SEATED = { idle = true, pulling = true, stopped = true, passenger = true, fleeing = true, hostile = true }
     local REFUSE = { "Beni yakalayamazsın!", "Rahat bırak beni!", "Teslim olmam!", "Ben bir şey yapmadım!" }
 
     -- Oyuncunun baktigi yonle arasindaki acinin kosinusu ve uzaklik.
@@ -77,7 +79,7 @@ return function(K: any): any
             return false
         end
         for _, s in ipairs(S.subs) do
-            if OPEN[s.state] and K.alive(s.ped) and K.vehicle_of(s.ped) == nil and look(s.ped) then
+            if (if K.vehicle_of(s.ped) == nil then OPEN else SEATED)[s.state] and K.alive(s.ped) and look(s.ped) then
                 return best
             end
         end
@@ -87,7 +89,54 @@ return function(K: any): any
                 return best
             end
         end
+        for _, v in ipairs(K.vehicles_around()) do -- duran aractaki surucu
+            if v ~= P.last_veh and K.speed(v) < 3 and K.dist_to(v) < 20 then
+                local h = K.seat_ped(v, -1)
+                if h ~= nil and Sub.find(h) == nil and not K.is_ours(h) and not K.is_cop(h) and (look(h) or K.aiming_at(v)) then
+                    return h
+                end
+            end
+        end
         return best
+    end
+
+    -- Aractaki kisi. Duran arac: iner ve teslim olur; giden arac nadiren durur.
+    local function warn_seated(ped: any, v: any)
+        local s = Sub.find(ped)
+        if s == nil then
+            s = Sub.new(ped, "stopped", { veh = v, approached = true, decided = true })
+        end
+        local state, moving = s.state, K.speed(v) > 3
+        if not SEATED[state] then
+            return
+        end
+        s.warnings = (s.warnings or 0) + 1
+        local p = if state == "fleeing" then (if moving then 0.1 else 0.6)
+            elseif state == "hostile" then 0.35
+            elseif moving then 0.45
+            else 0.9
+        p += 0.12 * (s.warnings - 1) - (if s.id.wanted ~= nil then 0.1 else 0) - (if s.armed then 0.1 else 0)
+        Motion.after(0.8, function()
+            if s.result ~= nil or s.state ~= state or not K.alive(ped) or K.vehicle_of(ped) == nil then
+                return
+            end
+            if K.chance(p) then
+                S.pursuit = if S.pursuit == s then nil else S.pursuit
+                s.warned, s.decided, s.trigger = true, true, nil
+                K.say(s.id.name, K.pick(K.SURRENDER), nil, { ped = ped })
+                if K.speed(K.vehicle_of(ped)) > 3 and state ~= "passenger" then
+                    s.yield = true
+                    Sub.set(s, "pulling")
+                else
+                    Sub.order_out(s)
+                    s.next_state = "hands"
+                end
+            elseif state == "fleeing" or state == "hostile" or state == "passenger" or K.chance(0.6) then
+                K.say(s.id.name, K.pick(REFUSE), nil, { ped = ped })
+            else
+                Sub.flee(s)
+            end
+        end)
     end
 
     -- spoken: ikazi oyuncu kendi sesiyle yapti
@@ -99,6 +148,11 @@ return function(K: any): any
         M.shout_at = now + 2.2
         if not spoken then
             Hand.shout()
+        end
+        local ride = K.vehicle_of(ped)
+        if ride ~= nil then
+            warn_seated(ped, ride)
+            return
         end
         local s = Sub.find(ped) or Sub.new(ped, "talk")
         local state = s.state
@@ -118,6 +172,8 @@ return function(K: any): any
             if K.chance(p) then
                 s.warned = true
                 Sub.surrender(s)
+            elseif s.grudge and s.armed and K.chance(0.5) then
+                Sub.hostile(s)
             elseif state == "fleeing" or state == "hostile" then
                 K.say(s.id.name, K.pick(REFUSE), nil, { ped = ped })
             else
@@ -132,12 +188,13 @@ return function(K: any): any
     function M.runner(): any
         local h = aimed()
         if h ~= nil then
-            return Sub.find(h) or Sub.new(h, "talk")
+            local ride = K.vehicle_of(h)
+            return Sub.find(h) or (if ride ~= nil then Sub.new(h, "stopped", { veh = ride, approached = true, decided = true }) else Sub.new(h, "talk"))
         end
         local best, best_d = nil, WARN_RANGE
         for _, s in ipairs(S.subs) do
             local d = K.dist_to(s.ped)
-            if d < best_d and (s.state == "fleeing" or s.state == "hostile") and K.alive(s.ped) and K.vehicle_of(s.ped) == nil then
+            if d < best_d and (s.state == "fleeing" or s.state == "hostile") and K.alive(s.ped) and (K.vehicle_of(s.ped) == nil or K.speed(K.vehicle_of(s.ped)) < 3) then
                 best, best_d = s, d
             end
         end

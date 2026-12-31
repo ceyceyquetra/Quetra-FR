@@ -8,6 +8,7 @@
 29 | slow traffic         | slow + traffic
 30 | open traffic         | open,resume,clear,let + traffic,the road
 28 | stop traffic         | stop,hold,block,close + traffic
+32 | pursuit backup       | pursuit,chase + backup,back up,unit,support,assistance,help
 10 | end pursuit          | pursuit,chase + end,terminat,stop,cancel,call off,drop
 24 | go off duty          | off duty,shift,end of watch,ending my watch
 8  | spike strip          | spike
@@ -44,6 +45,7 @@
 > prisoner transport / i need prisoner transport / send a transport / send transport / requesting transport / transport the suspect / pick up the suspect / take the suspect / collect the suspect
 > spike strip / spike strips / i need a spike strip / deploy a spike strip / deploy spikes / put down spikes / requesting spike strips
 > road block / i need a road block / set up a road block / requesting a road block / block the road / cut them off
+> pursuit backup / i need backup for a pursuit / backup for the pursuit / send units for the pursuit / requesting pursuit backup / chase backup / i need help with the chase
 > end the pursuit / terminate the pursuit / terminating the pursuit / cancel the pursuit / call off the pursuit / stop the pursuit / end the chase / call off the chase
 > new call / i need a new call / give me a call / any new calls / any calls for me / any calls / give me a job
 > raid / i want a raid / give me a raid / ready for a raid / requesting a raid

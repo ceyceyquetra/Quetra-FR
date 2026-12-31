@@ -26,6 +26,7 @@ return function(K: any): any
         if M.on_air ~= nil then
             if M.on_air.air then
                 K.Hand.talk(false)
+                K.Voice.click("birak")
             end
             M.on_air = nil
             K.Voice.hold = false
@@ -73,6 +74,7 @@ return function(K: any): any
                 K.Voice.hold = true
                 if c.air then
                     K.Hand.talk(true)
+                    K.Voice.click("bas")
                 elseif c.to.begin ~= nil then
                     c.to.begin()
                 end

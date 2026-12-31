@@ -8,6 +8,7 @@
 29 | trafiği yavaşlat     | trafi + yavaş
 30 | trafiği aç           | trafi + aç,serbest,normal
 28 | trafiği durdur       | trafi + durdur,kes,kapat
+32 | takip desteği        | takip,takib,kaçıyor + destek,desteğ,ekip,yardım,takviye
 10 | takibi sonlandır     | takip,takib + bitir,sonlandır,bırak,iptal,kes
 24 | mesaiyi bitir        | mesai,görevi,görevim + bitir,bitti,sonlandır,bitiyor
 8  | çivili şerit         | çivi,şerit
@@ -45,6 +46,7 @@
 > aracı gönderin / aracı istiyorum / araç gönderin / nakliye aracı gönderin / nakliye istiyorum / nakliye aracı istiyorum / cezaevi aracı gönderin / şüpheliyi alın / şüpheliyi götürün / şüpheliyi almaya gelin
 > çivili şerit / çivili şerit istiyorum / çivili şerit serin / çivili şerit atın / yola çivi atın
 > barikat / barikat kurun / barikat istiyorum / yola barikat kurun / önünü kesin / yolu kesin
+> takip desteği / takip desteği istiyorum / takip için destek istiyorum / takip için destek gönderin / takip için ekip gönderin / araç kaçıyor destek gönderin
 > takibi sonlandır / takibi sonlandırıyorum / takibi bitir / takibi bitiriyorum / takibi bırakıyorum / takip iptal
 > yeni çağrı / yeni çağrı istiyorum / yeni çağrı var mı / yeni görev istiyorum / çağrı var mı / yeni ihbar var mı
 > baskın / baskın görevi istiyorum / baskın istiyorum / baskın görevi için hazırım

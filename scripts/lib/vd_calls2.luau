@@ -30,9 +30,37 @@ return function(K: any): { any }
             if walk then
                 stroll(s)
             else
-                stay(s)
+                stay(s, d)
             end
         end
+    end
+    -- Sopali saldirgan: sopa elinde bekler, yaklasana yurur. Konusulursa biraz sakin kalir.
+    local function clubber(s: any, d: number)
+        K.squad.club(s)
+        local hp = K.health(s.ped)
+        local hurt = s.hp ~= nil and hp < s.hp - 0.01
+        s.hp = hp
+        if hurt then
+            Sub.hostile(s)
+            return
+        end
+        s.near = if d < 16 then (s.near or 0) + 0.2 else 0
+        if s.near > 1.2 and K.now() > (s.judge_at or 0) then
+            s.judge_at = K.now() + 5
+            local r = math.random()
+            if not s.warned_us then -- once bagirir, sonra ustune gelir
+                s.warned_us = true
+                s.judge_at = K.now() + 2.5
+                say(s.id.name, "Geri çekil, seni uyarıyorum!")
+            elseif r < (if s.talked then 0.3 else 0.75) then
+                Sub.hostile(s)
+                return
+            elseif r > 0.94 then
+                Sub.flee(s)
+                return
+            end
+        end
+        stay(s, d, true)
     end
     -- Kisi dinlendikten sonra cikan satirlar.
     local function once_heard(rows: (any) -> { any }): (any) -> { any }
@@ -118,9 +146,9 @@ return function(K: any): { any }
                 talk = if cheat then { "Yirmi dakika sürdüm, parasını vermiyor!", "Taksimetre ortada, bakabilirsiniz." }
                     else { "Yol uzundu, ben de biraz fazla istedim.", "Gece tarifesi diye bir şey var." } }, 0, 0)
             K.ped(c, CIVIL, { role = "Yolcu", guilty = cheat, crime = "ücret ödememe", valid = { theft = cheat }, on_talk = count(c), options = rows,
-                force_id = { wanted = false, illegal = false }, trigger = function(s)
+                force_id = { wanted = false, illegal = false }, trigger = function(s, d)
                     c.rider = s
-                    stay(s)
+                    stay(s, d)
                 end, talk = if cheat then { "Bilerek uzun yoldan gitti, ödemem!", "Cüzdanım da yanımda değil zaten." }
                     else { "Taksimetrede yazanın iki katını istiyor!", "Doğru ücreti hemen öderim." } }, 2.5, 0)
         end },
@@ -178,7 +206,7 @@ return function(K: any): { any }
                             return
                         end
                     end
-                    stay(s)
+                    stay(s, d)
                 end }, 0, 0)
         end },
 
@@ -196,7 +224,7 @@ return function(K: any): { any }
                             Sub.hostile(s)
                         end
                     end, 21 } }
-                end, trigger = nerves(6, 0.1, 0.35) }, 0, 0)
+                end, trigger = clubber }, 0, 0)
             witness(c, { "Durup dururken bağırmaya başladı!", "Sopayla bir arabanın camını kırdı!" }, 12, 3)
         end },
 
@@ -205,25 +233,33 @@ return function(K: any): { any }
                 K.usable({ "g_m_m_m7mara_00", "g_m_m_m7mara_01" }, THUG),
                 K.usable({ "g_m_m_san4san_00", "g_m_m_san4san_grd_00" }, THUG),
             }
-            local function rival(s: any): any
+            local function rival(s: any): any -- en yakin karsi taraf
+                local best, best_d = nil, math.huge
                 for _, o in ipairs(c.subs) do
                     if o.side ~= nil and o.side ~= s.side and o.result == nil then
-                        return o
+                        local d = K.gap(s.ped, o.ped)
+                        if best == nil or d < best_d then
+                            best, best_d = o, d
+                        end
                     end
                 end
-                return nil
+                return best
             end
-            for i = 0, 1 + K.level() do
+            for i = 0, 5 + K.level() do
                 local side = i % 2 + 1
                 K.ped(c, SIDES[side], { side = side, clash = true, armed = true, guilty = true, crime = "silahlı çatışma", trigger = function(s, d)
                     local o = rival(s)
                     if d < 32 or (o == nil and d < 60) then
                         Sub.hostile(s)
-                    elseif o ~= nil and d < 85 and every(s, 8) then
-                        K.give_gun(s)
-                        Task.fight(s.ped, o.ped)
+                    elseif o ~= nil and d < 110 then
+                        s.clash_at = s.clash_at or K.now()
+                        local ready = K.arm(s) -- once silah ele gelir, sonra catisma baslar
+                        if (ready or K.now() - s.clash_at > 6) and (every(s, 7) or (ready and not s.shooting)) then
+                            s.shooting = ready
+                            Task.fight(s.ped, o.ped)
+                        end
                     elseif o == nil then
-                        stay(s)
+                        stay(s, d)
                     end
                 end }, if side == 1 then -9 - i else 9 + i, i % 3 - 1)
             end

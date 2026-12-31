@@ -34,6 +34,20 @@ return function(K: any): any
         return h ~= nil and h < 0.6
     end
 
+    -- Oyun "yerde" ya da "baygin" diyorsa gercekten yatiyor mu, ayrica bakilir: sendeleyen birine de
+    -- bunu soyleyebiliyor, o zaman ihbar ortada kimse vurulmadan kapaniyordu.
+    local SOFT = { yerde = true, baygin = true }
+    local function state_of(ped: any): string?
+        local why = K.state(ped)
+        if why ~= nil and SOFT[why] and K.vehicle_of(ped) == nil then
+            local h = height(ped)
+            if h ~= nil and h >= 0.6 then
+                return nil
+            end
+        end
+        return why
+    end
+
     -- Supheli etkisiz mi? s.falling: yere dustu, destek ates etmesin.
     function M.check(s: any): boolean
         local now, ped = K.now(), s.ped
@@ -48,7 +62,8 @@ return function(K: any): any
             s.falling = nil
             return false
         end
-        local why, wait = K.state(ped), KNOWN
+        local why = state_of(ped)
+        local wait = if why ~= nil and SOFT[why] then 2.5 else KNOWN
         if why == nil and FIGHTER[s.state] and K.vehicle_of(ped) == nil then
             local left = K.health(ped)
             if left < 0.95 then
@@ -80,7 +95,7 @@ return function(K: any): any
         for i = #S.bodies, 1, -1 do
             local b = S.bodies[i]
             if b.sub ~= nil and not b.busy and not b.saved and K.alive(b.ped) then
-                if K.state(b.ped) ~= nil or height(b.ped) == nil or lying(b.ped) then
+                if state_of(b.ped) ~= nil or height(b.ped) == nil or lying(b.ped) then
                     b.up_at = nil
                 else
                     b.up_at = b.up_at or now

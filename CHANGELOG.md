@@ -1,5 +1,17 @@
 # Sürümler / Changelog
 
+## 3.5.0 - 2026-12-31
+
+- Kovalamaca: kovalamaca için ayrı destek çağırabilirsin (telsiz menüsü ya da "takip desteği istiyorum"). Kovalarken Sol Shift ile megafondan seslenirsin. Kaçan sürücüler daha hızlı ve daha düzgün sürer; şüpheli yeniden kaçarsa ekipler araçlarına dönüp kovalar. / Pursuits: call separate backup for a chase (radio menu, or say "I need backup for a pursuit"). Press Left Shift during a chase to use the loudspeaker. Fleeing drivers are faster and smoother; if the suspect runs again, units go back to their cars and chase.
+- Nakil: iki memurlu bir devriye aracı gelir. Memur şüpheliyi kolundan tutup araca götürür ve aynı anda iki kişi alabilirler. / Prisoner transport: a patrol car with two officers comes. An officer takes the suspect by the arm and walks them to the car, and they can take two people at once.
+- El radarı: yeni görünüm. Sağ fareyle tabanca gibi nişan alırsın; radar baktığın aracı ölçer. / Hand radar: new look. Aim it like a pistol with the right mouse button; it measures the car you are looking at.
+- Araç radarı: yenilenen radar görünümleri; ayarlardan seçilir. / In-car radar: redesigned radar units; choose one in the settings.
+- Kimlik kartı: kimlik istediğinde kart ekranda resimli olarak görünür. / ID card: when you ask for ID, the card is shown on screen with a picture.
+- Vücut kamerası: göğsünde kamera, ekranda tarih, saat ve cihaz numarası. Ayarlardan açılır. / Body camera: a camera on your chest, with date, time and unit number on screen. Turn it on in the settings.
+- Destek: ekipler kaplamalı polis araçlarıyla gelir, haritada mavi görünür ve ihbar bitince döner. İstersen erken de geri gönderirsin. / Backup: units arrive in marked police cars, show in blue on the map and leave when the callout ends. You can also send them away early.
+- Daha canlı ihbarlar: çeteler kalabalık ve silahlı; tanıklar yerinde donup kalmaz; erken kapanan ihbarlar düzeltildi. / Livelier callouts: gangs are larger and armed, witnesses no longer stand frozen, and callouts that closed too early are fixed.
+- Diğer: araçta oturan biriyle E tuşunu basılı tutarak konuşursun, telsizde tuş sesleri var, kelepçelerken memur şüphelinin hemen arkasında durur, çivili şerit yenilendi. / Also: hold E to talk to someone sitting in a car, the radio has key clicks, you stand right behind the suspect when cuffing, and the spike strip is redesigned.
+
 ## 3.4.0 - 2026-12-30
 
 - 22 yeni ihbar, toplam 49: çete çatışması, adam kaçırma, araç gaspı, firari mahkum, vur-kaç, çalıntı polis aracı, cinayet soruşturması, gürültülü parti, sağlık kontrolü ve diğerleri; Türkçe ve İngilizce sesleriyle. / 22 new callouts, 49 in total: gang fight, kidnapping, carjacking, escaped prisoner, hit and run, stolen police car, murder investigation, loud party, welfare check and more, with Turkish and English voices.

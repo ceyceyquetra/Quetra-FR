@@ -622,3 +622,15 @@ t	0000073d	6	altı
 t	0000073e	7	yedi
 t	0000073f	8	sekiz
 t	00000740	9	dokuz
+hj	c79be357	Aracı durdur! Hemen sağa çek!
+hj	21242408	Polis! Motoru kapat ve kenara çek!
+hj	a2c3faa2	Kaçma, her yer sarıldı! Aracı durdur!
+hj	93e463f6	Sağa yanaş ve ellerini direksiyona koy!
+hj	5dc28ff6	Son uyarı! Aracı hemen durdur!
+hj	47777d67	Yavaşla ve aracı yol kenarına çek!
+hj	0d46d4c7	Birine zarar vereceksin, dur artık!
+hj	07d3f159	Öndeki araç, sağa çek!
+mn	002c54e7	Merkez, kovalamaca için destek istiyorum.
+mn	43fb7a4a	Merkez, destek ekipleri dönebilir.
+t	c5f94746	Anlaşıldı, kovalamaca ekipleri yönlendirildi.
+t	5d5a0030	Anlaşıldı, destek ekipleri dönüyor.

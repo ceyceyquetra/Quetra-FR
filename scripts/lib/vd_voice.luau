@@ -4,6 +4,7 @@
 -- quetra_fr_ses klasorundedir: <ses>_<metnin numarasi>.wav; Ingilizceleri en klasorunde ayni adla
 -- (numara hep Turkce metnindir). Dosya yoksa yalnizca yazi gorunur.
 --   m / n  sen (erkek / kadin)    e / d / f  erkekler    k / l / p  kadinlar    t  telsiz
+--   h / j  megafon (erkek / kadin memur)
 
 return function(K: any): any
     local nat, P = K.nat, K.P
@@ -83,6 +84,17 @@ return function(K: any): any
             tell("dosyasi calinamadi: " .. file .. " (" .. piece .. ")")
         end
         return false
+    end
+
+    -- Sozlerden bagimsiz kisa sesler: telsiz tusu, vucut kamerasi (t_<ad>.wav)
+    function M.click(name: string)
+        local a = audio()
+        if a ~= nil and M.on and P.x ~= nil then
+            local ok, id = pcall(a.play_at, DIR .. "t_" .. name .. ".wav", P.x, P.y, P.z + 0.6, { volume = 1.3, near = 12, far = 60 })
+            if not ok or type(id) ~= "number" then
+                tell("tiki calinamadi: " .. name)
+            end
+        end
     end
 
     local function silence(c: any)

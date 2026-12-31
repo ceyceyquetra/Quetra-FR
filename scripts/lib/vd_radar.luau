@@ -1,21 +1,22 @@
 -- Quetra FR: arac radari ve plaka okuyucu (sag altta ayri cihaz)
 --
--- Uc gorunum, gercek cihaz duzenlerinden esinlenir:
---   Stalker DSR   bes pencere: iki antenin hedef ve kilit hizi, ortada devriye hizi
---   Golden Eagle  uc LED pencere: devriye, hedef, kilit
---   Raptor        ayni uc deger, acik zeminli LCD ekranda
+-- Uc gorunum, bugun kullanilan cihazlarin duzeninden esinlenir. Govde, pencere ve etiketler hazir
+-- resimdir (radar_*.png, tek parca cizilir); rakamlar ustune yazilir. Resim yoksa sade govde kalir.
+--   DSR 2X    bes pencere: iki antenin hedef ve kilit hizi, ortada devriye hizi
+--   Dual SL   ince uzun uc pencere: hedef, kilit, devriye
+--   Dokunmatik ekran   ayni uc deger, araca monte tablet gorunumunde
 -- Limitin ustundeki en yuksek hiz KILIT penceresinde 20 saniye kalir.
 
 return function(UI: any, Hud: any, limit: number): any
     local Draw = UI.draw
     local R: { [string]: any } = { on = false, model = 1, patrol = 0, plate = nil, hot = false }
-    R.MODELS = { "Stalker DSR tarzı", "Golden Eagle tarzı", "Raptor tarzı (LCD)", "Kapalı" }
+    R.MODELS = { "Stalker DSR 2X tarzı", "Stalker Dual SL tarzı", "Dokunmatik ekran", "Kapalı" }
     local HOLD = 20
 
     local BODY, EDGE, GLASS = { 24, 26, 31, 0.97 }, { 58, 62, 72, 1 }, { 6, 7, 9, 1 }
     local LABEL, SOFT = { 196, 201, 214 }, { 126, 132, 148 }
     local AMBER, RED, GREEN = { 255, 172, 40 }, { 255, 58, 48 }, { 74, 232, 108 }
-    local LCD, LCD_INK, LCD_SOFT = { 176, 194, 168, 1 }, { 22, 30, 24 }, { 70, 84, 72 }
+    local CYAN, WHITE = { 120, 224, 255 }, { 236, 242, 248 }
 
     --  a
     -- f b    her rakamin yanan parcalari
@@ -57,14 +58,15 @@ return function(UI: any, Hud: any, limit: number): any
     end
 
     -- Bir pencere: ustunde adi, icinde saga dayali uc hane.
-    local function window(name: string, v: number?, x: number, y: number, h: number, c: { number }, glass: { number }?, ink: { number }?)
+    local painted = false -- govde resmi cizildi: pencere ve etiket onun ustunde
+    local function window(name: string, v: number?, x: number, y: number, h: number, c: { number })
         local dw = math.floor(h * 0.52)
         local gap = math.floor(dw * 0.3)
         local w = dw * 3 + gap * 2 + 20
-        if glass ~= nil then
-            Draw.rect(x, y, w, h + 16, glass)
+        if not painted then
+            Draw.rect(x, y, w, h + 16, GLASS)
+            text(name, x + w / 2, y - 14, 8, LABEL, "center")
         end
-        text(name, x + w / 2, y - 14, 8, ink or LABEL, "center")
         local s = digits(v)
         for i = 1, #s do
             digit(tonumber(string.sub(s, i, i)) :: number, x + 10 + (3 - #s + i - 1) * (dw + gap), y + 8, dw, h, c)
@@ -110,6 +112,14 @@ return function(UI: any, Hud: any, limit: number): any
         Draw.round_rect(x, y, w, h, 10, BODY)
     end
 
+    local function shell(file: string, x: number, y: number, w: number, h: number)
+        local pic = Draw.picture("quetra_fr_resim/" .. file .. ".png")
+        painted = pic ~= nil
+        if painted then
+            Draw.image(pic, x, y, w, h)
+        end
+    end
+
     -- Plaka satiri; y ust kenari
     local function plate_line(x: number, y: number, w: number)
         Draw.rect(x + 14, y, w - 28, 1, { 255, 255, 255, 0.14 })
@@ -145,11 +155,12 @@ return function(UI: any, Hud: any, limit: number): any
             local w, h = 372, 170 + foot
             local x, y = right - w, bottom - h
             body(x, y, w, h)
-            window("ILERI", front.speed, x + 14, y + 26, 40, AMBER, GLASS)
-            window("KILIT", front.lock, x + 130, y + 26, 40, RED, GLASS)
-            window("ARKA", rear.speed, x + 14, y + 102, 40, AMBER, GLASS)
-            window("KILIT", rear.lock, x + 130, y + 102, 40, RED, GLASS)
-            window("DEVRIYE", R.patrol, x + 266, y + 64, 40, GREEN, GLASS)
+            shell("radar_dsr", x, y, w, 170)
+            window("ILERI", front.speed, x + 14, y + 26, 40, AMBER)
+            window("KILIT", front.lock, x + 130, y + 26, 40, RED)
+            window("ARKA", rear.speed, x + 14, y + 102, 40, AMBER)
+            window("KILIT", rear.lock, x + 130, y + 102, 40, RED)
+            window("DEVRIYE", R.patrol, x + 266, y + 64, 40, GREEN)
             text(R.T("km/s"), x + 312, y + 130, 8, SOFT, "center", "plain")
             if strip then
                 plate_line(x, y + 170, w)
@@ -162,16 +173,10 @@ return function(UI: any, Hud: any, limit: number): any
         local w, h = 372, 94 + foot
         local x, y = right - w, bottom - h
         body(x, y, w, h)
-        if m == 2 then
-            window("DEVRIYE", R.patrol, x + 14, y + 26, 40, RED, GLASS)
-            window("HEDEF", front.speed, x + 140, y + 26, 40, RED, GLASS)
-            window("KILIT", front.lock, x + 266, y + 26, 40, RED, GLASS)
-        else
-            Draw.rect(x + 10, y + 8, w - 20, 78, LCD)
-            window("DEVRIYE", R.patrol, x + 14, y + 26, 40, LCD_INK, nil, LCD_SOFT)
-            window("HEDEF", front.speed, x + 140, y + 26, 40, LCD_INK, nil, LCD_SOFT)
-            window("KILIT", front.lock, x + 266, y + 26, 40, LCD_INK, nil, LCD_SOFT)
-        end
+        shell(if m == 2 then "radar_sl" else "radar_ekran", x, y, w, 94)
+        window("HEDEF", front.speed, x + 14, y + 26, 40, if m == 2 then AMBER else CYAN)
+        window("KILIT", front.lock, x + 140, y + 26, 40, RED)
+        window("DEVRIYE", R.patrol, x + 266, y + 26, 40, if m == 2 then GREEN else WHITE)
         if strip then
             plate_line(x, y + 94, w)
         end

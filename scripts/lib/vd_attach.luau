@@ -32,6 +32,9 @@ return function(K: any): any
     end
 
     function M.pin(h: any, ped: any, fit: any)
+        if pos(ped) == nil then -- nesne gelene kadar kisi gitmis olabilir
+            return
+        end
         nat("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", h, false, false, false)
         local at, off, rot, how = -1, fit.body[1], fit.body[2], "govde"
         for _, b in ipairs(fit) do
