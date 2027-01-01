@@ -145,7 +145,7 @@ return function(K: any): any
         s.writing = true
         Act.busy(4, s.ped, function()
             s.writing = nil
-            if gone(s) then
+            if gone(s) or s.state == "cuffing" or s.state == "cuffed" or s.state == "follow" then
                 return
             end
             say("Sen", "Bu bir mahkeme celbi. Belirtilen günde mahkemede ol.")

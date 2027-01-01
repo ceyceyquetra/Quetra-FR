@@ -19,6 +19,7 @@ return function(K: any): any
     M.SEARCH = { { "scripted@non_interactive_events@interaction@sunscreen@lotion@rub@2_male", "action_ped_00", phase = 0.36, once = true } }
     M.CAR = { { PULLED .. "window_flashlight@2_g", "loop_ped_01" } } -- camdan iceri egilip bakar
     M.TICKET = { { PULLED .. "ticket_sedan@1f_1m", "loop_ped_01" }, { STAND .. "write@notebook@male_a@average@base", "base" } }
+    M.TABLET = { { STAND .. "tablet@male_a@average@base", "base" } } -- iki elle tutup ekrana bakar
     M.BREATH = { { PULLED .. "sobriety_test@breathalyzer_sober_g", "action_ped_00", phase = 0.33, once = true } }
     -- uniformalarda telsiz sol omuzda: sag el ona gider (COPS kliplerinin ayna hali).
     -- Sag el doluysa (silah, el radari) sol elle yapilan asil klip oynar.
@@ -102,7 +103,7 @@ return function(K: any): any
             return
         end
         local c = choose(list)
-        if c == nil then
+        if c == nil or (M.before ~= nil and not M.before(ped, list)) then
             return
         end
         M.stop(ped)

@@ -47,7 +47,7 @@ return function(K: any): any
     end
 
     local function able(): boolean
-        if P.ped == nil or P.veh ~= nil then
+        if P.ped == nil or P.veh ~= nil or M.blocked then -- blocked: elinde tablet var
             return false
         end
         pick_side()

@@ -277,6 +277,8 @@ local Voice = require("vd_voice")({
                 Hud.toast(text, who, "radio")
             end
             return nil
+        elseif S.tablet ~= nil then -- tablet acik: sozler tabletin altinda yazilir
+            S.tablet(if who ~= nil then who .. ": " .. text else text, if ON_AIR[c.who] then "radio" else "info", true)
         elseif not Menu.is_open then
             return Hud.say(who, text, secs)
         elseif #Hud.toasts == 0 then
@@ -291,6 +293,10 @@ local function note(text: string, title: string?, kind: string?)
     local k = kind or (if title == "Telsiz" or title == "Takip" then "warn" else "info")
     if Menu.is_open then
         S.last_said = nil
+    end
+    if S.tablet ~= nil then
+        S.tablet(text, k)
+        return
     end
     Hud.toast(T(text), if title ~= nil then T(title) else nil, k)
 end
@@ -3780,8 +3786,14 @@ function Act.papers(s: any)
 end
 
 -- spoken: soruyu oyuncu telsize kendi sesiyle sordu
-function Act.check_person(s: any, spoken: boolean?)
+function Act.check_person(s: any, spoken: boolean?, quiet: boolean?)
     s.seen.person = true
+    if quiet then -- tabletten: telsizsiz
+        if s.id.wanted ~= nil then
+            Sub.offence(s, "aranıyor: " .. s.id.wanted, true)
+        end
+        return
+    end
     Hand.radio()
     if not spoken then
         say("Sen", "Merkez, bir kişi sorgusu istiyorum.")
@@ -3823,10 +3835,12 @@ function Act.tell_plate(r: any)
     end
 end
 
-function Act.check_plate(s: any, spoken: boolean?)
+function Act.check_plate(s: any, spoken: boolean?, quiet: boolean?)
     s.seen.plate = true
-    Hand.radio()
-    if not spoken then
+    if not quiet then
+        Hand.radio()
+    end
+    if not spoken and not quiet then
         say("Sen", "Merkez, bir plaka sorgusu istiyorum.")
     end
     local r = s.car
@@ -3835,7 +3849,9 @@ function Act.check_plate(s: any, spoken: boolean?)
     elseif r.bolo ~= nil then
         Sub.offence(s, "arama kararı: " .. r.bolo, true)
     end
-    Act.tell_plate(r)
+    if not quiet then
+        Act.tell_plate(r)
+    end
 end
 
 function Act.breath(s: any)
@@ -3906,7 +3922,11 @@ end
 
 -- Once hareket oynar, sonuc bitince gorunur. gesture: Motion listesi.
 function Act.busy(secs: number, face: any, fn: (() -> ())?, gesture: any)
-    if P.veh == nil then
+    local writing = gesture == Motion.TICKET and Unit.tablet.held ~= nil -- ceza tabletten: durusu bozulmaz
+    if not writing then
+        Unit.tablet.put_away()
+    end
+    if P.veh == nil and not writing then
         if face ~= nil and exists(face) then
             Motion.face(P.ped, face)
         end
@@ -4042,7 +4062,7 @@ function Act.ticket(s: any)
     s.writing = true
     Act.busy(4, s.ped, function()
         s.writing = nil
-        if s.result ~= nil or s.state == "fleeing" or s.state == "hostile" then
+        if s.result ~= nil or s.state == "fleeing" or s.state == "hostile" or HELD[s.state] then -- bu arada kelepcelendiyse gozalti surer
             return
         end
         say("Sen", "Ceza makbuzun burada. İyi günler.")
@@ -4336,6 +4356,7 @@ local function clear_scene()
     Unit.scene.clear()
     Unit.lead.marks(true)
     Unit.licence.hide()
+    Unit.tablet.clear()
     Unit.cam.clear()
     Motion.clear()
     Hand.clear()
@@ -4359,6 +4380,11 @@ local function go_on_duty()
     S.next_callout, S.next_ambient = now + 35, now + 60
     log_report("Mesai başladı: " .. dept().short .. " " .. callsign())
     note(string.format("%s, %s. %s menü, %s durdur, %s iki kez: konuş.", rank(), callsign(), CFG.key_menu, CFG.key_stop, CFG.key_talk), dept().name)
+    note(CFG.key_menu .. " tuşunu basılı tut: tekerlek menü")
+    Unit.wheel.pictures() -- ilk acilista takilmasin
+    Unit.tablet.pictures()
+    Motion.load(Motion.TABLET)
+    Hud.pictures()
     say("Sen", "Merkez, göreve başlıyorum.")
     say("Merkez", callsign() .. ", anlaşıldı. İyi görevler.", nil, { v = "Anlaşıldı. İyi görevler." })
 end
@@ -4396,65 +4422,7 @@ end
 -- Ekip bilgisayari ---------------------------------------------------------------------------------------------------------
 
 local function open_computer()
-    local function info(label: string, text: any): any
-        return UI.info(T(label), T(text))
-    end
-    local function filled(rows: { any }, empty: string): { any }
-        if #rows == 0 then
-            table.insert(rows, info(empty, ""))
-        end
-        return rows
-    end
-    local people, wanted, log, court, record = {}, {}, {}, {}, {}
-    for _, s in ipairs(S.subs) do
-        if s.seen.papers or s.seen.plate then
-            table.insert(people, UI.header(T(if s.seen.papers then s.id.name else s.car.plate)))
-            if s.seen.papers then
-                table.insert(people, info("Doğum / meslek", s.id.born .. ", " .. s.id.job))
-                table.insert(people, info("Ehliyet", s.id.licence))
-                table.insert(people, info("Arama kaydı", if not s.seen.person then "merkeze sorulmadı" else (s.id.wanted or "yok")))
-                table.insert(people, info("Sabıka", if s.seen.person then s.id.priors .. " kayıt" else "merkeze sorulmadı"))
-            end
-            if s.car ~= nil and s.seen.plate then
-                table.insert(people, info("Plaka", s.car.plate .. (if s.car.stolen then " ÇALINTI" else "")))
-                table.insert(people, info("Araç sahibi", s.car.owner))
-                table.insert(people, info("Ruhsat / sigorta", s.car.registration .. " / " .. s.car.insurance))
-            end
-            for text in pairs(s.offences) do
-                table.insert(people, info("Tespit", text))
-            end
-        end
-    end
-    for _, b in ipairs(S.bolos) do
-        table.insert(wanted, info(b.plate .. "  " .. b.owner, b.why))
-    end
-    for _, r in ipairs(reports) do
-        table.insert(log, info(r, ""))
-    end
-    for i = #cases, 1, -1 do
-        table.insert(court, info(cases[i].n .. ": " .. cases[i].c, cases[i].r or "duruşma bekliyor"))
-    end
-    local name, _, upto = rank()
-    for _, r in ipairs({
-        { "Rütbe", name }, { "Puan", if upto ~= nil then stats.xp .. " / " .. upto else stats.xp },
-        { "Tutuklama", stats.arrests }, { "Mahkumiyet", stats.convictions }, { "Haksız gözaltı", stats.wrongful },
-        { "Trafik durdurma", stats.stops }, { "Ceza", stats.tickets }, { "Kazanılan takip", stats.pursuits },
-        { "Tamamlanan çağrı", stats.callouts }, { "Kaçan", stats.escaped }, { "Ölen şüpheli", stats.killed },
-        { "Görev süresi", string.format("%d dk", stats.seconds / 60) }, { "Mesai", stats.shifts },
-    }) do
-        table.insert(record, info(r[1], r[2]))
-    end
-    table.insert(record, UI.header("Madalyalar"))
-    for _, m in ipairs(D.MEDALS) do
-        table.insert(record, info(m[2], if medals[m[1]] then "KAZANILDI" else m[3]))
-    end
-    UI.page({ title = T(dept().short .. " Bilgisayarı"), tabs = {
-        { name = "Sorgu", rows = filled(people, "Kimlik ya da plaka sorguladığın kişiler burada görünür") },
-        { name = "Arananlar", rows = filled(wanted, "Liste boş") },
-        { name = "Raporlar", rows = filled(log, "Henüz rapor yok") },
-        { name = "Mahkeme", rows = filled(court, "Dava yok") },
-        { name = "Sicil", rows = record },
-    } }):open()
+    Unit.tablet.open()
 end
 
 -- Menu ---------------------------------------------------------------------------------------------------------------------
@@ -4882,6 +4850,7 @@ do
     ORDERS[29] = function() Unit.scene.traffic("slow") end
     ORDERS[30] = function() Unit.scene.traffic(nil) end
     ORDERS[32] = Radio.pursuit
+    Radio.orders = ORDERS -- tekerlek menu de kullanir
     Mic = require("vd_mic")({
         key = CFG.key_ptt, people_key = CFG.key_people, Hand = Hand, Voice = Voice, now = function() return now end,
         command = function(code)
@@ -5013,7 +4982,7 @@ local function settings_page(): (string, { any })
                 key("Olay yeri sayfası", "key_scene"), key("Acil yardım (basılı tut)", "key_panic"), key("El radarı aç / kapat", "key_gun"),
                 row("Sabit tuşlar", nil, "BİLGİ"),
                 row("Trafiği durdur / aç", nil, "ALT + " .. (if OPT.key_scene == "-" then "M" else OPT.key_scene)),
-                row("Polis menüsü", nil, CFG.key_menu), row("Telsiz ve destek", nil, CFG.key_radio_with .. " + " .. CFG.key_menu),
+                row("Polis menüsü", nil, CFG.key_menu), row("Tekerlek menü", nil, CFG.key_menu .. " basılı"), row("Telsiz ve destek", nil, CFG.key_radio_with .. " + " .. CFG.key_menu),
                 row("Durdur / teslim ol", nil, CFG.key_stop), row("Çağrıyı kabul et", nil, CFG.key_accept), row("Siren", nil, CFG.key_siren),
                 row("Kişiyle etkileşim", nil, CFG.key_talk .. " x2"), row("Sesli ikaz", nil, "nişan + " .. CFG.key_talk), row("Megafon (kovalarken)", nil, "SHIFT"),
                 row("Kendi sesinle telsiz", nil, CFG.key_ptt .. " basılı"), row("Kendi sesinle kişiye komut", nil, CFG.key_people .. " basılı"),
@@ -5199,8 +5168,9 @@ function Menu.draw(self: any, _on_top: boolean)
     local x, y, w, h = 56, 110, 440, 38
     local top, shown, said = self:layout()
     Hud.card(x, y, w, 68 + shown * h + 10)
-    UI.text(TT(self.title), x + 20, y + 21, { size = Draw.cap_size(17, "bold"), face = "bold", capline = true, color = HC.text, max_width = w - 100 })
-    Draw.round_rect(x + 20, y + 50, 34, 4, 2, HC.kind.info)
+    local lw = Hud.logo(x + 14, y - 26, 84) -- kartin ust kenarindan tasar
+    local tx = if lw > 0 then x + 14 + lw + 14 else x + 20
+    UI.text(TT(self.title), tx, y + 24, { size = Draw.cap_size(17, "bold"), face = "bold", capline = true, color = HC.text, max_width = x + w - 62 - tx })
     if #self.rows > shown then
         UI.text(self.sel .. "/" .. #self.rows, x + w - 20, y + 24, { size = Draw.cap_size(11, "plain"), capline = true, align = "right", color = HC.muted })
     end
@@ -5212,7 +5182,7 @@ function Menu.draw(self: any, _on_top: boolean)
             local live = Menu.selectable(r)
             local picked = live and top + i - 1 == self.sel
             if picked then
-                Draw.round_rect(x + 8, ry, w - 16, h, 11, HC.text)
+                Hud.ribbon(x + 8, ry, w - 16, h)
             end
             UI.text(r.label, x + 20, ry + 13, { size = size, capline = true, max_width = w - 40 - (if r.value ~= nil then 140 else 0),
                 color = if picked then HC.ink elseif not live then HC.kind.info else HC.text })
@@ -5457,6 +5427,8 @@ local function on_tick(dt: number)
         Sub.step_in()
         Motion.card.tick()
         Hand.full = Unit.scene.gun ~= nil -- sag elde el radari
+        Unit.tablet.tick(d)
+        Hand.blocked = Unit.tablet.held ~= nil
         Hand.tick(d)
         Voice.on, S.subtitles = OPT.voice, OPT.subs
         Pace.run("ses", Voice.tick, d)
@@ -5499,11 +5471,16 @@ local function on_tick(dt: number)
         blips:tick()
         Pace.run("panel", refresh_panel)
     end
+    Unit.wheel.tick(d, Unit.wheel.pick, Unit.wheel.tap)
     Pace.run("ekran", UI.tick, d)
 end
 
-local function toggle_menu()
-    if S.duty and P.ped ~= nil and vise.input.is_down(CFG.key_radio_with) == true then
+-- alt: telsiz sayfasi istendi mi (verilmezse tusa bakilir)
+local function toggle_menu(alt: boolean?)
+    if alt == nil then
+        alt = vise.input.is_down(CFG.key_radio_with) == true
+    end
+    if S.duty and P.ped ~= nil and alt then
         if Menu.is_open then
             Menu.pages, Menu.sel, Menu.top = { main_page, radio_page }, 1, 1
         elseif not UI.busy() then
@@ -5518,7 +5495,120 @@ local function toggle_menu()
     end
 end
 
-UI.open_with(toggle_menu, { key = CFG.key_menu, pad = CFG.pad_menu })
+-- Tekerlek menu: soluk (false) gorunen is de secilebilir, neden olmadigini merkez ya da bildirim soyler.
+do
+    local function ask(line: string, fn: () -> ()): () -> ()
+        return function()
+            say("Sen", line)
+            fn()
+            Hand.radio()
+        end
+    end
+    local function held_near(): boolean
+        for _, s in ipairs(S.subs) do
+            if s.result == nil and s.pickup == nil and (s.state == "cuffed" or s.state == "follow") and dist_to(s.ped) < 40 then
+                return true
+            end
+        end
+        return false
+    end
+    local function free(key: string): boolean
+        return now >= (S.ready[key] or 0)
+    end
+    local function air(): any
+        return { "Hava desteği", "air", ask("Merkez, hava desteği istiyorum.", Radio.air), free("air") }
+    end
+    local function support(): (string, { any })
+        return "Destek", {
+            { "Devriye", "patrol", ask("Merkez, devriye desteği istiyorum.", Radio.patrol), free("patrol") and Radio.busy_units() < 4 },
+            { "K-9", "dog", ask("Merkez, K-9 ekibi istiyorum.", S.k9.call), not S.k9.active() },
+            { "Özel harekat", "swat", ask("Merkez, özel harekat istiyorum.", Radio.swat), free("swat") },
+            { "Ambulans", "medic", ask("Merkez, bulunduğum yere ambulans gönderin.", Radio.ambulance), free("ems") },
+            { "Çekici", "tow", ask("Merkez, bir çekiciye ihtiyacım var.", function() Radio.tow() end) },
+            { "Nakil", "van", function()
+                if held_near() then
+                    say("Sen", "Merkez, nakil aracı istiyorum.")
+                    Hand.radio()
+                end
+                Radio.orders[7]()
+            end, held_near() },
+        }
+    end
+    local function more(): any
+        return { "Destek", "patrol", function() Unit.wheel.open(support, true) end }
+    end
+    local function radar()
+        if P.veh == nil then
+            Unit.scene.toggle_gun()
+            return
+        end
+        local off = #Radar.MODELS
+        if OPT.radar ~= off then
+            S.radar_was, OPT.radar = OPT.radar, off
+        else
+            OPT.radar = S.radar_was or 1
+        end
+        store("ayar", OPT)
+    end
+    local function patrol(): (string, { any })
+        return "Devriye", {
+            { "Kenara çek", "stop", press_stop, P.veh == nil or vehicle_ahead(38, 0.86) ~= nil },
+            { "Radar", "radar", radar },
+            air(),
+            { "MDT", "mdt", open_computer },
+            more(),
+            { "Plaka sorgula", "plate", function()
+                say("Sen", "Merkez, bir plaka sorgusu istiyorum.")
+                Hand.radio()
+                Radio.orders[20]()
+            end, #S.subs > 0 or vehicle_ahead(40, 0.86) ~= nil },
+        }
+    end
+    local function chase(): (string, { any })
+        return "Takip", {
+            { "Kovalamaca desteği", "chase", ask("Merkez, kovalamaca için destek istiyorum.", Radio.pursuit), free("chase") and Radio.busy_units() < 4 },
+            { "Çivili şerit", "spike", ask("Merkez, yola çivili şerit istiyorum.", Radio.spikes), free("spike") and Traps.active("spike") == nil },
+            air(),
+            { "Takibi sonlandır", "over", ask("Merkez, takibi sonlandırıyorum.", Radio.end_pursuit), S.pursuit ~= nil },
+            more(),
+            { "Barikat", "block", ask("Merkez, önünü kesin. Barikat istiyorum.", Radio.roadblock), free("block") and Traps.active("block") == nil },
+        }
+    end
+    Unit.wheel = require("vd_wheel")({
+        UI = UI, Hud = Hud, nat = nat, P = P, T = T, key = CFG.key_menu, with = CFG.key_radio_with,
+        able = function() return S.duty and P.ped ~= nil and not was_dead end,
+    })
+    Unit.wheel.tap = toggle_menu
+    Unit.wheel.pick = function() return if Unit.pursuit.any() then chase else patrol end
+end
+
+Unit.tablet = require("vd_tablet")({
+    UI = UI, Hud = Hud, nat = nat, P = P, S = S, T = T, Props = Props, Motion = Motion, Attach = require("vd_attach")({ nat = nat, pos = pos }),
+    key = CFG.key_menu, lang = function() return OPT.lang end, clock = clock, unit = function() return dept().short .. "  " .. callsign() end,
+    able = function() return P.ped ~= nil and nat("PLAYER::IS_PLAYER_DEAD", "i32->b", P.index) ~= true end, wheel = function() return Unit.wheel end,
+    free_hands = function()
+        Unit.scene.put_away()
+        Unit.gear.empty_hands()
+    end,
+    closed = function() Unit.licence.hide() end, -- kimlik tablette goruldu
+    target = target, dist_to = dist_to, find = Sub.find, vehicle_ahead = vehicle_ahead,
+    car_record = function(v, drv) return car_record(v, identity(drv).name) end,
+    papers = Act.papers, check_person = function(s) Act.check_person(s, nil, true) end, check_plate = function(s) Act.check_plate(s, nil, true) end,
+    cites = D.CITES, hint = cite_hint, ticket = Act.ticket, summons = function(s) Act.more.summons(s) end,
+    reports = function() return reports end, cases = function() return cases end, medals = D.MEDALS, won = function(k) return medals[k] == true end,
+    record = function()
+        local name, _, upto = rank()
+        return {
+            { "Rütbe", name }, { "Puan", if upto ~= nil then stats.xp .. " / " .. upto else stats.xp },
+            { "Tutuklama", stats.arrests }, { "Mahkumiyet", stats.convictions }, { "Haksız gözaltı", stats.wrongful },
+            { "Trafik durdurma", stats.stops }, { "Ceza", stats.tickets }, { "Kazanılan takip", stats.pursuits },
+            { "Tamamlanan çağrı", stats.callouts }, { "Kaçan", stats.escaped }, { "Ölen şüpheli", stats.killed },
+            { "Görev süresi", string.format("%d dk", stats.seconds / 60) }, { "Mesai", stats.shifts },
+        }
+    end,
+})
+
+UI.open_with(toggle_menu, { pad = CFG.pad_menu }) -- klavye tusunu tekerlek okur (kisa basis: toggle_menu)
 UI.register("Quetra FR", toggle_menu, { desc = "Polis modu: devriye, trafik durdurma, takip, cagrilar" })
 
 vise.events.on("vise.mods.restore_all", function()
@@ -5528,6 +5618,8 @@ end)
 vise.on_unload(function(reason)
     pcall(Voice.cut, true)
     if reason ~= "shutdown" then
+        pcall(Unit.wheel.stop)
+        pcall(Unit.tablet.put_away)
         pcall(Mic.stop)
         pcall(Outfit.unload)
     end
@@ -5564,4 +5656,4 @@ vise.on_tick(function(dt)
     end
 end)
 
-vise.log("quetra_fr 3.6.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)
+vise.log("quetra_fr 3.7.0 yuklendi: " .. #CALLS .. " cagri, menu " .. CFG.key_menu .. ", durdur " .. CFG.key_stop)

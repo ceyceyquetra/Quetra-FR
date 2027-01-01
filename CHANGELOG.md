@@ -1,5 +1,13 @@
 # Sürümler / Changelog
 
+## 3.7.0 - 2027-01-01
+
+- Tekerlek menü: B tuşunu basılı tut, fareyle ya da WASD ile seç (araçta 1-6): kenara çek, radar, hava desteği, MDT, destek, plaka. Kovalamaca sürerken seçenekler kovalamacaya göre değişir. Kısa basış eskisi gibi polis menüsünü açar. / Radial menu: hold B and pick with the mouse or WASD (1-6 in a car): pull over, radar, air support, MDT, backup, plate check. During a pursuit the choices change to match. A short press still opens the police menu.
+- Tablet (MDT): karakterin eline tablet alır, ekranı yanda açılır. Kimlik ve plaka sorgusu, arananlar, raporlar, mahkeme ve sicil artık tek yerde. / Tablet (MDT): your character takes out a tablet and its screen opens beside you. ID and plate checks, wanted list, reports, court and your record are now in one place.
+- Tabletten ceza: maddeleri işaretle, cezayı ya da mahkeme celbini kes. Araçtan inmiş ve kişinin yanında olman gerekir. / Tickets from the tablet: tick the offences and hand over a ticket or a court summons. You need to be out of the car and next to the person.
+- Yeni görünüm: menü, tekerlek ve bildirimler Quetra FR logosunun renklerinde. / New look: the menu, radial menu and notifications use the colours of the Quetra FR logo.
+- Düzeltmeler: vücut kamerası yürürken ve koşarken yerinde kalır; makbuz yazılırken kelepçelediğin kişi cezayla serbest kalmaz. / Fixes: the body camera stays in place while you walk and run; a person you cuff while a ticket is being written is no longer let go with it.
+
 ## 3.6.0 - 2027-01-01
 
 - Kaçan sürücüler: kovalamaca baştan elden geçirildi. Sürücü sürekli gaz-fren yapmaz, boş yolda hızlanır, viraja göre yavaşlar. / Fleeing drivers: pursuits were reworked. Drivers no longer keep tapping gas and brake, speed up on open roads and slow down for bends.

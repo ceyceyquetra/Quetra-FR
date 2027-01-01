@@ -438,16 +438,11 @@ return function(K: any): any
     -- Nisan: sag fare tusu (ya da radar tusunu basili tutmak) kolu kaldirir, radar kameranin baktigi yone olcer.
     local AIM = vise.joaat("INPUT_AIM")
     AIM = if AIM < 0 then AIM + 4294967296 else AIM
-    local mouse_ok = true
     local function aim_input(held: boolean): string?
         if held then
             return "radar tusu"
         elseif nat("PAD::IS_CONTROL_PRESSED", "i32,u32->b", 0, AIM) == true then
             return "nisan tusu"
-        elseif mouse_ok then
-            local ok, on = pcall(vise.input.is_down, "MouseRight")
-            mouse_ok = ok
-            return if ok and on == true then "sag fare" else nil
         end
         return nil
     end

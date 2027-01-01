@@ -8,12 +8,38 @@ return function(UI: any): any
     local Draw = UI.draw
     local H: { [string]: any } = { toasts = {}, speech = {}, status = nil, offer = nil, offer_t = 0 }
 
-    local CARD = { 17, 19, 30, 0.93 }
-    local TEXT, MUTED, INK = { 244, 245, 250 }, { 160, 166, 186 }, UI.look.colors.ink
+    -- Renkler logodan: kalkanin laciverdi, Q'nun kremi, kenarin mavisi ve pembesi, gun batiminin sarisi.
+    local CARD = { 17, 17, 44, 0.94 }
+    local TEXT, SOFT, MUTED, INK = { 255, 243, 224 }, { 216, 208, 226 }, { 176, 168, 198 }, { 16, 14, 38 }
     local KIND = {
-        info = { 104, 158, 255 }, ok = { 92, 214, 156 }, bad = { 255, 104, 116 }, warn = { 255, 190, 92 }, radio = { 255, 150, 205 },
+        info = { 104, 160, 255 }, ok = { 96, 218, 164 }, bad = { 255, 78, 96 }, warn = { 255, 190, 92 }, radio = { 255, 120, 184 },
     }
-    H.colors = { card = CARD, text = TEXT, muted = MUTED, ink = INK, kind = KIND }
+    H.colors = { card = CARD, text = TEXT, muted = MUTED, ink = INK, kind = KIND, accent = { 214, 52, 116 }, ring = { 255, 132, 110 } }
+
+    -- Hazir resimler (kur/tema37.py cizer). Yuklenemezse sade bicimler cizilir.
+    local LOGO = 0.893 -- en / boy
+    function H.pictures(): (any, any, any)
+        return Draw.picture("quetra_fr_resim/tema_logo.png"), Draw.picture("quetra_fr_resim/tema_secim.png"), Draw.picture("quetra_fr_resim/tema_serit.png")
+    end
+    -- Logo; kapladigi eni dondurur (resim yoksa 0)
+    function H.logo(x: number, y: number, h: number): number
+        local pic = H.pictures()
+        if pic == nil then
+            return 0
+        end
+        local w = math.floor(h * LOGO + 0.5)
+        Draw.image(pic, x, y, w, h, { 255, 255, 255, 1 }, { 0, 0, 1, 1 })
+        return w
+    end
+    -- Secili satirin zemini
+    function H.ribbon(x: number, y: number, w: number, h: number)
+        local _, pic = H.pictures()
+        if pic ~= nil then
+            Draw.image(pic, x, y, w, h, { 255, 255, 255, 1 }, { 0, 0, 1, 1 })
+        else
+            Draw.round_rect(x, y, w, h, 11, { 255, 116, 124 })
+        end
+    end
 
     local function tint(c: { number }, a: number): { number }
         return { c[1], c[2], c[3], a }
@@ -68,6 +94,10 @@ return function(UI: any): any
     local function card(x: number, y: number, w: number, h: number)
         Draw.shadow(x + 4, y + 8, w - 8, h - 8, 18, { 0, 0, 0, 0.3 })
         Draw.round_rect(x, y, w, h, 18, CARD)
+        local _, _, line = H.pictures()
+        if line ~= nil then
+            Draw.image(line, x + 14, y, w - 28, 3, { 255, 255, 255, 1 }, { 0, 0, 1, 1 })
+        end
     end
     H.card = card
 
@@ -100,7 +130,7 @@ return function(UI: any): any
         local t = { body = body, title = title, kind = kind or "info", age = 0, y = nil }
         t.lines = wrap(body, 11, 236, 4)
         t.secs = math.clamp(2.6 + #body * 0.045, 3.2, 8)
-        t.cost = 34 + #body + #(title or "")
+        t.cost = 35 + #body + #(title or "")
         t.h = 28 + #t.lines * 21 + (if title ~= nil then 23 else 0)
         table.insert(H.toasts, t)
         while #H.toasts > 3 do
@@ -122,7 +152,7 @@ return function(UI: any): any
     -- Sag ustteki durum karti; alt kenarini dondurur.
     local function draw_status(): number
         local s = H.status
-        local cost = 60
+        local cost = 61
         for _, l in ipairs(if s ~= nil then s.lines else {}) do
             cost += #l.text + 1
         end
@@ -142,12 +172,12 @@ return function(UI: any): any
             local ly = y + 72 + (i - 1) * 25
             local c = if l.kind ~= nil then KIND[l.kind] else MUTED
             Draw.shape("circle", x + 20, ly + 2, 8, 8, c)
-            text(l.text, x + 36, ly, 11, { max_width = w - 56, color = if l.kind ~= nil then TEXT else { 214, 218, 230 } })
+            text(l.text, x + 36, ly, 11, { max_width = w - 56, color = if l.kind ~= nil then TEXT else SOFT })
         end
         local by = y + h - 18
         Draw.round_rect(x + 20, by, w - 40, 5, 2, { 255, 255, 255, 0.12 })
         if s.frac > 0.02 then
-            Draw.round_rect(x + 20, by, px((w - 40) * math.min(1, s.frac)), 5, 2, KIND.info)
+            Draw.round_rect(x + 20, by, px((w - 40) * math.min(1, s.frac)), 5, 2, KIND.radio)
         end
         return y + h
     end
@@ -182,7 +212,7 @@ return function(UI: any): any
                 ly += 23
             end
             for _, l in ipairs(t.lines) do
-                text(l, x + 58, ly, 11, { color = if t.title ~= nil then { 200, 205, 220 } else TEXT })
+                text(l, x + 58, ly, 11, { color = if t.title ~= nil then SOFT else TEXT })
                 ly += 21
             end
             Draw.set_alpha(1)
@@ -221,7 +251,7 @@ return function(UI: any): any
         text(o.place, x + w - 20, y + 20, 10, { align = "right", color = MUTED })
         text(o.name, x + 74, y + 40, 15, { face = "bold", max_width = w - 96 })
         for i, l in ipairs(o.lines) do
-            text(l, x + 74, y + 66 + (i - 1) * 20, 11, { color = { 200, 205, 220 } })
+            text(l, x + 74, y + 66 + (i - 1) * 20, 11, { color = SOFT })
         end
         local ky = y + h - 56
         local nx = keycap(x + 74, ky, o.key, H.T("Kabul et"))

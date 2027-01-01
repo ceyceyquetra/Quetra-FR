@@ -4,9 +4,9 @@
 
 # Quetra FR
 
-**Victory Bogdy / VISE için LSPDFR tarzı polis modu** · *An LSPDFR-style police mod for Victory Bogdy / VISE*
+**LSPDFR tarzı polis modu** · *An LSPDFR-style police mod*
 
-Sürüm / Version: **3.6.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
+Sürüm / Version: **3.7.0** · Oyun / Game build: **1.0.2.1** · VISE: **0.9.10+**
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -23,6 +23,8 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 - **İki dil:** Türkçe ve İngilizce; yazılar, sesler ve sesli komutlar oyundaki ayarlardan anında değişir
 - **49 ihbar türü:** silahlı soygun, çete çatışması, adam kaçırma, vur-kaç, firari mahkum, cinayet soruşturması, sokak yarışı, gürültülü parti ve diğerleri
 - **İhbar seçme:** istersen telsizden gelmesini bekle, istersen **İhbar seç** menüsünden istediğin ihbara git
+- **Tekerlek menü:** **B** basılıyken fareyle ya da WASD ile hızlı seçim; kovalamacada kendi seçenekleri gelir
+- **Tablet (MDT):** karakterin eline aldığı tablette kimlik ve plaka sorgusu, ceza ve celp yazma, arananlar, raporlar, mahkeme, sicil
 - **Trafik durdurma:** kimlik ve plaka sorgusu, alkolmetre, uyuşturucu ve denge testi, arama, ceza, gözaltı
 - **Kimlik gösterme:** kimlik istediğinde kişi ehliyetini eline alıp sana uzatır, kart ekranda resimli görünür
 - **SWAT baskınları:** çete sığınağı, imalathane, kaçak sevkiyat, araç atölyesi, rehine krizi, banka soygunu; 50'den fazla gerçek mekân
@@ -66,12 +68,12 @@ Göreve başla, telsizden ihbar al, araç durdur, şüphelileri sorgula, kovala,
 
 | Dosya | Kimler için |
 | --- | --- |
-| `Quetra-FR-v3.6.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
-| `Quetra-FR-v3.6.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
+| `Quetra-FR-v3.7.0-Setup.exe` | Dosyalarla uğraşmak istemeyenler: oyun klasörünü bulur ve her şeyi yerine koyar |
+| `Quetra-FR-v3.7.0.zip` | Dosyaları kendisi kopyalamak isteyenler |
 
 **Exe ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.6.0-Setup.exe` dosyasını aç.
+1. Oyunu kapat ve `Quetra-FR-v3.7.0-Setup.exe` dosyasını aç.
 2. Bulunan portu ve oyun klasörünü kontrol et. Yanlışsa **Değiştir** ile listeden ya da kendin seç. Oyunun ya da launcher'ının klasörünü göstermen yeterli, doğru alt klasörü program bulur. VISE eksik ya da eskiyse söyler.
 3. **Kur** düğmesine bas (eski sürüm varsa **Güncelle**), sonra oyunu başlat.
 
@@ -90,7 +92,7 @@ Kurulumdan sonra aynı pencerede ayarlar açılır. Mod kuruluyken exe'yi yenide
 
 **Zip ile**
 
-1. Oyunu kapat ve `Quetra-FR-v3.6.0.zip` dosyasını indir.
+1. Oyunu kapat ve `Quetra-FR-v3.7.0.zip` dosyasını indir.
 2. İçindekilerin hepsini `vise_core.dll` dosyasının bulunduğu klasöre kopyala ve eski dosyaların üzerine yaz. Sonuç şöyle olmalı:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -109,6 +111,7 @@ Exe kullanmadan kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.dat
 | Tuş | İşlev |
 | --- | --- |
 | **B** (kolda LB + D-pad aşağı) | Polis menüsü |
+| **B** basılı | Tekerlek menü: fare ya da WASD, araçta **1**-**6** |
 | **Alt + B** | Telsiz ve destek ekranı |
 | **U** | Aracı durdur / şüpheliye teslim olmasını söyle |
 | **Y** | İhbarı kabul et; ihbardayken iki kez basınca ihbarı bitirir |
@@ -122,6 +125,7 @@ Exe kullanmadan kaldırmak için bu dosyaları sil. Kariyer kaydı `scripts/.dat
 | **P** basılı | Acil yardım çağrısı |
 | **Z** | El radarını çıkar / kaldır; nişan için sağ fare ya da **Z** basılı |
 | **Sol Shift** | Kovalarken megafon |
+| Tablette | **Q** / **E** sekme, **WASD** ve **Enter** seçim, araçta sayı tuşları, **B** kapatır |
 
 **M**, **P** ve **Z** tuşlarını **Teşkilat ve ayarlar** > **Tuşlar** sayfasından değiştirebilir ya da kapatabilirsin.
 
@@ -167,6 +171,8 @@ Go on duty, take radio calls, pull cars over, question, chase, cuff and transpor
 - **Two languages:** English and Turkish; texts, voices and voice commands switch at once from the in-game settings
 - **49 callout types:** armed robbery, gang fight, kidnapping, hit and run, escaped prisoner, murder investigation, street race, loud party and more
 - **Choose a callout:** wait for dispatch, or pick the one you want from the **Choose a callout** menu
+- **Radial menu:** hold **B** and pick quickly with the mouse or WASD; pursuits have their own choices
+- **Tablet (MDT):** your character holds a tablet with ID and plate checks, tickets and court summons, wanted list, reports, court and your record
 - **Traffic stops:** ID and plate checks, breathalyser, drug and balance tests, searches, tickets, arrests
 - **Showing ID:** when you ask for ID, the person takes out a licence and holds it out to you, and the card is shown on screen
 - **SWAT raids:** gang hideouts, drug labs, smuggling, chop shops, hostage situations, bank robberies, at more than 50 real places
@@ -210,12 +216,12 @@ The [Releases](../../releases/latest) page has two files. Both install the same 
 
 | File | For |
 | --- | --- |
-| `Quetra-FR-v3.6.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
-| `Quetra-FR-v3.6.0.zip` | If you prefer to copy the files yourself |
+| `Quetra-FR-v3.7.0-Setup.exe` | If you do not want to deal with files: it finds the game folder and puts everything in place |
+| `Quetra-FR-v3.7.0.zip` | If you prefer to copy the files yourself |
 
 **With the exe**
 
-1. Close the game and open `Quetra-FR-v3.6.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
+1. Close the game and open `Quetra-FR-v3.7.0-Setup.exe`. It is in English unless your Windows is in Turkish; there is a button to switch.
 2. Check the port and game folder it found. If it is wrong, press **Change** and pick one from the list or choose a folder yourself. The folder of the game or its launcher is enough; the program finds the right subfolder. It tells you if VISE is missing or too old.
 3. Press **Install** (or **Update** if you have an older version), then start the game.
 
@@ -234,7 +240,7 @@ After installing, the same window opens the settings. If you open the exe again 
 
 **With the zip**
 
-1. Close the game and download `Quetra-FR-v3.6.0.zip`.
+1. Close the game and download `Quetra-FR-v3.7.0.zip`.
 2. Copy everything inside it into the folder that contains `vise_core.dll` and overwrite the old files. You should end up with:
    - `scripts/quetra_fr.luau`
    - `scripts/lib/vd_*.luau`
@@ -253,6 +259,7 @@ To uninstall without the exe, delete those files. Career progress is stored in `
 | Key | Action |
 | --- | --- |
 | **B** (LB + D-pad down on a controller) | Police menu |
+| Hold **B** | Radial menu: mouse or WASD, **1**-**6** in a car |
 | **Alt + B** | Radio and backup screen |
 | **U** | Pull a car over / order a suspect to surrender |
 | **Y** | Accept a callout; press twice during a callout to end it |
@@ -266,6 +273,7 @@ To uninstall without the exe, delete those files. Career progress is stored in `
 | Hold **P** | Panic button |
 | **Z** | Take out / put away the hand radar; aim with the right mouse button or by holding **Z** |
 | **Left Shift** | Loudspeaker during a pursuit |
+| On the tablet | **Q** / **E** tabs, **WASD** and **Enter** to choose, number keys in a car, **B** closes it |
 
 You can change or turn off **M**, **P** and **Z** on the keys page of the in-game settings.
 
